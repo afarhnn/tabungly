@@ -1,4 +1,4 @@
-const CACHE = 'moneylog-v9';
+const CACHE = 'moneylog-v10';
 const SHELL = [
   '/app/',
   '/app/index.html',
@@ -7,6 +7,7 @@ const SHELL = [
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png',
   '/app/icons/icon-512.png',
+  '/app/icons/logo.svg',
 ];
 
 self.addEventListener('install', (e) => {

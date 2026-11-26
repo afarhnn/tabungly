@@ -806,7 +806,7 @@ function renderDonut(container, rows, emptyText) {
     container.innerHTML = `<p class="muted">${emptyText}</p>`;
     return;
   }
-  const colors = ['#6f7355', '#a79b78', '#d9d2be', '#c7bd9f', '#e3ddcf', '#8f9578'];
+  const colors = ['#ff6b00', '#ff9f1c', '#ffb25e', '#1f1f1f', '#ffc98f', '#9c8a76'];
   const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
   const R = 52, C = 2 * Math.PI * R;
   let acc = 0;

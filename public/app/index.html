@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoneyLog — Catat Keuangan</title>
-<meta name="theme-color" content="#171713">
+<meta name="theme-color" content="#1f1f1f">
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png">
 <link rel="stylesheet" href="/app/styles.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -19,8 +19,8 @@
   <div class="auth-shell">
     <aside class="auth-visual">
       <div class="brand">
-        <div class="brand-logo">M</div>
-        <h1>MoneyLog</h1>
+        <div class="brand-logo"><img src="/app/icons/logo.svg" alt="Logo MoneyLog"></div>
+        <h1>Money<span class="wm-log">Log</span></h1>
         <p>Catat uang masuk dan keluar, semudah mengirim pesan.</p>
       </div>
       <div class="auth-visual-body">
@@ -96,7 +96,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <aside class="sidebar">
-    <div class="side-brand"><span class="brand-logo small">M</span> MoneyLog</div>
+    <div class="side-brand"><img class="brand-mark small" src="/app/icons/logo.svg" alt=""><span>Money<span class="wm-log">Log</span></span></div>
     <div class="side-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
       <input type="search" id="side-search" placeholder="Cari transaksi… (Enter)">
@@ -125,7 +125,7 @@
   </aside>
 
   <header class="topbar">
-    <div class="topbar-brand"><span class="brand-logo small">M</span> MoneyLog</div>
+    <div class="topbar-brand"><img class="brand-mark small" src="/app/icons/logo.svg" alt=""><span>Money<span class="wm-log">Log</span></span></div>
     <div id="topbar-user" class="topbar-user" data-nav="profile" title="Buka profil"></div>
   </header>
 
