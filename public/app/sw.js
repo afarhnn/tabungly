@@ -1,12 +1,12 @@
-const CACHE = 'moneylog-v10';
+const CACHE = 'moneylog-v11';
 const SHELL = [
   '/app/',
   '/app/index.html',
   '/app/styles.css',
   '/app/app.js',
   '/app/manifest.webmanifest',
-  '/app/icons/icon-192.png',
-  '/app/icons/icon-512.png',
+  '/app/icons/icon-192.png?v=3',
+  '/app/icons/icon-512.png?v=3',
   '/app/icons/logo.svg',
 ];
 
