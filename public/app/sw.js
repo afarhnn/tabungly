@@ -1,4 +1,4 @@
-const CACHE = 'moneylog-v11';
+const CACHE = 'moneylog-v12';
 const SHELL = [
   '/app/',
   '/app/index.html',

@@ -11,6 +11,8 @@ use App\Services\TransactionParser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
@@ -112,6 +114,30 @@ class TransactionController extends Controller
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    /** Laporan satu bulan sebagai PDF untuk dicetak/disimpan. */
+    public function exportPdf(Request $request): Response
+    {
+        $month = $request->query('month', now()->format('Y-m'));
+        [$year, $mon] = array_map('intval', explode('-', $month));
+
+        $transactions = $request->user()->transactions()
+            ->with(['wallet:id,name', 'category:id,name'])
+            ->whereYear('date', $year)
+            ->whereMonth('date', $mon)
+            ->orderBy('date')
+            ->get();
+
+        $pdf = Pdf::loadView('pdf.transactions', [
+            'user' => $request->user(),
+            'month' => $month,
+            'transactions' => $transactions,
+            'totalIn' => (int) $transactions->where('type', 'income')->sum('amount'),
+            'totalOut' => (int) $transactions->where('type', 'expense')->sum('amount'),
+        ]);
+
+        return $pdf->download('moneylog-' . $month . '.pdf');
     }
 
     private function validatedTransaction(Request $request, bool $partial = false): array

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Wallet;
+use App\Notifications\VerifyEmailId;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,12 @@ class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        // Honeypot anti-bot: kolom "website" disembunyikan dari manusia.
+        // Bila terisi, pura-pura berhasil tanpa membuat akun apa pun.
+        if ($request->filled('website')) {
+            return response()->json(['message' => 'Pendaftaran diterima.'], 201);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -29,6 +36,9 @@ class AuthController extends Controller
         foreach ([['Tunai', 'tunai'], ['E-Wallet', 'ewallet'], ['Bank', 'bank']] as [$name, $type]) {
             Wallet::create(['user_id' => $user->id, 'name' => $name, 'type' => $type]);
         }
+
+        // Kirim email verifikasi (tidak menghalangi pemakaian aplikasi).
+        $user->notify(new VerifyEmailId);
 
         $token = $user->createToken('moneylog')->plainTextToken;
 
@@ -68,6 +78,19 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json($request->user());
+    }
+
+    public function resendVerification(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Email Anda sudah terverifikasi.']);
+        }
+
+        $user->notify(new VerifyEmailId);
+
+        return response()->json(['message' => 'Tautan verifikasi baru sudah dikirim ke email Anda.']);
     }
 
     public function forgotPassword(Request $request): JsonResponse

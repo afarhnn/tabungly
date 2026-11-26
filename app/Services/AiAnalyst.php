@@ -8,11 +8,16 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
+use Throwable;
 
 /**
  * Analisis AI bulanan. Yang dikirim ke penyedia AI HANYA data agregat
  * (total, per kategori, perbandingan bulan lalu) — tidak pernah catatan
  * transaksi mentah, nama dompet, atau data pribadi lain.
+ *
+ * Model dicoba berurutan dari daftar "models" di config/services.php:
+ * bila satu model kena batas (429) atau gagal, model berikutnya dicoba,
+ * supaya analisis tetap jalan di paket gratis yang kadang sesak.
  */
 class AiAnalyst
 {
@@ -29,27 +34,24 @@ class AiAnalyst
             throw new InvalidArgumentException('Belum ada transaksi pada bulan ini, jadi belum ada yang bisa dianalisis.');
         }
 
-        $response = Http::withToken($key)
-            ->timeout(90)
-            ->withHeaders([
-                'HTTP-Referer' => 'http://localhost:8899',
-                'X-Title' => 'MoneyLog',
-            ])
-            ->post('https://openrouter.ai/api/v1/chat/completions', [
-                'model' => config('services.openrouter.model', 'openai/gpt-4o-mini'),
-                'temperature' => 0.4,
-                'messages' => [
-                    ['role' => 'system', 'content' => 'Kamu adalah analis keuangan pribadi untuk aplikasi MoneyLog (Indonesia). Tugasmu membaca data agregat keuangan satu bulan dan menulis analisis yang spesifik, jujur, dan bisa ditindaklanjuti. Gunakan Bahasa Indonesia yang natural. Sebut angka konkret dari data dalam format Rupiah (mis. Rp1.250.000). Jangan mengarang data yang tidak ada.'],
-                    ['role' => 'user', 'content' => "Data keuangan bulan {$month} (JSON):\n".json_encode($data, JSON_PRETTY_PRINT)."\n\nBalas HANYA dengan JSON valid tanpa teks lain, format persis: {\"ringkasan\": \"2-3 kalimat ringkasan kondisi keuangan bulan ini\", \"pola\": [\"pola pengeluaran\", \"...\"], \"anomali\": [\"hal tidak biasa atau pengeluaran menonjol\", \"...\"], \"saran\": [\"saran konkret\", \"...\"]}. Masing-masing daftar berisi 2-4 butir singkat."],
-                ],
-            ]);
+        $insight = null;
+        $lastError = null;
 
-        if ($response->failed()) {
-            throw new RuntimeException('Layanan AI tidak menjawab (kode '.$response->status().'). Coba lagi sebentar.');
+        foreach ($this->models() as $model) {
+            try {
+                $insight = $this->askModel($key, $model, $data, $month);
+                break;
+            } catch (Throwable $e) {
+                $lastError = $e;
+            }
         }
 
-        $text = (string) ($response->json('choices.0.message.content') ?? '');
-        $insight = $this->parseInsight($text);
+        if ($insight === null) {
+            throw new RuntimeException(
+                'Layanan AI sedang penuh. Coba lagi dalam beberapa menit.'.
+                ($lastError ? ' ('.$lastError->getMessage().')' : '')
+            );
+        }
 
         $record = AiInsight::updateOrCreate(
             ['user_id' => $user->id, 'month' => $month],
@@ -62,6 +64,49 @@ class AiAnalyst
             'generated_at' => $record->updated_at->toIso8601String(),
             'cached' => false,
         ];
+    }
+
+    /** Daftar model yang dicoba berurutan; model utama selalu paling depan. */
+    private function models(): array
+    {
+        $models = config('services.openrouter.models', []);
+        $primary = config('services.openrouter.model');
+
+        if ($primary) {
+            array_unshift($models, $primary);
+        }
+
+        return array_values(array_unique(array_filter($models)));
+    }
+
+    /** Tanya satu model; melempar RuntimeException bila jawaban gagal/tidak layak. */
+    private function askModel(string $key, string $model, array $data, string $month): array
+    {
+        $response = Http::withToken($key)
+            ->timeout(90)
+            ->withHeaders([
+                'HTTP-Referer' => config('app.url'),
+                'X-Title' => 'MoneyLog',
+            ])
+            ->post('https://openrouter.ai/api/v1/chat/completions', [
+                'model' => $model,
+                'temperature' => 0.4,
+                'messages' => [
+                    ['role' => 'system', 'content' => 'Kamu adalah analis keuangan pribadi untuk aplikasi MoneyLog (Indonesia). Tugasmu membaca data agregat keuangan satu bulan dan menulis analisis yang spesifik, jujur, dan bisa ditindaklanjuti. Gunakan Bahasa Indonesia yang natural. Sebut angka konkret dari data dalam format Rupiah (mis. Rp1.250.000). Jangan mengarang data yang tidak ada.'],
+                    ['role' => 'user', 'content' => "Data keuangan bulan {$month} (JSON):\n".json_encode($data, JSON_PRETTY_PRINT)."\n\nBalas HANYA dengan JSON valid tanpa teks lain, format persis: {\"ringkasan\": \"2-3 kalimat ringkasan kondisi keuangan bulan ini\", \"pola\": [\"pola pengeluaran\", \"...\"], \"anomali\": [\"hal tidak biasa atau pengeluaran menonjol\", \"...\"], \"saran\": [\"saran konkret\", \"...\"]}. Masing-masing daftar berisi 2-4 butir singkat."],
+                ],
+            ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException("model {$model} menjawab ".$response->status());
+        }
+
+        $text = (string) ($response->json('choices.0.message.content') ?? '');
+        if (trim($text) === '') {
+            throw new RuntimeException("model {$model} menjawab kosong");
+        }
+
+        return $this->parseInsight($text);
     }
 
     /** Susun data agregat satu bulan + perbandingan bulan sebelumnya. */

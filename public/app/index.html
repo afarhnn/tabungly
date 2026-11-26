@@ -52,6 +52,7 @@
         <h2>Buat akun baru</h2>
         <p class="auth-sub muted">Gratis dan tanpa kartu kredit — selesai dalam waktu kurang dari satu menit.</p>
         <form id="form-register">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label>Nama <input type="text" name="name" required autocomplete="name" placeholder="Nama lengkap Anda"></label>
           <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
           <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
@@ -108,12 +109,14 @@
       <button class="side-btn active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 9.8V21h13V9.8"/></svg>Beranda</button>
       <button class="side-btn" data-nav="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg>Transaksi</button>
       <button class="side-btn" data-nav="wallets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg>Dompet</button>
+      <button class="side-btn" data-nav="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>Target</button>
       <button class="side-btn" data-nav="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Laporan</button>
       <button class="side-btn" data-nav="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/><path d="M18.6 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg>Analisis AI</button>
     </nav>
     <p class="side-label">Kelola</p>
     <nav class="side-nav">
       <button class="side-btn" data-nav="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11l9.5 9.5-7.5 7.5L3.5 11z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Kategori</button>
+      <button class="side-btn" data-nav="recurring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v4.2h-4.2"/></svg>Berulang</button>
       <button class="side-btn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg>Profil</button>
     </nav>
     <div class="side-user">
@@ -150,6 +153,10 @@
           <p class="muted" id="home-greet">Selamat pagi,</p>
           <strong id="home-name">—</strong>
         </div>
+      </div>
+      <div class="card verify-banner hidden" id="verify-banner">
+        <p>📧 Email Anda belum terverifikasi. Verifikasi agar atur ulang kata sandi lewat email aman.</p>
+        <button class="btn ghost" type="button" id="verify-resend">Kirim ulang tautan</button>
       </div>
       <div id="home-wallet"></div>
       <div class="stats-row desktop-only">
@@ -190,6 +197,13 @@
           <button type="button" class="try-chip" data-try="gajian 3jt">gajian 3jt</button>
           <button type="button" class="try-chip" data-try="ojol 12rb">ojol 12rb</button>
         </p>
+      </div>
+      <div class="card hidden" id="home-bills-card">
+        <div class="panel-head">
+          <h3>Tagihan &amp; pola mendatang</h3>
+          <button class="link-btn" data-nav="recurring">Kelola ›</button>
+        </div>
+        <div id="home-bills"></div>
       </div>
       <div class="quick-actions">
         <button class="qa" data-qa="income"><span class="qa-ic">+</span>Pemasukan</button>
@@ -305,6 +319,13 @@
         </div>
       </div>
 
+      <div class="card hidden" id="verify-card">
+        <h3>Verifikasi email</h3>
+        <p class="muted">Email Anda belum terverifikasi. Klik tombol di bawah, lalu buka tautan yang kami kirim ke kotak masuk Anda.</p>
+        <button class="btn primary" type="button" id="verify-resend-2">Kirim tautan verifikasi</button>
+        <p class="success hidden" id="verify-sent"></p>
+      </div>
+
       <div class="card">
         <h3>Foto profil</h3>
         <p class="muted">Foto tampil di Beranda, sidebar, dan pojok kanan atas. Format JPG, PNG, atau WebP — maksimal 2 MB.</p>
@@ -340,7 +361,22 @@
         <button class="menu-item" data-nav="categories">Kelola kategori</button>
         <button class="menu-item" data-nav="ai">Analisis AI</button>
         <button class="menu-item" type="button" id="profile-export">Unduh CSV bulan ini</button>
+        <button class="menu-item" data-nav="goals">Target tabungan</button>
+        <button class="menu-item" data-nav="recurring">Transaksi berulang</button>
+        <button class="menu-item" type="button" id="profile-feedback">Kirim masukan</button>
+        <button class="menu-item hidden" type="button" id="profile-install">Instal aplikasi di perangkat ini</button>
+        <a class="menu-item" href="/bantuan" target="_blank" rel="noopener">Bantuan &amp; FAQ</a>
       </div>
+
+      <form id="form-feedback" class="card hidden">
+        <h3>Kirim masukan</h3>
+        <label>Pesan Anda
+          <textarea name="message" rows="4" maxlength="2000" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
+        </label>
+        <p class="error hidden"></p>
+        <p class="success hidden"></p>
+        <button class="btn primary" type="submit">Kirim masukan</button>
+      </form>
 
       <div class="card">
         <h3>Bantuan</h3>
@@ -410,6 +446,77 @@
       <button class="btn ghost" data-nav="profile">← Kembali</button>
     </section>
 
+    <!-- Target tabungan -->
+    <section id="view-goals" class="view hidden">
+      <div class="card">
+        <h3>Target tabungan saya</h3>
+        <div id="goals-list"><p class="muted">Belum ada target. Buat target pertama Anda pada formulir di bawah.</p></div>
+      </div>
+      <div class="card">
+        <h3 id="goal-form-title">Buat target baru</h3>
+        <form id="form-goal">
+          <input type="hidden" name="id">
+          <label>Nama target <input type="text" name="name" required maxlength="100" placeholder="Laptop baru"></label>
+          <label>Jumlah target (Rp) <input type="number" name="target_amount" required min="1" step="any" placeholder="5000000"></label>
+          <label>Tenggat (opsional) <input type="date" name="deadline"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="goal-submit">Buat target</button>
+          <button class="btn ghost hidden" type="button" id="goal-cancel-edit">Batal ubah</button>
+        </form>
+      </div>
+      <div class="card hidden" id="goal-deposit-card">
+        <h3 id="goal-deposit-title">Setor tabungan</h3>
+        <form id="form-deposit">
+          <input type="hidden" name="goal_id">
+          <label>Jumlah setor (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
+          <label>Tanggal <input type="date" name="date"></label>
+          <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Gajian bulan ini"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit">Setor sekarang</button>
+        </form>
+        <div id="goal-deposits"></div>
+      </div>
+      <button class="btn ghost" data-nav="profile">← Kembali</button>
+    </section>
+
+    <!-- Transaksi berulang -->
+    <section id="view-recurring" class="view hidden">
+      <div class="card">
+        <h3>Pola berulang saya</h3>
+        <div id="rec-list"><p class="muted">Belum ada pola berulang.</p></div>
+        <p class="muted small">Transaksi dibuat otomatis pada tanggalnya, dan Beranda mengingatkan beberapa hari sebelumnya.</p>
+      </div>
+      <div class="card">
+        <h3 id="rec-form-title">Buat pola baru</h3>
+        <form id="form-recurring">
+          <input type="hidden" name="id">
+          <label>Catatan <input type="text" name="note" required maxlength="255" placeholder="Kos bulanan"></label>
+          <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="1500000"></label>
+          <label>Arah
+            <select name="type" id="rec-type">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </label>
+          <label>Dompet <select name="wallet_id" id="rec-wallet"></select></label>
+          <label>Kategori <select name="category_id" id="rec-category"></select></label>
+          <label>Berulang
+            <select name="frequency" id="rec-freq">
+              <option value="monthly">Bulanan</option>
+              <option value="weekly">Mingguan</option>
+            </select>
+          </label>
+          <label id="rec-dom-wrap">Tanggal dalam bulan (1–28) <input type="number" name="day_of_month" min="1" max="28" value="1"></label>
+          <label>Mulai / jalan berikutnya <input type="date" name="next_run" required></label>
+          <label>Ingatkan (hari sebelumnya) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="rec-submit">Buat pola</button>
+          <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
+        </form>
+      </div>
+      <button class="btn ghost" data-nav="profile">← Kembali</button>
+    </section>
+
     <!-- Laporan -->
     <section id="view-report" class="view hidden">
       <div class="card" id="report-summary-card">
@@ -441,6 +548,16 @@
         <p>Ketuk untuk melihat analisis AI atas angka Anda bulan ini.</p>
       </div>
       <button class="btn primary" id="report-export">Unduh CSV bulan ini</button>
+      <button class="btn ghost" id="report-export-pdf" type="button">Unduh PDF bulan ini</button>
+      <div class="card" id="split-card">
+        <h3>Bagi tagihan (split bill)</h3>
+        <label>Total tagihan (Rp) <input type="number" id="split-total" min="1" step="any" placeholder="250000"></label>
+        <label>Nama yang ikut patungan (satu per baris)
+          <textarea id="split-people" rows="4" placeholder="Saya&#10;Budi&#10;Citra"></textarea>
+        </label>
+        <button class="btn primary" type="button" id="split-go">Hitung bagian</button>
+        <div id="split-result"></div>
+      </div>
       <button class="btn ghost" data-nav="profile">← Kembali</button>
     </section>
 

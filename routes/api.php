@@ -3,23 +3,30 @@
 use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\FeedbackController;
+use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ParserController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\RecurringController;
 use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\TransactionController;
 use App\Http\Controllers\Api\WalletController;
 use Illuminate\Support\Facades\Route;
 
-// Publik
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+// Publik — dibatasi throttle supaya tidak diserang tebak kata sandi / spam daftar.
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+});
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
+Route::post('/feedback-public', [FeedbackController::class, 'storePublic'])->middleware('throttle:3,1');
 
 // Perlu login (token Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1');
 
     // Profil: ubah nama/email, kata sandi, foto, dan hapus akun.
     Route::put('/profile', [ProfileController::class, 'update']);
@@ -35,12 +42,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/transactions/parse', [ParserController::class, 'parse']);
     Route::post('/transactions/quick', [ParserController::class, 'quick']);
     Route::get('/transactions/export', [TransactionController::class, 'export']);
+    Route::get('/transactions/export-pdf', [TransactionController::class, 'exportPdf']);
     Route::apiResource('transactions', TransactionController::class);
+
+    // Transaksi berulang & pengingat tagihan
+    Route::get('/recurrings/upcoming', [RecurringController::class, 'upcoming']);
+    Route::apiResource('recurrings', RecurringController::class)->except(['show']);
+
+    // Target tabungan + setoran
+    Route::apiResource('goals', GoalController::class)->except(['show']);
+    Route::post('/goals/{id}/deposits', [GoalController::class, 'storeDeposit']);
+    Route::delete('/goals/{id}/deposits/{depositId}', [GoalController::class, 'destroyDeposit']);
+
+    Route::post('/feedback', [FeedbackController::class, 'store']);
 
     Route::get('/summary', [SummaryController::class, 'show']);
     Route::get('/summary/compare', [SummaryController::class, 'compare']);
     Route::post('/ai/analyze', [AiController::class, 'analyze']);
     Route::get('/ai/insights', [AiController::class, 'insights']);
-
-    // Analisis AI: tahap berikutnya.
 });

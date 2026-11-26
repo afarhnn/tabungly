@@ -39,5 +39,7 @@ return [
     "openrouter" => [
         "key" => env("OPENROUTER_API_KEY"),
         "model" => env("AI_MODEL", "openai/gpt-4o-mini"),
+        // Model cadangan (gratis) yang dicoba berurutan bila model utama kena batas.
+        "models" => array_filter(array_map("trim", explode(",", (string) env("AI_FALLBACK_MODELS", "")))),
     ],
 ];

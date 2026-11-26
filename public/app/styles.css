@@ -757,3 +757,28 @@ details p { margin: .35rem 0 .2rem; line-height: 1.55; }
 /* Perbaikan stage 11: avatar di topbar HP — wadah bukan .avatar, gambar harus terkunci 38px */
 .topbar-user { overflow: hidden; position: relative; flex: none; }
 .topbar-user img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* ===== Fitur publik: target, berulang, tagihan, verifikasi, split bill ===== */
+.hp { display: none !important; }
+.bill-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem 0; border-bottom: 1px dashed var(--line);
+}
+.bill-row:last-child { border-bottom: none; }
+.bill-row p { margin: .1rem 0 0; }
+.bill-row .in { color: var(--green); }
+.bill-row .out { color: var(--red); }
+.verify-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-color: var(--khaki); background: #fff8ec; }
+.verify-banner p { margin: 0; }
+.goal-item { padding: .8rem 0; border-bottom: 1px dashed var(--line); }
+.goal-item:last-child { border-bottom: none; }
+.goal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .35rem; }
+.goal-item .bar { margin-bottom: .35rem; }
+.rec-actions { text-align: right; }
+.rec-actions .row-btns { justify-content: flex-end; margin-top: .2rem; }
+#view-goals textarea, #view-recurring textarea, #split-card textarea, #form-feedback textarea {
+  width: 100%; padding: .8rem 1rem; border: 1.5px solid var(--line); border-radius: 14px;
+  font: inherit; background: #fff; resize: vertical;
+}
+#split-result { margin-top: .8rem; }
+a.menu-item { display: block; text-decoration: none; color: inherit; }

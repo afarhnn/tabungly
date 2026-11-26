@@ -148,9 +148,9 @@ function formSuccess(form, msg) {
 
 /* ================= Navigasi ================= */
 const authViews = ['login', 'register', 'forgot', 'reset'];
-const appViews = ['home', 'tx', 'tx-form', 'wallets', 'profile', 'categories', 'report', 'ai'];
+const appViews = ['home', 'tx', 'tx-form', 'wallets', 'profile', 'categories', 'report', 'ai', 'goals', 'recurring'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', recurring: 'Transaksi Berulang' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -191,13 +191,15 @@ function showApp(view) {
   const crumb = $('#crumb-view');
   if (crumb) crumb.textContent = VIEW_TITLES[view] || 'Beranda';
   animateIn($('#view-' + view));
-  if (view === 'home') loadHome();
+  if (view === 'home') { loadHome(); loadHomeExtras(); }
   if (view === 'tx') loadTx();
+  if (view === 'goals') loadGoals();
+  if (view === 'recurring') loadRecurring();
   if (view === 'wallets') renderWallets();
   if (view === 'categories') renderCategories();
   if (view === 'report') loadReport();
   if (view === 'ai') initAi();
-  if (view === 'profile') initProfile();
+  if (view === 'profile') { initProfile(); paintVerifyCard(); }
   if (view === 'tx-form' && !state.editingTx) resetTxForm();
 }
 
@@ -1235,3 +1237,392 @@ $$('[data-qa]').forEach(btn => btn.addEventListener('click', () => {
   } else if (qa === 'report') showApp('report');
   else if (qa === 'ai') showApp('ai');
 }));
+
+/* ================= Beranda: tagihan mendatang + verifikasi ================= */
+async function loadHomeExtras() {
+  const banner = $('#verify-banner');
+  if (banner) banner.classList.toggle('hidden', !state.user || !!state.user.email_verified_at);
+  try {
+    const items = await api('/recurrings/upcoming');
+    const card = $('#home-bills-card');
+    if (!items.length) { card.classList.add('hidden'); return; }
+    $('#home-bills').innerHTML = items.map(r => `
+      <div class="bill-row">
+        <div>
+          <strong>${esc(r.note || 'Pola berulang')}</strong>
+          <p class="muted small">${esc(r.wallet?.name || '')} · ${fmtDate(r.next_run)}</p>
+        </div>
+        <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
+      </div>`).join('');
+    card.classList.remove('hidden');
+  } catch { /* diamkan: kartu hanya pelengkap */ }
+}
+
+async function resendVerification(btn) {
+  btn.disabled = true;
+  try {
+    const r = await api('/email/resend', { method: 'POST' });
+    toast(r.message || 'Tautan verifikasi dikirim.');
+  } catch (err) { toast(err.message); }
+  btn.disabled = false;
+}
+$('#verify-resend')?.addEventListener('click', (e) => resendVerification(e.currentTarget));
+$('#verify-resend-2')?.addEventListener('click', async (e) => {
+  await resendVerification(e.currentTarget);
+  const sent = $('#verify-sent');
+  sent.textContent = 'Terkirim — periksa kotak masuk (dan folder spam) email Anda.';
+  sent.classList.remove('hidden');
+});
+
+function paintVerifyCard() {
+  const card = $('#verify-card');
+  if (card) card.classList.toggle('hidden', !state.user || !!state.user.email_verified_at);
+}
+
+/* ================= Target tabungan ================= */
+state.goals = [];
+state.depositGoalId = null;
+
+async function loadGoals() {
+  try {
+    state.goals = await api('/goals');
+    renderGoals();
+  } catch (err) { toast(err.message); }
+}
+
+function renderGoals() {
+  const box = $('#goals-list');
+  if (!state.goals.length) {
+    box.innerHTML = '<p class="muted">Belum ada target. Buat target pertama Anda pada formulir di bawah.</p>';
+    return;
+  }
+  box.innerHTML = state.goals.map(g => `
+    <div class="goal-item">
+      <div class="goal-head">
+        <strong>${esc(g.name)}</strong>
+        <span class="muted small">${g.percent}%</span>
+      </div>
+      <div class="bar"><div style="width:${g.percent}%"></div></div>
+      <p class="muted small">${fmtRp(g.saved)} terkumpul dari ${fmtRp(g.target_amount)}${g.deadline ? ' · tenggat ' + fmtDate(g.deadline) : ''}</p>
+      <div class="row-btns">
+        <button class="btn primary" data-goal-deposit="${g.id}" type="button">Setor</button>
+        <button class="btn ghost" data-goal-edit="${g.id}" type="button">Ubah</button>
+        <button class="btn ghost danger-text" data-goal-delete="${g.id}" type="button">Hapus</button>
+      </div>
+    </div>`).join('');
+}
+
+function selectDepositGoal(id) {
+  state.depositGoalId = id;
+  const g = state.goals.find(x => x.id === id);
+  const card = $('#goal-deposit-card');
+  if (!g) { card.classList.add('hidden'); return; }
+  $('#goal-deposit-title').textContent = 'Setor: ' + g.name;
+  $('#form-deposit [name="goal_id"]').value = id;
+  const depDate = $('#form-deposit [name="date"]');
+  if (!depDate.value) depDate.value = new Date().toISOString().slice(0, 10);
+  $('#goal-deposits').innerHTML = (g.deposits || []).length
+    ? '<h4>Riwayat setoran</h4>' + g.deposits.map(d => `
+      <div class="bill-row">
+        <div><strong>+${fmtRp(d.amount)}</strong><p class="muted small">${fmtDate(d.date)}${d.note ? ' · ' + esc(d.note) : ''}</p></div>
+        <button class="link-btn danger-text" data-deposit-delete="${g.id}:${d.id}" type="button">Hapus</button>
+      </div>`).join('')
+    : '<p class="muted small">Belum ada setoran untuk target ini.</p>';
+  card.classList.remove('hidden');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#goals-list')?.addEventListener('click', async (e) => {
+  const dep = e.target.closest('[data-goal-deposit]');
+  const ed = e.target.closest('[data-goal-edit]');
+  const del = e.target.closest('[data-goal-delete]');
+  if (dep) selectDepositGoal(Number(dep.dataset.goalDeposit));
+  if (ed) {
+    const g = state.goals.find(x => x.id === Number(ed.dataset.goalEdit));
+    if (!g) return;
+    const f = $('#form-goal');
+    f.elements.id.value = g.id;
+    f.elements.name.value = g.name;
+    f.elements.target_amount.value = g.target_amount;
+    f.elements.deadline.value = g.deadline ? String(g.deadline).slice(0, 10) : '';
+    $('#goal-form-title').textContent = 'Ubah target';
+    $('#goal-submit').textContent = 'Simpan perubahan';
+    $('#goal-cancel-edit').classList.remove('hidden');
+    f.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (del) {
+    const g = state.goals.find(x => x.id === Number(del.dataset.goalDelete));
+    if (g && await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus permanen.`)) {
+      try {
+        await api('/goals/' + g.id, { method: 'DELETE' });
+        if (state.depositGoalId === g.id) $('#goal-deposit-card').classList.add('hidden');
+        toast('Target dihapus.');
+        loadGoals();
+      } catch (err) { toast(err.message); }
+    }
+  }
+});
+
+$('#goal-deposits')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-deposit-delete]');
+  if (!btn) return;
+  const [gid, did] = btn.dataset.depositDelete.split(':');
+  if (await confirmDialog('Hapus setoran?', 'Setoran ini akan dihapus dari riwayat target.')) {
+    try {
+      await api(`/goals/${gid}/deposits/${did}`, { method: 'DELETE' });
+      await loadGoals();
+      selectDepositGoal(Number(gid));
+    } catch (err) { toast(err.message); }
+  }
+});
+
+$('#goal-cancel-edit')?.addEventListener('click', () => {
+  $('#form-goal').reset();
+  $('#form-goal').elements.id.value = '';
+  $('#goal-form-title').textContent = 'Buat target baru';
+  $('#goal-submit').textContent = 'Buat target';
+  $('#goal-cancel-edit').classList.add('hidden');
+});
+
+$('#form-goal')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const id = data.id; delete data.id;
+  if (!data.deadline) delete data.deadline;
+  data.target_amount = Number(data.target_amount);
+  formError(form, '');
+  setBusy(form, true);
+  try {
+    if (id) await api('/goals/' + id, { method: 'PUT', body: data });
+    else await api('/goals', { method: 'POST', body: data });
+    toast(id ? 'Target diperbarui.' : 'Target dibuat.');
+    $('#goal-cancel-edit').click();
+    loadGoals();
+  } catch (err) { formError(form, err.message); }
+  setBusy(form, false);
+});
+
+$('#form-deposit')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const gid = data.goal_id; delete data.goal_id;
+  data.amount = Number(data.amount);
+  if (!data.date) delete data.date;
+  if (!data.note) delete data.note;
+  formError(form, '');
+  setBusy(form, true);
+  try {
+    await api(`/goals/${gid}/deposits`, { method: 'POST', body: data });
+    form.reset();
+    toast('Setoran tercatat.');
+    await loadGoals();
+    selectDepositGoal(Number(gid));
+  } catch (err) { formError(form, err.message); }
+  setBusy(form, false);
+});
+
+/* ================= Transaksi berulang ================= */
+state.recurrings = [];
+
+function fillRecSelects(type) {
+  const w = $('#rec-wallet');
+  w.innerHTML = state.wallets.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  const cats = state.categories.filter(c => c.type === type);
+  $('#rec-category').innerHTML = '<option value="">— Tanpa kategori (otomatis: Lainnya) —</option>' +
+    cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+
+async function loadRecurring() {
+  fillRecSelects($('#rec-type').value);
+  const next = $('#form-recurring [name="next_run"]');
+  if (!next.value) next.value = new Date().toISOString().slice(0, 10);
+  try {
+    state.recurrings = await api('/recurrings');
+    renderRecurring();
+  } catch (err) { toast(err.message); }
+}
+
+function renderRecurring() {
+  const box = $('#rec-list');
+  if (!state.recurrings.length) {
+    box.innerHTML = '<p class="muted">Belum ada pola berulang.</p>';
+    return;
+  }
+  const freqLabel = (r) => r.frequency === 'weekly' ? 'Mingguan' : `Bulanan · tgl ${r.day_of_month ?? '—'}`;
+  box.innerHTML = state.recurrings.map(r => `
+    <div class="bill-row">
+      <div>
+        <strong>${esc(r.note || 'Pola berulang')}</strong>
+        <p class="muted small">${esc(r.wallet?.name || '')} · ${freqLabel(r)} · berikutnya ${fmtDate(r.next_run)}${r.is_active ? '' : ' · <em>jeda</em>'}</p>
+      </div>
+      <div class="rec-actions">
+        <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
+        <div class="row-btns">
+          <button class="link-btn" data-rec-toggle="${r.id}" type="button">${r.is_active ? 'Jeda' : 'Aktifkan'}</button>
+          <button class="link-btn" data-rec-edit="${r.id}" type="button">Ubah</button>
+          <button class="link-btn danger-text" data-rec-delete="${r.id}" type="button">Hapus</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+$('#rec-type')?.addEventListener('change', (e) => fillRecSelects(e.target.value));
+$('#rec-freq')?.addEventListener('change', (e) => {
+  $('#rec-dom-wrap').style.display = e.target.value === 'monthly' ? '' : 'none';
+});
+
+$('#rec-list')?.addEventListener('click', async (e) => {
+  const tog = e.target.closest('[data-rec-toggle]');
+  const ed = e.target.closest('[data-rec-edit]');
+  const del = e.target.closest('[data-rec-delete]');
+  if (tog) {
+    const r = state.recurrings.find(x => x.id === Number(tog.dataset.recToggle));
+    if (!r) return;
+    try {
+      await api('/recurrings/' + r.id, { method: 'PUT', body: { is_active: !r.is_active } });
+      loadRecurring();
+    } catch (err) { toast(err.message); }
+  }
+  if (ed) {
+    const r = state.recurrings.find(x => x.id === Number(ed.dataset.recEdit));
+    if (!r) return;
+    fillRecSelects(r.type);
+    const f = $('#form-recurring');
+    f.elements.id.value = r.id;
+    f.elements.note.value = r.note || '';
+    f.elements.amount.value = r.amount;
+    f.elements.type.value = r.type;
+    fillRecSelects(r.type);
+    f.elements.wallet_id.value = r.wallet_id;
+    f.elements.category_id.value = r.category_id || '';
+    f.elements.frequency.value = r.frequency;
+    f.elements.day_of_month.value = r.day_of_month || 1;
+    f.elements.next_run.value = String(r.next_run).slice(0, 10);
+    f.elements.remind_days_before.value = r.remind_days_before;
+    $('#rec-dom-wrap').style.display = r.frequency === 'monthly' ? '' : 'none';
+    $('#rec-form-title').textContent = 'Ubah pola';
+    $('#rec-submit').textContent = 'Simpan perubahan';
+    $('#rec-cancel-edit').classList.remove('hidden');
+    f.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (del) {
+    const r = state.recurrings.find(x => x.id === Number(del.dataset.recDelete));
+    if (r && await confirmDialog('Hapus pola berulang?', `Pola "${r.note || 'berulang'}" akan dihapus. Transaksi yang sudah terbuat tidak ikut terhapus.`)) {
+      try {
+        await api('/recurrings/' + r.id, { method: 'DELETE' });
+        toast('Pola dihapus.');
+        loadRecurring();
+      } catch (err) { toast(err.message); }
+    }
+  }
+});
+
+$('#rec-cancel-edit')?.addEventListener('click', () => {
+  $('#form-recurring').reset();
+  $('#form-recurring').elements.id.value = '';
+  $('#rec-form-title').textContent = 'Buat pola baru';
+  $('#rec-submit').textContent = 'Buat pola';
+  $('#rec-cancel-edit').classList.add('hidden');
+});
+
+$('#form-recurring')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const id = data.id; delete data.id;
+  data.amount = Number(data.amount);
+  data.wallet_id = Number(data.wallet_id);
+  data.category_id = data.category_id ? Number(data.category_id) : null;
+  data.day_of_month = data.frequency === 'monthly' ? Number(data.day_of_month || 1) : null;
+  data.remind_days_before = Number(data.remind_days_before || 3);
+  formError(form, '');
+  setBusy(form, true);
+  try {
+    if (id) await api('/recurrings/' + id, { method: 'PUT', body: data });
+    else await api('/recurrings', { method: 'POST', body: data });
+    toast(id ? 'Pola diperbarui.' : 'Pola dibuat — transaksi akan terbuat otomatis pada tanggalnya.');
+    $('#rec-cancel-edit').click();
+    loadRecurring();
+  } catch (err) { formError(form, err.message); }
+  setBusy(form, false);
+});
+
+/* ================= Laporan: PDF + split bill ================= */
+async function downloadPdf(month) {
+  const res = await fetch('/api/transactions/export-pdf?month=' + month, {
+    headers: { 'Authorization': 'Bearer ' + state.token },
+  });
+  if (!res.ok) throw new Error('Ekspor PDF gagal.');
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'moneylog-' + month + '.pdf';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Berkas PDF diunduh.');
+}
+$('#report-export-pdf')?.addEventListener('click', async () => {
+  try { await downloadPdf($('#report-month').value || monthNow()); }
+  catch (err) { toast(err.message); }
+});
+
+$('#split-go')?.addEventListener('click', () => {
+  const total = Number($('#split-total').value);
+  const names = $('#split-people').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const box = $('#split-result');
+  if (!total || total < 1) { box.innerHTML = '<p class="error">Isi total tagihan dulu.</p>'; return; }
+  if (names.length < 2) { box.innerHTML = '<p class="error">Tulis minimal 2 nama (satu per baris).</p>'; return; }
+  const base = Math.floor(total / names.length);
+  let sisa = total - base * names.length;
+  const rows = names.map(n => {
+    const extra = sisa > 0 ? 1 : 0;
+    if (sisa > 0) sisa--;
+    return { n, v: base + extra };
+  });
+  box.innerHTML = '<h4>Hasil bagi rata</h4>' + rows.map(r => `
+    <div class="bill-row"><span>${esc(r.n)}</span><strong>${fmtRp(r.v)}</strong></div>`).join('') +
+    `<button class="btn ghost" type="button" id="split-copy">Salin hasil</button>`;
+  $('#split-copy').addEventListener('click', async () => {
+    const text = 'Split bill MoneyLog — total ' + fmtRp(total) + '\n' + rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Hasil disalin — tinggal tempel ke chat.'); }
+    catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
+  });
+});
+
+/* ================= Profil: masukan + instal ================= */
+$('#profile-feedback')?.addEventListener('click', () => {
+  const f = $('#form-feedback');
+  f.classList.remove('hidden');
+  f.scrollIntoView({ behavior: 'smooth' });
+});
+$('#form-feedback')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  formError(form, '');
+  setBusy(form, true);
+  try {
+    const r = await api('/feedback', { method: 'POST', body: data });
+    form.reset();
+    const ok = form.querySelector('.success');
+    ok.textContent = r.message || 'Terima kasih, masukan terkirim.';
+    ok.classList.remove('hidden');
+  } catch (err) { formError(form, err.message); }
+  setBusy(form, false);
+});
+
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  $('#profile-install')?.classList.remove('hidden');
+});
+$('#profile-install')?.addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  $('#profile-install')?.classList.add('hidden');
+});
