@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
         // Token + email dibawa sebagai query di alamat utama aplikasi;
         // app.js yang membaca query itu dan membuka layar reset.
         ResetPassword::createUrlUsing(function (User $user, string $token) {
-            $frontend = env('FRONTEND_URL', 'http://localhost:5173');
+            $frontend = env('FRONTEND_URL', config('app.url') . '/app');
 
             return $frontend . '/?token=' . $token . '&email=' . urlencode($user->email);
         });
