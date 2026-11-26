@@ -158,6 +158,24 @@ function animateIn(el) {
   el.classList.add('enter');
 }
 
+/* Angka berjalan naik ke nilai akhir (Rp) */
+function countUp(el, target, dur = 650) {
+  if (!el) return;
+  const end = Number(target) || 0;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = fmtRp(end);
+    return;
+  }
+  const t0 = performance.now();
+  function tick(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtRp(Math.round(end * eased));
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 function showAuth(view) {
   $('#app').classList.add('hidden');
   $('#auth').classList.remove('hidden');
@@ -308,14 +326,15 @@ async function loadHome() {
       <div class="wh-bal">${fmtRp(w.balance)}</div>
     </div>`;
     hero.querySelector('[data-goto-wallets]').addEventListener('click', () => showApp('wallets'));
+    countUp(hero.querySelector('.wh-bal'), w.balance, 750);
   } else {
     hero.innerHTML = '';
   }
   try {
     const sum = await api('/summary?month=' + month);
-    $('#home-sisa').textContent = fmtRp(sum.sisa);
-    $('#home-in').textContent = fmtRp(sum.total_masuk);
-    $('#home-out').textContent = fmtRp(sum.total_keluar);
+    countUp($('#home-sisa'), sum.sisa, 700);
+    countUp($('#home-in'), sum.total_masuk, 550);
+    countUp($('#home-out'), sum.total_keluar, 550);
     const cats = sum.pengeluaran_per_kategori || [];
     const catsCard = $('#home-cats-card');
     if (cats.length) {
@@ -365,10 +384,10 @@ function renderFlow(container, weeksIn, weeksOut) {
 
 async function fillHomeStats(sum, month) {
   const totalSaldo = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
-  $('#stat-balance').textContent = fmtRp(totalSaldo);
+  countUp($('#stat-balance'), totalSaldo, 700);
   $('#stat-balance-sub').textContent = `dari ${state.wallets.length} dompet`;
-  $('#stat-in').textContent = fmtRp(sum.total_masuk);
-  $('#stat-out').textContent = fmtRp(sum.total_keluar);
+  countUp($('#stat-in'), sum.total_masuk, 550);
+  countUp($('#stat-out'), sum.total_keluar, 550);
   const masuk = Number(sum.total_masuk) || 0;
   $('#stat-out-sub').textContent = masuk > 0
     ? `Rasio tabungan ${Math.max(0, Math.round(Number(sum.sisa) / masuk * 100))}% dari pemasukan`
@@ -1040,6 +1059,8 @@ function setAvatar(el, user, oneLetter) {
   if (!el || !user) return;
   if (user.avatar_url) {
     el.innerHTML = `<img src="${esc(user.avatar_url)}" alt="Foto profil">`;
+    const img = el.querySelector('img');
+    if (img) img.addEventListener('error', () => { el.textContent = initialsOf(user.name); });
   } else {
     const ini = initialsOf(user.name);
     el.textContent = oneLetter ? ini.slice(0, 1) : ini;

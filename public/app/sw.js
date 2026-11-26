@@ -1,4 +1,4 @@
-const CACHE = 'moneylog-v8';
+const CACHE = 'moneylog-v9';
 const SHELL = [
   '/app/',
   '/app/index.html',
@@ -25,6 +25,22 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   // API selalu dari jaringan: data keuangan harus segar.
   if (url.pathname.startsWith('/api/')) return;
+  if (url.origin === self.location.origin) {
+    // Jaringan dulu untuk berkas aplikasi sendiri: mencegah campuran versi basi
+    // (gejala lama: tampilan rusak karena HTML/CSS/JS dari versi berbeda).
+    // Cache hanya dipakai sebagai cadangan saat luring.
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(e.request))
+    );
+    return;
+  }
+  // Lintas asal (font Google): cache dulu agar cepat.
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
       const copy = res.clone();

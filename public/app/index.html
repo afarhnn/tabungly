@@ -16,64 +16,81 @@
 
 <!-- ============ AUTH ============ -->
 <main id="auth" class="auth-wrap hidden">
-  <div class="brand">
-    <div class="brand-logo">M</div>
-    <h1>MoneyLog</h1>
-    <p>Catat uang masuk dan keluar, semudah mengirim pesan.</p>
-  </div>
+  <div class="auth-shell">
+    <aside class="auth-visual">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <h1>MoneyLog</h1>
+        <p>Catat uang masuk dan keluar, semudah mengirim pesan.</p>
+      </div>
+      <div class="auth-visual-body">
+        <h2 class="auth-visual-title">Uang tercatat,<br>pikiran tenang.</h2>
+        <ul class="auth-feats">
+          <li><span class="af-ic">✎</span><div><strong>Catat cepat</strong><span>Ketik “nasi padang 25rb” — langsung tercatat.</span></div></li>
+          <li><span class="af-ic">▤</span><div><strong>Multi-dompet</strong><span>Tunai, e-wallet, dan bank terpisah rapi.</span></div></li>
+          <li><span class="af-ic">✦</span><div><strong>Analisis AI</strong><span>Pola pengeluaran Anda dibacakan tiap bulan.</span></div></li>
+        </ul>
+      </div>
+      <p class="auth-visual-note">Gratis · Tanpa iklan · Data Anda milik Anda</p>
+    </aside>
+    <div class="auth-main">
+      <section id="view-login" class="card auth-card">
+        <h2>Selamat datang kembali</h2>
+        <p class="auth-sub muted">Masuk untuk melanjutkan mencatat keuangan Anda.</p>
+        <form id="form-login">
+          <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+          <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required autocomplete="current-password" placeholder="Kata sandi Anda"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <p class="auth-row-right"><a href="#" data-nav="forgot">Lupa kata sandi?</a></p>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit">Masuk</button>
+        </form>
+        <p class="auth-alt">Belum punya akun? <a href="#" data-nav="register">Daftar</a></p>
+      </section>
 
-  <section id="view-login" class="card auth-card">
-    <h2>Masuk</h2>
-    <form id="form-login">
-      <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
-      <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required autocomplete="current-password" placeholder="Kata sandi Anda"><button type="button" class="pw-eye">Lihat</button></span></label>
-      <p class="error hidden"></p>
-      <button class="btn primary" type="submit">Masuk</button>
-    </form>
-    <div class="auth-links">
-      <a href="#" data-nav="forgot">Lupa kata sandi?</a>
-      <a href="#" data-nav="register">Belum punya akun? Daftar</a>
+      <section id="view-register" class="card auth-card hidden">
+        <h2>Buat akun baru</h2>
+        <p class="auth-sub muted">Gratis dan tanpa kartu kredit — selesai dalam waktu kurang dari satu menit.</p>
+        <form id="form-register">
+          <label>Nama <input type="text" name="name" required autocomplete="name" placeholder="Nama lengkap Anda"></label>
+          <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+          <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <label>Ulangi kata sandi <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang kata sandi"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit">Buat akun</button>
+        </form>
+        <p class="auth-alt">Sudah punya akun? <a href="#" data-nav="login">Masuk</a></p>
+      </section>
+
+      <section id="view-forgot" class="card auth-card hidden">
+        <p class="auth-back"><a href="#" data-nav="login">← Kembali</a></p>
+        <h2>Lupa kata sandi</h2>
+        <p class="auth-sub muted">Masukkan email akun Anda. Kami kirimkan tautan untuk mengatur ulang kata sandi.</p>
+        <form id="form-forgot">
+          <label>Email <input type="email" name="email" required placeholder="nama@email.com"></label>
+          <p class="error hidden"></p>
+          <p class="success hidden"></p>
+          <button class="btn primary" type="submit">Kirim tautan reset</button>
+        </form>
+        <p class="auth-alt">Ingat kata sandi Anda? <a href="#" data-nav="login">Masuk</a></p>
+      </section>
+
+      <section id="view-reset" class="card auth-card hidden">
+        <p class="auth-back"><a href="#" data-nav="login">← Kembali</a></p>
+        <h2>Atur ulang kata sandi</h2>
+        <p class="auth-sub muted">Buat kata sandi baru yang berbeda dari kata sandi Anda sebelumnya.</p>
+        <form id="form-reset">
+          <input type="hidden" name="token">
+          <label>Email <input type="email" name="email" required readonly></label>
+          <label>Kata sandi baru <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <label>Ulangi kata sandi baru <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang kata sandi baru"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <p class="error hidden"></p>
+          <p class="success hidden"></p>
+          <button class="btn primary" type="submit">Simpan kata sandi baru</button>
+        </form>
+        <p class="auth-alt">Batalkan dan <a href="#" data-nav="login">kembali masuk</a></p>
+      </section>
     </div>
-  </section>
-
-  <section id="view-register" class="card auth-card hidden">
-    <h2>Daftar</h2>
-    <form id="form-register">
-      <label>Nama <input type="text" name="name" required autocomplete="name" placeholder="Nama lengkap Anda"></label>
-      <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
-      <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
-      <label>Ulangi kata sandi <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang kata sandi"><button type="button" class="pw-eye">Lihat</button></span></label>
-      <p class="error hidden"></p>
-      <button class="btn primary" type="submit">Buat akun</button>
-    </form>
-    <div class="auth-links"><a href="#" data-nav="login">Sudah punya akun? Masuk</a></div>
-  </section>
-
-  <section id="view-forgot" class="card auth-card hidden">
-    <h2>Lupa kata sandi</h2>
-    <p class="muted">Masukkan email akun Anda. Kami kirimkan tautan untuk mengatur ulang kata sandi.</p>
-    <form id="form-forgot">
-      <label>Email <input type="email" name="email" required></label>
-      <p class="error hidden"></p>
-      <p class="success hidden"></p>
-      <button class="btn primary" type="submit">Kirim tautan reset</button>
-    </form>
-    <div class="auth-links"><a href="#" data-nav="login">Kembali masuk</a></div>
-  </section>
-
-  <section id="view-reset" class="card auth-card hidden">
-    <h2>Atur ulang kata sandi</h2>
-    <form id="form-reset">
-      <input type="hidden" name="token">
-      <label>Email <input type="email" name="email" required readonly></label>
-      <label>Kata sandi baru <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
-      <label>Ulangi kata sandi baru <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang kata sandi baru"><button type="button" class="pw-eye">Lihat</button></span></label>
-      <p class="error hidden"></p>
-      <p class="success hidden"></p>
-      <button class="btn primary" type="submit">Simpan kata sandi baru</button>
-    </form>
-    <div class="auth-links"><a href="#" data-nav="login">Kembali masuk</a></div>
-  </section>
+  </div>
 </main>
 
 <!-- ============ APP ============ -->
