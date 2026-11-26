@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Wallet extends Model
+{
+    protected $fillable = ['user_id', 'name', 'type', 'initial_balance'];
+
+    protected $appends = ['balance'];
+
+    protected function casts(): array
+    {
+        return ['initial_balance' => 'integer'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /** Saldo dihitung dari riwayat transaksi, tidak disimpan sebagai angka jadi. */
+    public function getBalanceAttribute(): int
+    {
+        $in = (int) $this->transactions()->where('type', 'income')->sum('amount');
+        $out = (int) $this->transactions()->where('type', 'expense')->sum('amount');
+
+        return (int) $this->initial_balance + $in - $out;
+    }
+}
