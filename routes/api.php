@@ -6,10 +6,14 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ParserController;
+use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RecurringController;
+use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\SummaryController;
 use App\Http\Controllers\Api\TransactionController;
+use App\Http\Controllers\Api\TransferController;
+use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Controllers\Api\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +24,7 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
+Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1');
 Route::post('/feedback-public', [FeedbackController::class, 'storePublic'])->middleware('throttle:3,1');
 
 // Perlu login (token Sanctum)
@@ -60,4 +65,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/summary/compare', [SummaryController::class, 'compare']);
     Route::post('/ai/analyze', [AiController::class, 'analyze']);
     Route::get('/ai/insights', [AiController::class, 'insights']);
+    Route::delete('/ai/insights', [AiController::class, 'destroy']);
+
+    // Pindah saldo antar dompet
+    Route::post('/transfers', [TransferController::class, 'store']);
+
+    // Preferensi pengguna (siklus, AI, pengingat)
+    Route::get('/preferences', [PreferenceController::class, 'show']);
+    Route::put('/preferences', [PreferenceController::class, 'update']);
+
+    // Perangkat & sesi aktif
+    Route::get('/sessions', [SessionController::class, 'index']);
+    Route::delete('/sessions/{id}', [SessionController::class, 'destroy']);
+    Route::post('/sessions/revoke-others', [SessionController::class, 'revokeOthers']);
+
+    // Autentikasi dua langkah (TOTP)
+    Route::get('/two-factor/status', [TwoFactorController::class, 'status']);
+    Route::post('/two-factor/setup', [TwoFactorController::class, 'setup']);
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable']);
 });

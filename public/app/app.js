@@ -32,6 +32,14 @@ const state = {
   editingTx: null,
   editingWallet: null,
   txCategory: null,
+  prefs: null,
+  upcoming: [],
+  walletDetailId: null,
+  goalDetailId: null,
+  tfChallenge: null,
+  justRegistered: false,
+  pinCtx: null,
+  tfCodes: [],
 };
 
 async function api(path, options = {}) {
@@ -148,9 +156,9 @@ function formSuccess(form, msg) {
 
 /* ================= Navigasi ================= */
 const authViews = ['login', 'register', 'forgot', 'reset'];
-const appViews = ['home', 'tx', 'tx-form', 'wallets', 'profile', 'categories', 'report', 'ai', 'goals', 'recurring'];
+const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', recurring: 'Transaksi Berulang' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -203,6 +211,11 @@ function showApp(view) {
   if (view === 'ai') initAi();
   if (view === 'profile') { initProfile(); paintVerifyCard(); fillProfileSummary(); }
   if (view === 'tx-form' && !state.editingTx) resetTxForm();
+  if (view === 'rekap') loadRekap();
+  if (view === 'settings-preferences' || view === 'settings-notifications') loadPrefsView();
+  if (view === 'settings-ai') loadAiSettings();
+  if (view === 'settings-security') loadSecurity();
+  closeBell();
 }
 
 document.addEventListener('click', (e) => {
@@ -218,12 +231,29 @@ document.addEventListener('click', (e) => {
 });
 
 /* ================= Auth ================= */
+/* Nama perangkat ramah untuk daftar sesi, mis. "Chrome · Android". */
+function deviceName() {
+  const ua = navigator.userAgent || '';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  return os ? `${browser} · ${os}` : browser;
+}
+
 function enterApp(user) {
   state.user = user;
   paintUser();
   const cd = $('#crumb-date');
   if (cd) cd.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  Promise.all([loadWallets(), loadCategories()]).then(() => showApp('home'));
+  Promise.all([loadWallets(), loadCategories(), loadPrefs()]).then(() => {
+    showApp('home');
+    if (checkPinLock()) return;
+    if (state.justRegistered) { state.justRegistered = false; maybeOnboarding(); }
+  });
+}
+
+async function loadPrefs() {
+  try { state.prefs = await api('/preferences'); }
+  catch { state.prefs = null; }
 }
 
 function logout(reload = true) {
@@ -240,11 +270,46 @@ $('#form-login').addEventListener('submit', async (e) => {
   formError(form, '');
   setBusy(form, true, 'Memeriksa…');
   try {
-    const data = await api('/login', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+    const body = { ...Object.fromEntries(new FormData(form)), device_name: deviceName() };
+    const data = await api('/login', { method: 'POST', body });
+    if (data.two_factor_required) {
+      // Langkah kedua: tampilkan formulir kode, sembunyikan formulir masuk.
+      state.tfChallenge = data.challenge;
+      form.classList.add('hidden');
+      $('#form-2fa').classList.remove('hidden');
+      $('#form-2fa [name="code"]').focus();
+      setBusy(form, false);
+      return;
+    }
     state.token = data.token;
     localStorage.setItem('moneylog_token', data.token);
     enterApp(data.user);
   } catch (err) { formError(form, err.message); setBusy(form, false); }
+});
+
+$('#form-2fa').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  formError(form, '');
+  setBusy(form, true, 'Memverifikasi…');
+  try {
+    const data = await api('/login/two-factor', {
+      method: 'POST',
+      body: { challenge: state.tfChallenge, code: form.code.value.trim(), device_name: deviceName() },
+    });
+    state.token = data.token;
+    localStorage.setItem('moneylog_token', data.token);
+    form.classList.add('hidden');
+    $('#form-login').classList.remove('hidden');
+    enterApp(data.user);
+  } catch (err) { formError(form, err.message); }
+  finally { setBusy(form, false); }
+});
+
+$('#btn-2fa-back').addEventListener('click', () => {
+  state.tfChallenge = null;
+  $('#form-2fa').classList.add('hidden');
+  $('#form-login').classList.remove('hidden');
 });
 
 $('#form-register').addEventListener('submit', async (e) => {
@@ -253,9 +318,11 @@ $('#form-register').addEventListener('submit', async (e) => {
   formError(form, '');
   setBusy(form, true, 'Membuat akun…');
   try {
-    const data = await api('/register', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+    const body = { ...Object.fromEntries(new FormData(form)), device_name: deviceName() };
+    const data = await api('/register', { method: 'POST', body });
     state.token = data.token;
     localStorage.setItem('moneylog_token', data.token);
+    state.justRegistered = true;
     enterApp(data.user);
   } catch (err) { formError(form, err.message); setBusy(form, false); }
 });
@@ -310,6 +377,64 @@ async function loadCategories() {
 }
 
 /* ================= Beranda ================= */
+const walletIcon = (t) => ({ tunai: '💵', cash: '💵', ewallet: '📱', bank: '🏛', lainnya: '👛' }[t] || '👛');
+
+function walletMiniHtml(w) {
+  return `<button class="wallet-mini" data-wdetail="${w.id}" type="button">
+    <span class="wm-ic">${walletIcon(w.type)}</span>
+    <span class="wm-meta"><strong>${esc(w.name)}</strong><span>${esc(walletTypeLabel(w.type))} · <span data-wmonth="${w.id}">…</span></span></span>
+    <span class="wm-right"><strong>${fmtRp(w.balance)}</strong></span>
+    <span class="wm-chev">›</span>
+  </button>`;
+}
+
+/* Baris kategori bergaya desain baru: nama, batang persen, total — bisa diklik. */
+function renderCatRows(container, rows) {
+  const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
+  container.innerHTML = rows.map(r => {
+    const pct = Math.round(Number(r.total) / total * 100);
+    return `<div class="bar-row clickable" data-catrow="${esc(r.kategori)}" title="Lihat transaksi kategori ini">
+      <div class="bar-head"><span>${esc(r.kategori)}</span><strong>${fmtRp(r.total)} · ${pct}%</strong></div>
+      <div class="bar"><div style="width:${Math.max(3, pct)}%"></div></div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('[data-catrow]').forEach(row =>
+    row.addEventListener('click', () => {
+      const cat = state.categories.find(c => c.name === row.dataset.catrow && c.type === 'expense');
+      if (!cat) return;
+      state.txCategory = { id: cat.id, name: cat.name };
+      showApp('tx');
+    }));
+}
+
+/* Sisa aman per hari + chip status mengikuti tanggal siklus pengguna. */
+function paintSisaHero(sum) {
+  const sisa = Number(sum.sisa) || 0;
+  countUp($('#home-sisa'), sisa, 700);
+  countUp($('#home-in'), sum.total_masuk, 550);
+  countUp($('#home-out'), sum.total_keluar, 550);
+  const chip = $('#sisa-chip');
+  const perdayEl = $('#sisa-perday');
+  if (sisa <= 0) {
+    chip.textContent = 'Lewat batas';
+    chip.className = 'status-chip bad';
+    perdayEl.textContent = 'Pengeluaran sudah melebihi pemasukan bulan ini';
+    return;
+  }
+  const cycleDay = Math.min(28, Math.max(1, Number(state.prefs?.cycle_day) || 1));
+  const now = new Date();
+  let target = new Date(now.getFullYear(), now.getMonth(), cycleDay);
+  if (target <= new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+    target = new Date(now.getFullYear(), now.getMonth() + 1, cycleDay);
+  }
+  const daysLeft = Math.max(1, Math.round((target - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000));
+  const perDay = Math.floor(sisa / daysLeft);
+  const aman = perDay >= 50000;
+  chip.textContent = aman ? 'Aman' : 'Tipis';
+  chip.className = 'status-chip ' + (aman ? 'ok' : 'warn');
+  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari sampai tgl ${cycleDay}`;
+}
+
 async function loadHome() {
   const month = monthNow();
   const now = new Date();
@@ -322,45 +447,24 @@ async function loadHome() {
   $('#home-month').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   const hero = $('#home-wallet');
   if (state.wallets.length) {
-    hero.innerHTML = '<div class="wallet-carousel">' + state.wallets.map((w, i) => `
-      <div class="wallet-hero glass" data-goto-wallets>
-        <div class="wh-top"><span>${esc(w.name)}</span>${i === 0 ? '<span class="wh-tag">UTAMA</span>' : ''}</div>
-        <div class="wh-chip"></div>
-        <div class="wh-num">${esc(walletTypeLabel(w.type))} &nbsp;••••</div>
-        <div class="wh-bal">${fmtRp(w.balance)}</div>
-        <p class="wh-month">Ketuk untuk rincian &amp; ubah dompet ini</p>
-      </div>`).join('') + `
-      <button class="wallet-add" data-nav="wallets" type="button"><span class="wa-plus">＋</span><span>Tambah dompet</span></button>
-      </div><div class="wh-dots">${state.wallets.map((_, i) => `<span class="wh-dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`;
-    hero.querySelectorAll('[data-goto-wallets]').forEach(card =>
-      card.addEventListener('click', () => showApp('wallets')));
-    const track = hero.querySelector('.wallet-carousel');
-    track.addEventListener('scroll', () => {
-      const idx = Math.min(state.wallets.length - 1, Math.round(track.scrollLeft / track.clientWidth));
-      hero.querySelectorAll('.wh-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-    }, { passive: true });
-    const firstBal = hero.querySelector('.wh-bal');
-    if (firstBal) countUp(firstBal, state.wallets[0].balance, 750);
+    hero.innerHTML = state.wallets.map(walletMiniHtml).join('') +
+      '<button class="add-row-btn" type="button" id="home-wallet-add">＋ Tambah dompet</button>';
+    hero.querySelectorAll('[data-wdetail]').forEach(el =>
+      el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
+    $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
+    fillWalletMonths();
   } else {
-    hero.innerHTML = '';
+    hero.innerHTML = '<div class="card empty"><div class="empty-ic">👛</div><p><strong>Belum ada dompet</strong></p><p class="muted">Tambahkan dompet tunai, e-wallet, atau rekening bank supaya saldo Anda gampang dipantau.</p><button class="btn primary" type="button" id="home-wallet-first" style="max-width:280px;margin:0 auto">Buat dompet pertama</button></div>';
+    $('#home-wallet-first').addEventListener('click', () => openWalletSheet(null));
   }
   try {
     const sum = await api('/summary?month=' + month);
-    countUp($('#home-sisa'), sum.sisa, 700);
-    countUp($('#home-in'), sum.total_masuk, 550);
-    countUp($('#home-out'), sum.total_keluar, 550);
+    paintSisaHero(sum);
     const cats = sum.pengeluaran_per_kategori || [];
     const catsCard = $('#home-cats-card');
     if (cats.length) {
       catsCard.classList.remove('hidden');
-      renderDonut($('#home-cats'), cats, 'Belum ada pengeluaran di bulan ini.');
-      $$('#home-cats .legend-row').forEach((row, i) => {
-        const cat = state.categories.find(c => c.name === cats[i].kategori && c.type === 'expense');
-        if (!cat) return;
-        row.classList.add('clickable');
-        row.title = 'Lihat transaksi kategori ini';
-        row.addEventListener('click', () => { state.txCategory = { id: cat.id, name: cat.name }; showApp('tx'); });
-      });
+      renderCatRows($('#home-cats'), cats);
     } else {
       catsCard.classList.add('hidden');
     }
@@ -370,7 +474,96 @@ async function loadHome() {
     const page = await api('/transactions');
     renderTxItems($('#home-recent'), page.data.slice(0, 5), 'Belum ada transaksi. Catat yang pertama lewat Catat cepat di atas.');
     bindTxClicks($('#home-recent'));
+    fillFrequentChips(page.data);
   } catch { /* abaikan */ }
+  loadHomeGoalCard();
+  loadHomeRekapCard();
+}
+
+/* Chip "Sering dicatat": isi dari catatan transaksi yang paling sering dipakai. */
+function fillFrequentChips(txs) {
+  const counts = new Map();
+  (txs || []).forEach(t => {
+    const n = (t.note || '').trim().toLowerCase();
+    if (n && Number(t.amount) > 0) counts.set(n, (counts.get(n) || 0) + 1);
+  });
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (top.length < 1) return;
+  const chips = $$('#home-quick-card .try-chip');
+  const byNote = new Map((txs || []).map(t => [(t.note || '').trim().toLowerCase(), t]));
+  top.forEach(([note], i) => {
+    const chip = chips[i];
+    if (!chip) return;
+    const t = byNote.get(note);
+    const amt = Number(t.amount);
+    const short = amt >= 1000000 ? (amt / 1000000).toLocaleString('id-ID') + 'jt' : amt >= 1000 ? Math.round(amt / 1000) + 'rb' : String(amt);
+    chip.dataset.try = `${note} ${short}`;
+    chip.textContent = chip.dataset.try;
+  });
+  const label = $('#quick-freq-label');
+  if (label) label.textContent = 'Sering dicatat:';
+}
+
+async function loadHomeGoalCard() {
+  const card = $('#home-goal-card');
+  if (state.prefs && state.prefs.notify_goals === false) { card.classList.add('hidden'); return; }
+  try {
+    const goals = await api('/goals');
+    state.goals = goals;
+    if (!goals.length) { card.classList.add('hidden'); return; }
+    const top = [...goals].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
+    $('#hgoal-name').textContent = 'Target ' + top.name;
+    $('#hgoal-amounts').textContent = `${fmtRp(top.saved)} / ${fmtRp(top.target_amount)}`;
+    $('#hgoal-bar').style.width = (top.percent || 0) + '%';
+    $('#hgoal-pct').textContent = (top.percent || 0) + '%';
+    card.classList.remove('hidden');
+  } catch { card.classList.add('hidden'); }
+}
+
+/* Rentang minggu berjalan (Senin–Minggu) sebagai string ISO. */
+function weekRange(offsetWeeks = 0) {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + offsetWeeks * 7);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  return { from: iso(monday), to: iso(sunday), monday, sunday };
+}
+
+async function loadHomeRekapCard() {
+  const card = $('#home-rekap-card');
+  if (state.prefs && state.prefs.notify_reports === false) { card.classList.add('hidden'); return; }
+  try {
+    const wk = weekRange(0);
+    const prev = weekRange(-1);
+    const [cur, prv] = await Promise.all([
+      api(`/transactions?from=${wk.from}&to=${wk.to}&per_page=200`),
+      api(`/transactions?from=${prev.from}&to=${prev.to}&per_page=200`),
+    ]);
+    const out = (rows) => rows.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount), 0);
+    const curOut = out(cur.data);
+    if (!curOut) { card.classList.add('hidden'); return; }
+    const prevOut = out(prv.data);
+    const fmtShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    $('#rekap-card-range').textContent = `${fmtShort(wk.monday)} – ${fmtShort(wk.sunday)} ${wk.sunday.getFullYear()}`;
+    $('#rekap-card-total').textContent = '−' + fmtRp(curOut);
+    const trend = $('#rekap-card-trend');
+    if (prevOut > 0) {
+      const pct = Math.round((curOut - prevOut) / prevOut * 100);
+      trend.textContent = pct > 0 ? `▲ Pengeluaran naik ${pct}%` : pct < 0 ? `▼ Pengeluaran turun ${Math.abs(pct)}%` : 'Sama seperti minggu lalu';
+      trend.className = 'trend-chip' + (pct < 0 ? ' down' : pct === 0 ? ' flat' : '');
+    } else {
+      trend.textContent = 'Minggu pertama tercatat';
+      trend.className = 'trend-chip flat';
+    }
+    const perCat = new Map();
+    cur.data.filter(t => t.type === 'expense').forEach(t => {
+      const name = t.category ? t.category.name : 'Lainnya';
+      perCat.set(name, (perCat.get(name) || 0) + Number(t.amount));
+    });
+    const topCat = [...perCat.entries()].sort((a, b) => b[1] - a[1])[0];
+    $('#rekap-card-top').textContent = topCat ? `Teratas: ${topCat[0]} ${fmtRp(topCat[1])}` : '';
+    card.classList.remove('hidden');
+  } catch { card.classList.add('hidden'); }
 }
 
 function miniBarsHtml(values, cls) {
@@ -445,7 +638,14 @@ async function fillHomeStats(sum, month) {
     $('#stat-bars-3').innerHTML = sparklineHtml(wOut, '#ff9f1c');
     renderFlow($('#home-flow'), wIn, wOut);
   } catch { /* grafik gagal: biarkan */ }
+  const aiPanel = $('#home-ai-panel');
+  if (state.prefs && (!state.prefs.ai_enabled || !state.prefs.notify_ai)) {
+    aiPanel.classList.add('hidden');
+  } else {
+    aiPanel.classList.remove('hidden');
+  }
   try {
+    if (state.prefs && !state.prefs.ai_enabled) throw new Error('ai-off');
     const ins = await api('/ai/insights?month=' + month);
     const panel = $('#home-ai-panel');
     const ringkasan = ins.insight && ins.insight.insight ? ins.insight.insight.ringkasan : null;
@@ -502,6 +702,17 @@ async function loadTx() {
     chip.classList.add('hidden');
     chip.innerHTML = '';
   }
+  // Chip dompet aktif + tombol hapus semua filter
+  const wChip = $('#tx-wallet-chip');
+  const wObj = state.wallets.find(w => String(w.id) === String(wallet));
+  if (wObj) {
+    wChip.classList.remove('hidden');
+    $('#tx-wallet-label').textContent = wObj.name;
+  } else {
+    wChip.classList.add('hidden');
+  }
+  const anyFilter = !!(q || type || wallet || month || state.txCategory);
+  $('#tx-clear-filters').classList.toggle('hidden', !anyFilter);
   if (month) { params.set('from', month + '-01'); params.set('to', month + '-31'); }
   params.set('per_page', '100');
   const container = $('#tx-list');
@@ -513,28 +724,68 @@ async function loadTx() {
     if (sort === 'oldest') items = [...items].reverse();
     if (sort === 'biggest') items = [...items].sort((a, b) => Number(b.amount) - Number(a.amount));
     if (sort === 'smallest') items = [...items].sort((a, b) => Number(a.amount) - Number(b.amount));
-    $('#tx-count').textContent = items.length
-      ? `Menampilkan ${items.length} transaksi${month ? ' pada bulan terpilih' : ''}. Ketuk transaksi untuk mengubah atau menghapus.`
-      : '';
+    $('#tx-count').textContent = items.length ? `· ${items.length} transaksi` : '';
     if (!items.length) {
-      container.innerHTML = '<div class="card empty"><div class="empty-ic">☰</div><p><strong>Belum ada transaksi yang cocok</strong></p><p class="muted">Coba longgarkan filter, atau catat transaksi baru.</p><button class="btn primary" data-nav="tx-form" style="max-width:260px;margin:0 auto">＋ Catat transaksi</button></div>';
+      if (q) {
+        container.innerHTML = `<div class="card empty"><div class="empty-ic">🔍</div><p><strong>Tidak ada yang cocok dengan '${esc(q)}'</strong></p><p class="muted">Coba kata kunci lain, atau hapus pencarian.</p><button class="btn primary" type="button" id="tx-empty-clear" style="max-width:260px;margin:0 auto">Hapus pencarian</button></div>`;
+        $('#tx-empty-clear').addEventListener('click', () => { $('#tx-search').value = ''; loadTx(); });
+      } else {
+        container.innerHTML = '<div class="card empty"><div class="empty-ic">☰</div><p><strong>Belum ada transaksi</strong></p><p class="muted">Coba ketik transaksi pertama Anda di Catat Cepat pada Beranda.</p><button class="btn primary" data-nav="tx-form" style="max-width:260px;margin:0 auto">Catat sekarang</button></div>';
+      }
       return;
     }
-    let lastDate = '';
     const flat = sort === 'biggest' || sort === 'smallest';
-    container.innerHTML = items.map(t => {
-      if (flat) return txItemHtml(t);
-      const d = t.date.slice(0, 10);
-      const head = d !== lastDate ? `<div class="tx-date-group">${fmtDate(t.date)}</div>` : '';
-      lastDate = d;
-      return head + txItemHtml(t);
-    }).join('');
-    container.querySelectorAll('.tx-item').forEach(el =>
-      el.addEventListener('click', () => openTxForEdit(Number(el.dataset.tx))));
+    if (flat) {
+      container.innerHTML = '<div class="day-group">' + items.map(txItemHtml).join('') + '</div>';
+      bindTxClicks(container);
+    } else {
+      renderTxGrouped(container, items, '');
+    }
   } catch (err) {
     $('#tx-list').innerHTML = `<div class="card"><p class="error">${err.message}</p></div>`;
   }
 }
+
+/* Label hari: "Hari ini · Jumat, 27 Nov" / "Kemarin · …" / tanggal penuh. */
+function fmtDayLabel(iso) {
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000);
+  const base = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+  if (diff === 0) return 'Hari ini · ' + base;
+  if (diff === 1) return 'Kemarin · ' + base;
+  return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* Daftar transaksi dikelompokkan per hari dengan total harian (desain baru). */
+function renderTxGrouped(container, items, emptyText) {
+  if (!items.length) {
+    container.innerHTML = `<p class="muted">${emptyText}</p>`;
+    return;
+  }
+  const groups = new Map();
+  items.forEach(t => {
+    const d = String(t.date).slice(0, 10);
+    if (!groups.has(d)) groups.set(d, []);
+    groups.get(d).push(t);
+  });
+  container.innerHTML = [...groups.entries()].map(([d, rows]) => {
+    const total = rows.reduce((a, t) => a + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
+    return `<div class="day-group-head"><strong>${fmtDayLabel(d)}</strong><span>${total >= 0 ? '+' : '−'}${fmtRp(Math.abs(total))}</span></div>
+    <div class="day-group">${rows.map(txItemHtml).join('')}</div>`;
+  }).join('');
+  bindTxClicks(container);
+}
+
+$('#tx-wallet-clear')?.addEventListener('click', () => { $('#tx-filter-wallet').value = ''; loadTx(); });
+$('#tx-clear-filters')?.addEventListener('click', () => {
+  $('#tx-search').value = '';
+  $('#tx-filter-type').value = '';
+  $('#tx-filter-wallet').value = '';
+  $('#tx-filter-month').value = '';
+  state.txCategory = null;
+  loadTx();
+});
 let searchTimer;
 $('#tx-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadTx, 350); });
 $('#tx-filter-type').addEventListener('change', loadTx);
@@ -549,7 +800,39 @@ function fillTxSelects() {
   form.category_id.innerHTML = state.categories
     .filter(c => c.type === state.txType)
     .map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  renderTxCatChips();
 }
+
+/* Chip kategori pada formulir (desain baru) — tersambung ke select tersembunyi. */
+function renderTxCatChips() {
+  const wrap = $('#tx-cats');
+  if (!wrap) return;
+  const form = $('#form-tx');
+  const current = String(form.category_id.value || '');
+  wrap.innerHTML = state.categories
+    .filter(c => c.type === state.txType)
+    .map(c => `<button type="button" class="cat-chip ${String(c.id) === current ? 'active' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+  wrap.querySelectorAll('[data-cat]').forEach(chip =>
+    chip.addEventListener('click', () => {
+      form.category_id.value = chip.dataset.cat;
+      renderTxCatChips();
+    }));
+}
+
+/* Keypad angka pada formulir transaksi */
+$('#tx-keypad')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-key]');
+  if (!btn) return;
+  const input = $('#form-tx').amount;
+  let digits = input.value.replace(/\D/g, '');
+  const key = btn.dataset.key;
+  if (key === 'back') digits = digits.slice(0, -1);
+  else digits = (digits + key).slice(0, 15);
+  input.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+  input.focus();
+});
+
+$('#tx-parse-focus')?.addEventListener('click', () => $('#form-tx').amount.focus());
 function setTxType(type) {
   state.txType = type;
   $$('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
@@ -564,6 +847,7 @@ function resetTxForm() {
   form.date.value = new Date().toISOString().slice(0, 10);
   $('#tx-form-title').textContent = 'Catat Transaksi';
   $('#tx-delete').classList.add('hidden');
+  $('#tx-parse-banner')?.classList.add('hidden');
   formError(form, '');
   setTxType('expense');
 }
@@ -581,6 +865,8 @@ async function openTxForEdit(id) {
     form.category_id.value = t.category_id;
     form.date.value = t.date.slice(0, 10);
     form.note.value = t.note || '';
+    renderTxCatChips();
+    $('#tx-parse-banner')?.classList.add('hidden');
     $('#tx-form-title').textContent = 'Ubah Transaksi';
     $('#tx-delete').classList.remove('hidden');
   } catch (err) { toast(err.message); }
@@ -652,75 +938,70 @@ async function fillWalletMonths() {
       let masuk = 0, keluar = 0;
       page.data.forEach(t => { if (t.type === 'income') masuk += Number(t.amount); else keluar += Number(t.amount); });
       $$(`[data-wmonth="${w.id}"]`).forEach(el =>
-        el.textContent = `Bulan ini: masuk ${fmtRp(masuk)} · keluar ${fmtRp(keluar)} · ${page.data.length} transaksi`);
+        el.textContent = `Masuk ${fmtRp(masuk)} · Keluar ${fmtRp(keluar)} bulan ini`);
     } catch { /* rincian gagal: biarkan teks awal */ }
   }
 }
 
 function renderWallets() {
-  const list = $('#wallet-list');
   const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
-  let html = `<div class="total-wallet"><p class="muted">Total saldo semua dompet</p><div class="serif-big">${fmtRp(total)}</div></div>`;
+  $('#wallets-total').textContent = fmtRp(total);
+  $('#wallets-count-note').textContent = state.wallets.length
+    ? `${state.wallets.length} dompet · dicatat manual` : 'Belum ada dompet';
+  const list = $('#wallet-list');
   if (!state.wallets.length) {
-    html += '<div class="card empty"><div class="empty-ic">▣</div><p><strong>Belum ada dompet</strong></p><p class="muted">Buat dompet pertama Anda lewat formulir di samping.</p></div>';
-  } else {
-    const first = state.wallets[0];
-    const rest = state.wallets.slice(1);
-    html += `<div class="wallet-hero" data-wallet="${first.id}">
-      <div class="wh-top"><span>${esc(first.name)}</span><span class="wh-tag">UTAMA</span></div>
-      <div class="wh-chip"></div>
-      <div class="wh-num">${esc(walletTypeLabel(first.type))} &nbsp;••••</div>
-      <div class="wh-bal">${fmtRp(first.balance)}</div>
-      <div class="wh-month" data-wmonth="${first.id}">Bulan ini: …</div>
-      <button class="wh-tx" data-wtx="${first.id}">Lihat transaksi ›</button>
-    </div>`;
-    if (rest.length) {
-      html += '<div class="card">' + rest.map(w => `<div class="wallet-item" data-wallet="${w.id}">
-        <div><div class="w-name">${esc(w.name)}</div><div class="meta muted">${esc(walletTypeLabel(w.type))} · <span data-wmonth="${w.id}">bulan ini: …</span></div>
-        <button class="w-tx-link" data-wtx="${w.id}">Lihat transaksi ›</button></div>
-        <div class="w-bal">${fmtRp(w.balance)}</div></div>`).join('') + '</div>';
-    }
+    list.innerHTML = '<div class="card empty"><div class="empty-ic">👛</div><p><strong>Belum ada dompet</strong></p><p class="muted">Tambahkan dompet tunai, e-wallet, atau rekening bank supaya saldo Anda gampang dipantau.</p><button class="btn primary" type="button" id="wallets-first" style="max-width:280px;margin:0 auto">Buat dompet pertama</button></div>';
+    $('#wallets-first').addEventListener('click', () => openWalletSheet(null));
+    return;
   }
-  list.innerHTML = html;
-  list.querySelectorAll('[data-wtx]').forEach(btn =>
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      $('#tx-filter-wallet').value = btn.dataset.wtx;
-      showApp('tx');
-    }));
+  list.innerHTML = state.wallets.map(walletMiniHtml).join('');
+  list.querySelectorAll('[data-wdetail]').forEach(el =>
+    el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
   fillWalletMonths();
-  list.querySelectorAll('[data-wallet]').forEach(el =>
-    el.addEventListener('click', () => {
-      const w = state.wallets.find(x => x.id === Number(el.dataset.wallet));
-      if (!w) return;
-      state.editingWallet = w;
-      const form = $('#form-wallet');
-      form.id.value = w.id;
-      form.name.value = w.name;
-      form.type.value = w.type;
-      form.initial_balance.value = fmtMoneyInput(w.initial_balance);
-      $('#wallet-form-title').textContent = 'Ubah Dompet';
-      $('#wallet-delete').classList.remove('hidden');
-    }));
 }
 
-$('#form-wallet').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
+/* Sheet tambah/ubah dompet */
+function openWalletSheet(wallet) {
+  const form = $('#form-wallet');
+  form.reset();
   formError(form, '');
-  const payload = { name: form.name.value, type: form.type.value, initial_balance: parseMoney(form.initial_balance.value) };
-  setBusy(form, true, 'Menyimpan…');
-  try {
-    if (form.id.value) await api('/wallets/' + form.id.value, { method: 'PUT', body: payload });
-    else await api('/wallets', { method: 'POST', body: payload });
-    form.reset();
+  if (wallet) {
+    form.id.value = wallet.id;
+    form.name.value = wallet.name;
+    form.type.value = wallet.type;
+    form.initial_balance.value = fmtMoneyInput(wallet.initial_balance);
+    $('#wallet-form-title').textContent = 'Ubah Dompet';
+    $('#wallet-delete').classList.remove('hidden');
+    state.editingWallet = wallet;
+  } else {
     form.id.value = '';
     form.initial_balance.value = 0;
     $('#wallet-form-title').textContent = 'Tambah Dompet';
     $('#wallet-delete').classList.add('hidden');
     state.editingWallet = null;
+  }
+  $('#wallet-sheet').classList.remove('hidden');
+}
+function closeWalletSheet() { $('#wallet-sheet').classList.add('hidden'); }
+
+$('#btn-wallet-add')?.addEventListener('click', () => openWalletSheet(null));
+$('#btn-wallet-add-2')?.addEventListener('click', () => openWalletSheet(null));
+
+$('#form-wallet').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  formError(form, '');
+  if (!form.name.value.trim()) { formError(form, 'Nama dompet wajib diisi.'); return; }
+  const payload = { name: form.name.value, type: form.type.value, initial_balance: parseMoney(form.initial_balance.value) };
+  setBusy(form, true, 'Menyimpan…');
+  try {
+    if (form.id.value) await api('/wallets/' + form.id.value, { method: 'PUT', body: payload });
+    else await api('/wallets', { method: 'POST', body: payload });
+    closeWalletSheet();
+    state.editingWallet = null;
     await loadWallets();
     renderWallets();
+    if (state.walletDetailId) fillWalletDetail();
     toast('Dompet tersimpan.');
   } catch (err) { formError(form, err.message); }
   finally { setBusy(form, false); }
@@ -729,33 +1010,147 @@ $('#form-wallet').addEventListener('submit', async (e) => {
 $('#wallet-delete').addEventListener('click', async () => {
   const form = $('#form-wallet');
   if (!form.id.value) return;
-  if (!(await confirmDialog('Hapus dompet ini?', 'Dompet yang masih memiliki transaksi tidak bisa dihapus.'))) return;
+  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompet Anda.'))) return;
   try {
     await api('/wallets/' + form.id.value, { method: 'DELETE' });
-    form.reset();
-    form.id.value = '';
-    $('#wallet-form-title').textContent = 'Tambah Dompet';
-    $('#wallet-delete').classList.add('hidden');
+    closeWalletSheet();
+    state.editingWallet = null;
     await loadWallets();
     renderWallets();
     toast('Dompet dihapus.');
   } catch (err) { formError(form, err.message); }
 });
 
+/* ================= Detail dompet ================= */
+function openWalletDetail(id) {
+  state.walletDetailId = id;
+  showApp('wallet-detail');
+  fillWalletDetail();
+}
+
+async function fillWalletDetail() {
+  const w = state.wallets.find(x => x.id === state.walletDetailId);
+  if (!w) { showApp('wallets'); return; }
+  $('#wd-name').textContent = w.name;
+  $('#wd-hero-name').textContent = w.name;
+  $('#wd-hero-type').textContent = walletTypeLabel(w.type);
+  $('#wd-balance').textContent = fmtRp(w.balance);
+  $('#wd-initial').textContent = fmtRp(w.initial_balance);
+  const month = monthNow();
+  try {
+    const page = await api(`/transactions?wallet_id=${w.id}&from=${month}-01&to=${month}-31&per_page=200`);
+    let masuk = 0, keluar = 0;
+    page.data.forEach(t => { if (t.type === 'income') masuk += Number(t.amount); else keluar += Number(t.amount); });
+    $('#wd-in').textContent = '+' + fmtRp(masuk);
+    $('#wd-out').textContent = '−' + fmtRp(keluar);
+  } catch { /* biarkan */ }
+  try {
+    const page = await api(`/transactions?wallet_id=${w.id}&per_page=50`);
+    renderTxGrouped($('#wd-history'), page.data, 'Belum ada riwayat di dompet ini.');
+  } catch { /* abaikan */ }
+}
+
+$('#wd-edit')?.addEventListener('click', () => {
+  const w = state.wallets.find(x => x.id === state.walletDetailId);
+  if (w) openWalletSheet(w);
+});
+$('#wd-transfer')?.addEventListener('click', () => openTransfer(state.walletDetailId));
+$('#wd-delete')?.addEventListener('click', async () => {
+  const w = state.wallets.find(x => x.id === state.walletDetailId);
+  if (!w) return;
+  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompet Anda.'))) return;
+  try {
+    await api('/wallets/' + w.id, { method: 'DELETE' });
+    state.walletDetailId = null;
+    await loadWallets();
+    showApp('wallets');
+    toast('Dompet dihapus.');
+  } catch (err) { toast(err.message); }
+});
+
+/* ================= Pindah saldo ================= */
+function openTransfer(fromId) {
+  if (state.wallets.length < 2) { toast('Butuh minimal 2 dompet untuk pindah saldo.'); return; }
+  const opts = (sel) => state.wallets.map(w =>
+    `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.name)} (${fmtRp(w.balance)})</option>`).join('');
+  const from = fromId || state.wallets[0].id;
+  const to = (state.wallets.find(w => w.id !== from) || {}).id;
+  $('#tr-from').innerHTML = opts(from);
+  $('#tr-to').innerHTML = opts(to);
+  const form = $('#form-transfer');
+  form.reset();
+  $('#tr-from').value = from;
+  $('#tr-to').value = to;
+  formError(form, '');
+  $('#transfer-sheet').classList.remove('hidden');
+}
+function closeTransfer() { $('#transfer-sheet').classList.add('hidden'); }
+
+$('#tr-swap')?.addEventListener('click', () => {
+  const a = $('#tr-from').value;
+  $('#tr-from').value = $('#tr-to').value;
+  $('#tr-to').value = a;
+});
+
+$('#form-transfer')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  formError(form, '');
+  const payload = {
+    from_wallet_id: Number(form.from_wallet_id.value),
+    to_wallet_id: Number(form.to_wallet_id.value),
+    amount: Number(form.amount.value),
+    note: form.note.value || null,
+  };
+  if (!payload.amount || payload.amount < 1) { formError(form, 'Nominal harus lebih dari 0.'); return; }
+  if (payload.from_wallet_id === payload.to_wallet_id) { formError(form, 'Dompet asal dan tujuan harus berbeda.'); return; }
+  const toName = (state.wallets.find(w => w.id === payload.to_wallet_id) || {}).name || 'dompet tujuan';
+  setBusy(form, true, 'Memindahkan…');
+  try {
+    const res = await api('/transfers', { method: 'POST', body: payload });
+    closeTransfer();
+    await loadWallets();
+    renderWallets();
+    if (state.walletDetailId) fillWalletDetail();
+    const ids = (res.transactions || []).map(t => t.id);
+    toastAction(`${fmtRp(payload.amount)} dipindahkan ke ${toName}`, 'Urungkan', async () => {
+      try {
+        for (const id of ids) await api('/transactions/' + id, { method: 'DELETE' });
+        await loadWallets();
+        renderWallets();
+        if (state.walletDetailId) fillWalletDetail();
+        toast('Pindahan dibatalkan.');
+      } catch (err) { toast(err.message); }
+    });
+  } catch (err) { formError(form, err.message); }
+  finally { setBusy(form, false); }
+});
+
+/* Penutup sheet generik: tombol ✕ / Batal dan ketuk latar */
+$$('[data-close-sheet]').forEach(btn => btn.addEventListener('click', () => {
+  document.getElementById(btn.dataset.closeSheet)?.classList.add('hidden');
+}));
+['wallet-sheet', 'goal-deposit-card', 'transfer-sheet'].forEach(id => {
+  const el = document.getElementById(id);
+  el?.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
+});
+
 /* ================= Kategori ================= */
 function renderCategories() {
   const defaults = state.categories.filter(c => c.user_id === null);
   const mine = state.categories.filter(c => c.user_id !== null);
-  $('#cat-default').innerHTML = defaults.map(c =>
-    `<span class="chip">${c.name} <small class="muted">${c.type === 'income' ? 'masuk' : 'keluar'}</small></span>`).join('');
-  $('#cat-mine').innerHTML = mine.length ? mine.map(c =>
-    `<span class="chip clickable" data-catname="${esc(c.name)}" data-edit-cat="${c.id}" title="Ketuk untuk mengubah nama">${c.name} <small class="muted">${c.type === 'income' ? 'masuk' : 'keluar'}</small><small class="muted cat-month"></small><button data-del-cat="${c.id}" title="Hapus">×</button></span>`).join('')
-    : '<p class="muted">Belum ada kategori buatan sendiri.</p>';
-  $('#cat-default').querySelectorAll('.chip').forEach(chip => {
-    const name = chip.textContent.replace(/\s*(masuk|keluar)\s*$/, '').trim();
-    chip.dataset.catname = name;
-    chip.insertAdjacentHTML('beforeend', '<small class="muted cat-month"></small>');
-  });
+  const chipDefault = (c) => `<span class="chip" data-catname="${esc(c.name)}">${esc(c.name)}<small class="muted cat-month"></small></span>`;
+  const chipMine = (c) => `<span class="chip clickable" data-catname="${esc(c.name)}" data-edit-cat="${c.id}" title="Ketuk untuk mengubah nama">${esc(c.name)}<small class="muted cat-month"></small><button data-del-cat="${c.id}" title="Hapus">×</button></span>`;
+  const fill = (id, rows, mineFlag) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = rows.length ? rows.map(mineFlag ? chipMine : chipDefault).join('')
+      : '<p class="muted">Belum ada kategori buatan sendiri.</p>';
+  };
+  fill('cat-default-expense', defaults.filter(c => c.type === 'expense'), false);
+  fill('cat-default-income', defaults.filter(c => c.type === 'income'), false);
+  fill('cat-mine-expense', mine.filter(c => c.type === 'expense'), true);
+  fill('cat-mine-income', mine.filter(c => c.type === 'income'), true);
   api('/summary?month=' + monthNow()).then(sum => {
     const rows = [...(sum.pengeluaran_per_kategori || []), ...(sum.pemasukan_per_kategori || [])];
     rows.forEach(r => $$('#view-categories [data-catname]').forEach(chip => {
@@ -765,7 +1160,7 @@ function renderCategories() {
       }
     }));
   }).catch(() => {});
-  $$('#cat-mine [data-edit-cat]').forEach(chip => chip.addEventListener('click', (e) => {
+  $$('#view-categories [data-edit-cat]').forEach(chip => chip.addEventListener('click', (e) => {
     if (e.target.closest('[data-del-cat]')) return;
     const cat = state.categories.find(c => c.id === Number(chip.dataset.editCat));
     if (!cat) return;
@@ -777,7 +1172,7 @@ function renderCategories() {
     $('#cat-cancel-edit').classList.remove('hidden');
     form.name.focus();
   }));
-  $$('#cat-mine [data-del-cat]').forEach(btn => btn.addEventListener('click', async () => {
+  $$('#view-categories [data-del-cat]').forEach(btn => btn.addEventListener('click', async () => {
     if (!(await confirmDialog('Hapus kategori ini?', 'Kategori yang masih dipakai transaksi tidak bisa dihapus.'))) return;
     try {
       await api('/categories/' + btn.dataset.delCat, { method: 'DELETE' });
@@ -867,15 +1262,36 @@ async function loadReport() {
     $('#report-out').textContent = fmtRp(sum.total_keluar);
     $('#report-sisa').textContent = fmtRp(sum.sisa);
     $('#report-out-big').textContent = fmtRp(sum.total_keluar);
-    const d = cmp.perbandingan.total_keluar;
-    $('#report-compare').textContent = d.persen === null
-      ? 'Tidak ada data bulan sebelumnya untuk dibandingkan.'
-      : `Pengeluaran bulan ini ${d.selisih >= 0 ? 'naik' : 'turun'} ${Math.abs(d.persen)}% dibanding bulan lalu (${d.selisih >= 0 ? '+' : '−'}${fmtRp(Math.abs(d.selisih))}).`;
-    renderDonut($('#report-cats'), sum.pengeluaran_per_kategori, 'Belum ada pengeluaran di bulan ini.');
-    try {
-      const page = await api(`/transactions?from=${month}-01&to=${month}-31&per_page=200`);
-      renderWeekBars($('#report-bars'), page.data);
-    } catch { renderWeekBars($('#report-bars'), []); }
+    // Perbandingan bulan lalu: tiga baris Masuk/Keluar/Sisa dengan delta + persen.
+    const cmpRow = (label, key, goodWhenUp) => {
+      const d = cmp.perbandingan[key];
+      const cur = cmp.current[key === 'total_masuk' ? 'total_masuk' : key === 'total_keluar' ? 'total_keluar' : 'sisa'];
+      if (!d || d.persen === null) {
+        return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${fmtRp(cur)}</strong><span class="cmp-pct">baru</span></span></div>`;
+      }
+      const up = d.selisih >= 0;
+      const good = goodWhenUp ? up : !up;
+      const pctCls = d.selisih === 0 ? '' : (good ? 'up-good' : 'up-bad');
+      return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${up ? '+' : '−'}${fmtRp(Math.abs(d.selisih))}</strong><span class="cmp-pct ${pctCls}">${up ? '↗' : '↘'} ${Math.abs(d.persen)}%</span></span></div>`;
+    };
+    $('#report-compare').innerHTML =
+      cmpRow('Masuk', 'total_masuk', true) + cmpRow('Keluar', 'total_keluar', false) + cmpRow('Sisa', 'sisa', true);
+    const cats = sum.pengeluaran_per_kategori || [];
+    if (cats.length) {
+      renderCatRows($('#report-cats'), cats);
+    } else {
+      $('#report-cats').innerHTML = '<div class="empty"><div class="empty-ic">◔</div><p><strong>Belum ada data bulan ini</strong></p><p class="muted">Ringkasan pemasukan, pengeluaran, dan grafik kategori akan muncul setelah ada catatan.</p><button class="btn primary" data-nav="tx-form" style="max-width:280px;margin:0 auto">Catat transaksi pertama</button></div>';
+    }
+    const barsEl = $('#report-bars');
+    if (barsEl) barsEl.innerHTML = '';
+    const rw = $('#report-wallets');
+    if (rw) {
+      rw.innerHTML = state.wallets.length ? state.wallets.map(w => `
+        <div class="bill-row clickable" data-wdetail="${w.id}"><div><strong>${esc(w.name)}</strong><p class="muted small">${esc(walletTypeLabel(w.type))}</p></div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
+        : '<p class="muted">Belum ada dompet.</p>';
+      rw.querySelectorAll('[data-wdetail]').forEach(el =>
+        el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
+    }
     try {
       const ins = await api('/ai/insights?month=' + month);
       const banner = $('#report-ai');
@@ -942,36 +1358,60 @@ $('#form-quick').addEventListener('submit', async (e) => {
 
 function renderQuickDraft(draft) {
   const box = $('#quick-draft');
-  const cats = state.categories.filter(c => c.type === draft.type);
-  const pct = Math.round(draft.confidence * 100);
+  const cur = { ...draft };
+  const catName = () => (state.categories.find(c => c.id === cur.category_id) || {}).name || 'Lainnya';
+  const walletName = () => (state.wallets.find(w => w.id === cur.wallet_id) || {}).name || cur.wallet_name || '—';
+  const lowConf = Number(cur.confidence) < 0.8;
   box.innerHTML = `
-    <div class="bar-row" style="margin-top:.8rem">
-      <div class="bar-head"><span>${draft.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span><strong>${fmtRp(draft.amount)}</strong></div>
+    <div class="parse-chips">
+      <span class="parse-chip static">${cur.type === 'income' ? 'Masuk' : 'Keluar'}</span>
+      <button class="parse-chip" type="button" id="quick-chip-amount" title="Ketuk untuk ubah di formulir">${fmtRp(cur.amount)}</button>
+      <button class="parse-chip" type="button" id="quick-chip-cat" title="Ketuk untuk ganti kategori">${esc(catName())} ▾</button>
+      <button class="parse-chip" type="button" id="quick-chip-wallet" title="Ketuk untuk ganti dompet">${esc(walletName())} ▾</button>
+      ${lowConf
+        ? '<p class="parse-note">Kurang yakin dengan kategori — cek lagi ya. Ketuk chip kategori untuk mengganti.</p>'
+        : `<p class="parse-ok">✦ Terbaca otomatis · ketuk chip untuk ubah${cur.source === 'user_keyword' ? ' · dipelajari dari koreksi Anda' : ''}</p>`}
     </div>
-    <label>Kategori
-      <select id="quick-category">${cats.map(c => `<option value="${c.id}" ${c.id === draft.category_id ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
-    </label>
-    <p class="muted">Dompet: ${draft.wallet_name || '—'} · Keyakinan parser ${pct}%${draft.source === 'user_keyword' ? ' · dipelajari dari koreksi Anda' : ''}</p>
-    <button class="btn primary" type="button" id="quick-confirm">Simpan transaksi ini</button>
-    <button class="btn ghost" type="button" id="quick-cancel">Batal</button>`;
+    <div class="row-btns" style="margin-top:.7rem">
+      <button class="btn primary" type="button" id="quick-confirm">Simpan</button>
+      <button class="btn ghost" type="button" id="quick-cancel">Batal</button>
+    </div>`;
   box.classList.remove('hidden');
 
+  $('#quick-chip-cat').addEventListener('click', () => {
+    const cats = state.categories.filter(c => c.type === cur.type);
+    if (!cats.length) return;
+    const idx = cats.findIndex(c => c.id === cur.category_id);
+    cur.category_id = cats[(idx + 1) % cats.length].id;
+    $('#quick-chip-cat').innerHTML = esc(catName()) + ' ▾';
+  });
+  $('#quick-chip-wallet').addEventListener('click', () => {
+    if (!state.wallets.length) return;
+    const idx = state.wallets.findIndex(w => w.id === cur.wallet_id);
+    cur.wallet_id = state.wallets[(idx + 1) % state.wallets.length].id;
+    $('#quick-chip-wallet').innerHTML = esc(walletName()) + ' ▾';
+  });
+  $('#quick-chip-amount').addEventListener('click', () => {
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    openTxFromDraft(cur);
+  });
   $('#quick-cancel').addEventListener('click', () => {
     box.innerHTML = '';
     box.classList.add('hidden');
   });
   $('#quick-confirm').addEventListener('click', async () => {
     try {
-      await api('/transactions', {
+      const saved = await api('/transactions', {
         method: 'POST',
         body: {
-          wallet_id: draft.wallet_id,
-          category_id: Number($('#quick-category').value),
-          type: draft.type,
-          amount: draft.amount,
+          wallet_id: cur.wallet_id,
+          category_id: cur.category_id,
+          type: cur.type,
+          amount: cur.amount,
           date: new Date().toISOString().slice(0, 10),
-          note: draft.text,
-          raw_text: draft.text,
+          note: cur.text,
+          raw_text: cur.text,
         },
       });
       $('#quick-text').value = '';
@@ -979,9 +1419,33 @@ function renderQuickDraft(draft) {
       box.classList.add('hidden');
       await loadWallets();
       loadHome();
-      toast('Tersimpan dari catat cepat.');
+      toastAction('Tersimpan: ' + (cur.text || 'transaksi'), 'Urungkan', async () => {
+        try {
+          await api('/transactions/' + saved.id, { method: 'DELETE' });
+          await loadWallets();
+          loadHome();
+          toast('Dibatalkan.');
+        } catch (err) { toast(err.message); }
+      });
     } catch (err) { toast(err.message); }
   });
+}
+
+/* Buka formulir penuh dengan isi draf catat cepat (tombol "Ubah"). */
+function openTxFromDraft(draft) {
+  state.editingTx = null;
+  showApp('tx-form');
+  resetTxForm();
+  setTxType(draft.type);
+  const form = $('#form-tx');
+  form.amount.value = fmtMoneyInput(draft.amount);
+  if (draft.wallet_id) form.wallet_id.value = draft.wallet_id;
+  if (draft.category_id) form.category_id.value = draft.category_id;
+  form.note.value = draft.text || '';
+  renderTxCatChips();
+  const banner = $('#tx-parse-banner');
+  $('#tx-parse-text').textContent = `${draft.text || ''} → ${draft.type === 'income' ? 'Masuk' : 'Keluar'} · ${fmtRp(draft.amount)}`;
+  banner.classList.remove('hidden');
 }
 
 /* ================= Mulai ================= */
@@ -1016,6 +1480,15 @@ function aiMonthValue() { return $('#ai-month').value || monthNow(); }
 function initAi() {
   const inp = $('#ai-month');
   if (!inp.value) inp.value = monthNow();
+  const off = state.prefs && !state.prefs.ai_enabled;
+  $('#ai-disabled').classList.toggle('hidden', !off);
+  $('#ai-action-card').classList.toggle('hidden', !!off);
+  if (off) {
+    $('#ai-result').innerHTML = '';
+    $('#ai-empty').classList.add('hidden');
+    $('#ai-status').textContent = '';
+    return;
+  }
   loadSavedInsight();
 }
 
@@ -1037,12 +1510,13 @@ async function loadSavedInsight() {
   try {
     const data = await api('/ai/insights?month=' + aiMonthValue());
     if (data.insight) {
+      $('#ai-empty').classList.add('hidden');
       renderAi(data.insight);
       status.textContent = '';
     } else {
       status.textContent = '';
-      $('#ai-result').innerHTML = `<div class="card empty"><div class="empty-ic">✦</div><p><strong>Belum ada analisis untuk bulan ini</strong></p><p class="muted">AI akan membaca ringkasan angka Anda lalu menuliskan pola pengeluaran, hal yang tidak biasa, dan saran yang bisa langsung dipraktikkan.</p><button class="btn primary" id="ai-empty-cta" style="max-width:280px;margin:0 auto">Minta analisis bulan ini</button></div>`;
-      $('#ai-empty-cta').addEventListener('click', () => runAnalyze(false));
+      $('#ai-result').innerHTML = '';
+      $('#ai-empty').classList.remove('hidden');
     }
   } catch (err) {
     status.textContent = err.message;
@@ -1068,6 +1542,7 @@ async function runAnalyze(force) {
 }
 
 function renderAi(data) {
+  $('#ai-empty')?.classList.add('hidden');
   const ins = data.insight || {};
   const when = data.generated_at ? new Date(data.generated_at).toLocaleString('id-ID') : '';
   const listCard = (title, items, calmText, warn) => (items && items.length)
@@ -1085,6 +1560,7 @@ function renderAi(data) {
 
 $('#btn-analyze').addEventListener('click', () => runAnalyze(false));
 $('#btn-reanalyze').addEventListener('click', () => runAnalyze(true));
+$('#ai-empty-cta')?.addEventListener('click', () => runAnalyze(false));
 $('#ai-month').addEventListener('change', loadSavedInsight);
 
 /* ================= Profil ================= */
@@ -1262,6 +1738,7 @@ $$('.try-chip').forEach(chip => chip.addEventListener('click', () => {
 async function fillProfileSummary() {
   const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
   const pfTotal = $('#pf-total'); if (pfTotal) pfTotal.textContent = fmtRp(total);
+  const pfWc = $('#pf-wallets-count'); if (pfWc) pfWc.textContent = String(state.wallets.length);
   const pfW = $('#pf-wallets');
   if (pfW) pfW.innerHTML = state.wallets.length ? state.wallets.map(w => `
     <div class="bill-row"><div><strong>${esc(w.name)}</strong><p class="muted small">${esc(walletTypeLabel(w.type))} · tercatat manual</p></div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
@@ -1325,24 +1802,68 @@ $('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'she
 })();
 
 /* ================= Beranda: tagihan mendatang + verifikasi ================= */
+function daysUntilLabel(iso) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+  const diff = Math.round((d - today) / 86400000);
+  if (diff <= 0) return 'hari ini';
+  if (diff === 1) return 'besok';
+  return diff + ' hari lagi';
+}
+
 async function loadHomeExtras() {
   const banner = $('#verify-banner');
   if (banner) banner.classList.toggle('hidden', !state.user || !!state.user.email_verified_at);
   try {
     const items = await api('/recurrings/upcoming');
+    state.upcoming = items;
+    // Lonceng pengingat di topbar
+    const badge = $('#bell-badge');
+    if (badge) {
+      badge.textContent = String(items.length);
+      badge.classList.toggle('hidden', !items.length);
+    }
+    const bellList = $('#bell-list');
+    if (bellList) {
+      bellList.innerHTML = items.length ? items.map(r => `
+        <div class="bill-row">
+          <div><strong>${esc(r.note || 'Pola berulang')}</strong>
+          <p class="muted small">${esc(r.wallet?.name || '')} · ${daysUntilLabel(r.next_run)}</p></div>
+          <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
+        </div>`).join('') : '<p class="muted">Tidak ada tagihan yang mendekat.</p>';
+    }
+    // Kartu Tagihan Mendatang di Beranda (dihormati dari pengaturan notifikasi)
     const card = $('#home-bills-card');
-    if (!items.length) { card.classList.add('hidden'); return; }
-    $('#home-bills').innerHTML = items.map(r => `
+    if (!items.length || (state.prefs && state.prefs.notify_bills === false)) { card.classList.add('hidden'); return; }
+    const cnt = $('#bills-count');
+    cnt.textContent = items.length + ' tagihan';
+    cnt.classList.remove('hidden');
+    $('#home-bills').innerHTML = items.map(r => {
+      const d = new Date(String(r.next_run).slice(0, 10) + 'T00:00:00');
+      return `
       <div class="bill-row">
-        <div>
+        <div class="bill-date"><small>${d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}</small><strong>${d.getDate()}</strong></div>
+        <div style="flex:1">
           <strong>${esc(r.note || 'Pola berulang')}</strong>
-          <p class="muted small">${esc(r.wallet?.name || '')} · ${fmtDate(r.next_run)}</p>
+          <p class="muted small">${daysUntilLabel(r.next_run)} · ${esc(r.wallet?.name || '')}</p>
         </div>
         <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     card.classList.remove('hidden');
   } catch { /* diamkan: kartu hanya pelengkap */ }
 }
+
+/* Lonceng: buka/tutup panel pengingat */
+function closeBell() { $('#bell-panel')?.classList.add('hidden'); }
+$('#btn-bell')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('#bell-panel')?.classList.toggle('hidden');
+});
+document.addEventListener('click', (e) => {
+  const panel = $('#bell-panel');
+  if (panel && !panel.classList.contains('hidden') && !e.target.closest('#bell-panel, #btn-bell')) closeBell();
+});
 
 async function resendVerification(btn) {
   btn.disabled = true;
@@ -1379,11 +1900,11 @@ async function loadGoals() {
 function renderGoals() {
   const box = $('#goals-list');
   if (!state.goals.length) {
-    box.innerHTML = '<div class="empty"><div class="empty-ic">◎</div><p><strong>Belum ada target tabungan</strong></p><p class="muted">Target membantu menyisihkan uang untuk satu tujuan. Buat target pertama Anda lewat formulir di bawah.</p></div>';
+    box.innerHTML = '<div class="empty"><div class="empty-ic">◎</div><p><strong>Belum ada target</strong></p><p class="muted">Buat target pertama Anda dan mulai menabung lewat formulir di atas.</p></div>';
     return;
   }
   box.innerHTML = state.goals.map(g => `
-    <div class="goal-item">
+    <div class="goal-item clickable" data-goal-card="${g.id}">
       <div class="goal-head">
         <strong>${esc(g.name)}</strong>
         <span class="muted small">${g.percent}%</span>
@@ -1398,30 +1919,92 @@ function renderGoals() {
     </div>`).join('');
 }
 
+/* ================= Detail target ================= */
+function openGoalDetail(id) {
+  state.goalDetailId = id;
+  showApp('goal-detail');
+  refreshGoalDetail();
+}
+
+function refreshGoalDetail() {
+  const g = state.goals.find(x => x.id === state.goalDetailId);
+  if (!g) { showApp('goals'); return; }
+  $('#gd-name').textContent = g.name;
+  $('#gd-percent').textContent = (g.percent || 0) + '%';
+  $('#gd-amounts').textContent = `${fmtRp(g.saved)} dari ${fmtRp(g.target_amount)}`;
+  $('#gd-bar').style.width = (g.percent || 0) + '%';
+  const sisa = Math.max(0, Number(g.target_amount) - Number(g.saved));
+  $('#gd-meta').textContent = `Sisa ${fmtRp(sisa)}` + (g.deadline ? ' · Tenggat ' + fmtDate(g.deadline) : '');
+  renderDeposits(g);
+}
+
+function renderDeposits(g) {
+  $('#goal-deposits').innerHTML = (g.deposits || []).length
+    ? g.deposits.map(d => `
+      <div class="bill-row">
+        <div><strong>${esc(d.note || 'Setoran')}</strong><p class="muted small">${fmtDate(d.date)}</p></div>
+        <div style="text-align:right"><strong class="in">+${fmtRp(d.amount)}</strong><br>
+        <button class="link-btn danger-text" data-deposit-delete="${g.id}:${d.id}" type="button">Batalkan</button></div>
+      </div>`).join('')
+    : '<p class="muted">Belum ada setoran untuk target ini.</p>';
+}
+
+$('#gd-deposit-btn')?.addEventListener('click', () => {
+  if (state.goalDetailId) selectDepositGoal(state.goalDetailId);
+});
+$('#gd-edit')?.addEventListener('click', () => {
+  const g = state.goals.find(x => x.id === state.goalDetailId);
+  if (!g) return;
+  showApp('goals');
+  const f = $('#form-goal');
+  f.elements.id.value = g.id;
+  f.elements.name.value = g.name;
+  f.elements.target_amount.value = g.target_amount;
+  f.elements.deadline.value = g.deadline ? String(g.deadline).slice(0, 10) : '';
+  $('#goal-form-title').textContent = 'Ubah target';
+  $('#goal-submit').textContent = 'Simpan perubahan';
+  $('#goal-cancel-edit').classList.remove('hidden');
+  f.scrollIntoView({ behavior: 'smooth' });
+});
+$('#gd-delete')?.addEventListener('click', async () => {
+  const g = state.goals.find(x => x.id === state.goalDetailId);
+  if (!g) return;
+  if (!(await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus permanen.`))) return;
+  try {
+    await api('/goals/' + g.id, { method: 'DELETE' });
+    state.goalDetailId = null;
+    toast('Target dihapus.');
+    showApp('goals');
+  } catch (err) { toast(err.message); }
+});
+
 function selectDepositGoal(id) {
   state.depositGoalId = id;
   const g = state.goals.find(x => x.id === id);
   const card = $('#goal-deposit-card');
   if (!g) { card.classList.add('hidden'); return; }
-  $('#goal-deposit-title').textContent = 'Setor: ' + g.name;
+  $('#goal-deposit-title').textContent = 'Setor ke Target';
   $('#form-deposit [name="goal_id"]').value = id;
   const depDate = $('#form-deposit [name="date"]');
   if (!depDate.value) depDate.value = new Date().toISOString().slice(0, 10);
-  $('#goal-deposits').innerHTML = (g.deposits || []).length
-    ? '<h4>Riwayat setoran</h4>' + g.deposits.map(d => `
-      <div class="bill-row">
-        <div><strong>+${fmtRp(d.amount)}</strong><p class="muted small">${fmtDate(d.date)}${d.note ? ' · ' + esc(d.note) : ''}</p></div>
-        <button class="link-btn danger-text" data-deposit-delete="${g.id}:${d.id}" type="button">Hapus</button>
-      </div>`).join('')
-    : '<p class="muted small">Belum ada setoran untuk target ini.</p>';
   card.classList.remove('hidden');
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* Chip jumlah cepat pada sheet setoran: menambahkan ke nominal. */
+$$('#form-deposit [data-amount]').forEach(chip => chip.addEventListener('click', () => {
+  const input = $('#form-deposit [name="amount"]');
+  input.value = (Number(input.value) || 0) + Number(chip.dataset.amount);
+}));
 
 $('#goals-list')?.addEventListener('click', async (e) => {
   const dep = e.target.closest('[data-goal-deposit]');
   const ed = e.target.closest('[data-goal-edit]');
   const del = e.target.closest('[data-goal-delete]');
+  if (!dep && !ed && !del) {
+    const cardEl = e.target.closest('[data-goal-card]');
+    if (cardEl) openGoalDetail(Number(cardEl.dataset.goalCard));
+    return;
+  }
   if (dep) selectDepositGoal(Number(dep.dataset.goalDeposit));
   if (ed) {
     const g = state.goals.find(x => x.id === Number(ed.dataset.goalEdit));
@@ -1453,11 +2036,13 @@ $('#goal-deposits')?.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-deposit-delete]');
   if (!btn) return;
   const [gid, did] = btn.dataset.depositDelete.split(':');
-  if (await confirmDialog('Hapus setoran?', 'Setoran ini akan dihapus dari riwayat target.')) {
+  const g = state.goals.find(x => x.id === Number(gid));
+  if (await confirmDialog('Batalkan setoran?', `Nominal setoran ini akan dikurangi dari progres target ${g ? g.name : 'ini'}.`, 'Ya, batalkan')) {
     try {
       await api(`/goals/${gid}/deposits/${did}`, { method: 'DELETE' });
       await loadGoals();
-      selectDepositGoal(Number(gid));
+      if (state.goalDetailId === Number(gid)) refreshGoalDetail();
+      toast('Setoran dibatalkan.');
     } catch (err) { toast(err.message); }
   }
 });
@@ -1502,9 +2087,10 @@ $('#form-deposit')?.addEventListener('submit', async (e) => {
   try {
     await api(`/goals/${gid}/deposits`, { method: 'POST', body: data });
     form.reset();
+    $('#goal-deposit-card').classList.add('hidden');
     toast('Setoran tercatat.');
     await loadGoals();
-    selectDepositGoal(Number(gid));
+    if (state.goalDetailId === Number(gid)) refreshGoalDetail();
   } catch (err) { formError(form, err.message); }
   setBusy(form, false);
 });
@@ -1712,3 +2298,435 @@ $('#profile-install')?.addEventListener('click', async () => {
   deferredInstall = null;
   $('#profile-install')?.classList.add('hidden');
 });
+
+/* ================= Rekap Minggu Ini ================= */
+async function loadRekap() {
+  const wk = weekRange(0);
+  const prev = weekRange(-1);
+  const fmtShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  $('#rekap-range').textContent = `${fmtShort(wk.monday)} – ${fmtShort(wk.sunday)} ${wk.sunday.getFullYear()}`;
+  try {
+    const [cur, prv] = await Promise.all([
+      api(`/transactions?from=${wk.from}&to=${wk.to}&per_page=200`),
+      api(`/transactions?from=${prev.from}&to=${prev.to}&per_page=200`),
+    ]);
+    const expenses = cur.data.filter(t => t.type === 'expense');
+    const total = expenses.reduce((a, t) => a + Number(t.amount), 0);
+    $('#rekap-total').textContent = '−' + fmtRp(total);
+    const prevTotal = prv.data.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount), 0);
+    const trend = $('#rekap-trend');
+    if (prevTotal > 0) {
+      const pct = Math.round((total - prevTotal) / prevTotal * 100);
+      trend.textContent = pct > 0 ? `▲ +${pct}% vs minggu lalu` : pct < 0 ? `▼ ${pct}% vs minggu lalu` : 'Sama seperti minggu lalu';
+      trend.className = 'trend-chip' + (pct < 0 ? ' down' : pct === 0 ? ' flat' : '');
+    } else {
+      trend.textContent = 'Minggu pertama tercatat';
+      trend.className = 'trend-chip flat';
+    }
+    // Batang harian Senin–Minggu
+    const perDay = [0, 0, 0, 0, 0, 0, 0];
+    expenses.forEach(t => {
+      const d = new Date(String(t.date).slice(0, 10) + 'T00:00:00');
+      perDay[(d.getDay() + 6) % 7] += Number(t.amount);
+    });
+    const maxDay = Math.max(...perDay, 1);
+    const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    $('#rekap-days').innerHTML = perDay.map((v, i) => `
+      <div class="rekap-day ${i === todayIdx ? 'today' : ''}">
+        <span class="rd-val">${v ? fmtRp(v).replace('Rp', 'Rp') : ''}</span>
+        <div class="rd-bar" style="height:${Math.max(4, Math.round(v / maxDay * 62))}px"></div>
+        <span class="rd-lab">${labels[i]}</span>
+      </div>`).join('');
+    // 3 kategori teratas
+    const perCat = new Map();
+    expenses.forEach(t => {
+      const name = t.category ? t.category.name : 'Lainnya';
+      perCat.set(name, (perCat.get(name) || 0) + Number(t.amount));
+    });
+    const top = [...perCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    $('#rekap-top').innerHTML = top.length ? top.map(([name, v]) => `
+      <div class="bill-row"><div><strong>${esc(name)}</strong><p class="muted small">${total ? Math.round(v / total * 100) : 0}% dari minggu ini</p></div><strong>−${fmtRp(v)}</strong></div>`).join('')
+      : '<p class="muted">Belum ada pengeluaran minggu ini.</p>';
+    // Kalimat wawasan sederhana berbasis aturan (bukan AI)
+    if (expenses.length && total > 0) {
+      const bigIdx = perDay.indexOf(Math.max(...perDay));
+      const topCat = top[0];
+      $('#rekap-insight').textContent = `💡 Pengeluaran terbesar minggu ini terjadi pada hari ${['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][bigIdx]}${topCat ? `, dan kategori teratas adalah ${topCat[0]} (${fmtRp(topCat[1])})` : ''}.`;
+    } else {
+      $('#rekap-insight').textContent = '💡 Belum ada pengeluaran minggu ini — awal yang tenang.';
+    }
+  } catch (err) {
+    $('#rekap-insight').textContent = err.message;
+  }
+}
+
+/* ================= Pengaturan: Preferensi & Notifikasi ================= */
+function fillCycleOptions(sel, value) {
+  if (!sel) return;
+  sel.innerHTML = Array.from({ length: 28 }, (_, i) =>
+    `<option value="${i + 1}" ${Number(value) === i + 1 ? 'selected' : ''}>Tanggal ${i + 1}</option>`).join('');
+}
+
+async function savePref(patch, savedEl) {
+  try {
+    state.prefs = await api('/preferences', { method: 'PUT', body: patch });
+    if (savedEl) {
+      savedEl.classList.remove('hidden');
+      setTimeout(() => savedEl.classList.add('hidden'), 1600);
+    }
+  } catch (err) { toast(err.message); }
+}
+
+function loadPrefsView() {
+  const p = state.prefs || {};
+  fillCycleOptions($('#pref-cycle'), p.cycle_day || 1);
+  const map = { 'ntf-bills': 'notify_bills', 'ntf-reports': 'notify_reports', 'ntf-goals': 'notify_goals', 'ntf-ai': 'notify_ai' };
+  Object.entries(map).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = p[key] !== false;
+  });
+}
+$('#pref-cycle')?.addEventListener('change', (e) =>
+  savePref({ cycle_day: Number(e.target.value) }, $('#pref-saved')));
+[['ntf-bills', 'notify_bills'], ['ntf-reports', 'notify_reports'], ['ntf-goals', 'notify_goals'], ['ntf-ai', 'notify_ai']]
+  .forEach(([id, key]) => {
+    document.getElementById(id)?.addEventListener('change', (e) =>
+      savePref({ [key]: e.target.checked }, $('#ntf-saved')));
+  });
+
+/* ================= Pengaturan: AI ================= */
+function loadAiSettings() {
+  const p = state.prefs || {};
+  const tgl = $('#ai-set-enabled');
+  if (tgl) tgl.checked = p.ai_enabled !== false;
+  const freq = $('#ai-set-frequency');
+  if (freq) freq.value = p.ai_frequency || 'mingguan';
+  $('#ai-cleared')?.classList.add('hidden');
+}
+$('#ai-set-enabled')?.addEventListener('change', (e) => savePref({ ai_enabled: e.target.checked }));
+$('#ai-set-frequency')?.addEventListener('change', (e) => savePref({ ai_frequency: e.target.value }));
+$('#ai-clear-history')?.addEventListener('click', async () => {
+  if (!(await confirmDialog('Hapus riwayat insight?', 'Semua hasil analisis AI yang tersimpan akan dihapus. Anda bisa meminta analisis baru kapan saja.', 'Hapus'))) return;
+  try {
+    await api('/ai/insights', { method: 'DELETE' });
+    $('#ai-cleared')?.classList.remove('hidden');
+    toast('Riwayat insight dihapus.');
+  } catch (err) { toast(err.message); }
+});
+
+/* ================= Pengaturan: Keamanan (2FA, PIN, sesi) ================= */
+async function loadSecurity() {
+  loadTfStatus();
+  paintPinStatus();
+  loadSessions();
+}
+
+async function loadTfStatus() {
+  const statusEl = $('#tf-status');
+  try {
+    const s = await api('/two-factor/status');
+    statusEl.textContent = s.enabled
+      ? 'Status: AKTIF — setiap masuk dari perangkat baru akan diminta kode authenticator.'
+      : 'Status: nonaktif — akun Anda hanya dilindungi kata sandi.';
+    $('#tf-setup-btn').classList.toggle('hidden', s.enabled);
+    $('#tf-disable-btn').classList.toggle('hidden', !s.enabled);
+  } catch { statusEl.textContent = 'Status tidak dapat dimuat.'; }
+}
+
+$('#tf-setup-btn')?.addEventListener('click', async () => {
+  try {
+    const data = await api('/two-factor/setup', { method: 'POST' });
+    $('#tf-secret').textContent = data.secret;
+    $('#tf-otpauth').textContent = data.otpauth_url;
+    $('#tf-setup-box').classList.remove('hidden');
+    $('#tf-codes-box').classList.add('hidden');
+  } catch (err) { toast(err.message); }
+});
+$('#tf-cancel-btn')?.addEventListener('click', () => $('#tf-setup-box').classList.add('hidden'));
+$('#tf-confirm-btn')?.addEventListener('click', async () => {
+  const errEl = $('#tf-error');
+  errEl.classList.add('hidden');
+  const code = $('#tf-code').value.trim();
+  if (code.length !== 6) {
+    errEl.textContent = 'Masukkan kode 6 digit dari aplikasi authenticator.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  try {
+    const data = await api('/two-factor/confirm', { method: 'POST', body: { code } });
+    state.tfCodes = data.recovery_codes || [];
+    $('#tf-codes').innerHTML = state.tfCodes.map(c => `<span>${esc(c)}</span>`).join('');
+    $('#tf-codes-box').classList.remove('hidden');
+    $('#tf-setup-box').classList.add('hidden');
+    toast('Autentikasi dua langkah aktif.');
+    loadTfStatus();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  }
+});
+$('#tf-copy-codes')?.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(state.tfCodes.join('\n')); toast('Kode cadangan disalin.'); }
+  catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
+});
+$('#tf-disable-btn')?.addEventListener('click', () => $('#tf-disable-box').classList.remove('hidden'));
+$('#tf-disable-cancel')?.addEventListener('click', () => $('#tf-disable-box').classList.add('hidden'));
+$('#tf-disable-confirm')?.addEventListener('click', async () => {
+  const errEl = $('#tf-disable-error');
+  errEl.classList.add('hidden');
+  try {
+    await api('/two-factor/disable', { method: 'POST', body: { password: $('#tf-disable-pw').value } });
+    $('#tf-disable-box').classList.add('hidden');
+    $('#tf-disable-pw').value = '';
+    toast('Autentikasi dua langkah dinonaktifkan.');
+    loadTfStatus();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  }
+});
+
+$('#sec-goto-password')?.addEventListener('click', () => {
+  showApp('profile');
+  setTimeout(() => $('#form-password')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+});
+
+/* ---- Sesi perangkat ---- */
+async function loadSessions() {
+  const box = $('#sessions-list');
+  if (!box) return;
+  try {
+    const sessions = await api('/sessions');
+    box.innerHTML = sessions.length ? sessions.map(s => `
+      <div class="session-row">
+        <div><strong>${esc(s.name || 'Perangkat')}</strong>${s.current ? '<span class="session-badge">Perangkat ini</span>' : ''}
+        <p class="muted small">Terakhir aktif ${s.last_used_at ? new Date(s.last_used_at).toLocaleString('id-ID') : '—'}</p></div>
+        ${s.current ? '' : `<button class="link-btn danger-text" data-session-revoke="${s.id}" type="button">Keluar</button>`}
+      </div>`).join('') : '<p class="muted">Tidak ada sesi lain.</p>';
+  } catch { box.innerHTML = '<p class="muted">Daftar sesi tidak dapat dimuat.</p>'; }
+}
+$('#sessions-list')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-session-revoke]');
+  if (!btn) return;
+  try {
+    await api('/sessions/' + btn.dataset.sessionRevoke, { method: 'DELETE' });
+    toast('Perangkat dikeluarkan.');
+    loadSessions();
+  } catch (err) { toast(err.message); }
+});
+$('#sessions-revoke-others')?.addEventListener('click', async () => {
+  try {
+    await api('/sessions/revoke-others', { method: 'POST' });
+    toast('Semua perangkat lain dikeluarkan.');
+    loadSessions();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---- Kunci PIN (tersimpan di perangkat ini saja) ---- */
+const pinKey = () => 'ml_pin_' + (state.user ? state.user.id : 'anon');
+const pinEnabled = () => !!localStorage.getItem(pinKey());
+async function hashPin(pin) {
+  const data = new TextEncoder().encode(pin + ':' + (state.user ? state.user.id : 'anon'));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function paintPinStatus() {
+  const on = pinEnabled();
+  const st = $('#pin-status');
+  if (st) st.textContent = on
+    ? 'Status: AKTIF di perangkat ini. Aplikasi akan meminta PIN setiap dibuka.'
+    : 'PIN tersimpan terenkripsi di perangkat ini saja. Saat aktif, aplikasi meminta PIN setiap dibuka.';
+  const setBtn = $('#pin-set-btn');
+  if (setBtn) setBtn.textContent = on ? 'Ubah PIN' : 'Buat PIN';
+  $('#pin-disable-btn')?.classList.toggle('hidden', !on);
+}
+$('#pin-set-btn')?.addEventListener('click', () => openPinPad('setup'));
+$('#pin-disable-btn')?.addEventListener('click', () => openPinPad('disable'));
+
+function checkPinLock() {
+  if (!state.user || !pinEnabled()) return false;
+  if (sessionStorage.getItem('ml_unlocked_' + state.user.id) === '1') return false;
+  openPinPad('unlock');
+  return true;
+}
+
+function openPinPad(mode) {
+  state.pinCtx = { mode, buffer: '', first: null };
+  $('#pin-title').textContent = mode === 'setup' ? 'Buat PIN 6 digit' : mode === 'disable' ? 'Masukkan PIN untuk menonaktifkan' : 'Masukkan PIN';
+  $('#pin-error').classList.add('hidden');
+  $('#pin-logout').classList.toggle('hidden', mode !== 'unlock');
+  paintPinDots();
+  $('#pin-overlay').classList.remove('hidden');
+}
+function closePinPad() {
+  $('#pin-overlay').classList.add('hidden');
+  state.pinCtx = null;
+}
+function paintPinDots() {
+  const len = state.pinCtx ? state.pinCtx.buffer.length : 0;
+  $$('#pin-dots span').forEach((d, i) => d.classList.toggle('on', i < len));
+}
+$('#pin-pad')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-pin]');
+  if (!btn || !state.pinCtx) return;
+  const key = btn.dataset.pin;
+  const ctx = state.pinCtx;
+  if (key === 'cancel') {
+    if (ctx.mode === 'setup' || ctx.mode === 'disable') closePinPad();
+    return;
+  }
+  if (key === 'back') { ctx.buffer = ctx.buffer.slice(0, -1); paintPinDots(); return; }
+  if (!/^\d$/.test(key) || ctx.buffer.length >= 6) return;
+  ctx.buffer += key;
+  paintPinDots();
+  if (ctx.buffer.length < 6) return;
+  const pin = ctx.buffer;
+  ctx.buffer = '';
+  if (ctx.mode === 'setup') {
+    if (!ctx.first) {
+      ctx.first = pin;
+      $('#pin-title').textContent = 'Ulangi PIN yang sama';
+      paintPinDots();
+      return;
+    }
+    if (ctx.first !== pin) {
+      const err = $('#pin-error');
+      err.textContent = 'PIN tidak sama. Ulangi dari awal.';
+      err.classList.remove('hidden');
+      ctx.first = null;
+      $('#pin-title').textContent = 'Buat PIN 6 digit';
+      paintPinDots();
+      return;
+    }
+    localStorage.setItem(pinKey(), await hashPin(pin));
+    closePinPad();
+    paintPinStatus();
+    toast('PIN aplikasi aktif di perangkat ini.');
+    return;
+  }
+  // unlock & disable: verifikasi terhadap hash tersimpan
+  const ok = (await hashPin(pin)) === localStorage.getItem(pinKey());
+  if (!ok) {
+    const err = $('#pin-error');
+    err.textContent = 'PIN salah, coba lagi.';
+    err.classList.remove('hidden');
+    paintPinDots();
+    return;
+  }
+  if (ctx.mode === 'unlock') {
+    sessionStorage.setItem('ml_unlocked_' + state.user.id, '1');
+    closePinPad();
+    if (state.justRegistered) { state.justRegistered = false; maybeOnboarding(); }
+  } else if (ctx.mode === 'disable') {
+    localStorage.removeItem(pinKey());
+    closePinPad();
+    paintPinStatus();
+    toast('PIN aplikasi dinonaktifkan.');
+  }
+});
+$('#pin-logout')?.addEventListener('click', () => { closePinPad(); logout(true); });
+
+/* ================= Onboarding pengguna baru ================= */
+function obStep(n) {
+  $$('#onboarding .ob-step').forEach(s => s.classList.toggle('hidden', Number(s.dataset.ob) !== n));
+}
+function maybeOnboarding() {
+  if (!state.user) return;
+  if (localStorage.getItem('ml_onboarded_' + state.user.id)) return;
+  fillCycleOptions($('#ob-cycle'), state.prefs?.cycle_day || 1);
+  $('#onboarding').classList.remove('hidden');
+  obStep(1);
+}
+function finishOnboarding() {
+  if (state.user) localStorage.setItem('ml_onboarded_' + state.user.id, '1');
+  $('#onboarding').classList.add('hidden');
+  showApp('home');
+}
+$('#ob-start')?.addEventListener('click', () => { renderObWallets(); obStep(2); });
+$$('[data-ob-skip]').forEach(btn => btn.addEventListener('click', () => {
+  const current = Number($$('#onboarding .ob-step').find(s => !s.classList.contains('hidden'))?.dataset.ob || 1);
+  if (current >= 4) finishOnboarding();
+  else obStep(current + 1);
+}));
+
+function renderObWallets() {
+  $('#ob-wallets').innerHTML = state.wallets.map(w => `
+    <div class="ob-wallet-row" data-obw="${w.id}">
+      <input type="checkbox" checked data-obw-check>
+      <span class="wm-ic">${walletIcon(w.type)}</span>
+      <div style="flex:1"><strong>${esc(w.name)}</strong><p class="muted small" style="margin:0">${esc(walletTypeLabel(w.type))}</p></div>
+      <input type="text" inputmode="numeric" placeholder="Saldo awal Rp" value="${w.initial_balance ? fmtMoneyInput(w.initial_balance) : ''}" data-obw-bal>
+    </div>`).join('');
+  $$('#ob-wallets [data-obw-check]').forEach(chk => chk.addEventListener('change', () => {
+    chk.closest('[data-obw]').classList.toggle('off', !chk.checked);
+  }));
+  $$('#ob-wallets [data-obw-bal]').forEach(inp => moneyify(inp));
+}
+
+$('#ob-wallets-next')?.addEventListener('click', async () => {
+  const rows = $$('#ob-wallets [data-obw]');
+  for (const row of rows) {
+    const id = Number(row.dataset.obw);
+    const w = state.wallets.find(x => x.id === id);
+    if (!w) continue;
+    const checked = row.querySelector('[data-obw-check]').checked;
+    const bal = parseMoney(row.querySelector('[data-obw-bal]').value);
+    try {
+      if (!checked) {
+        await api('/wallets/' + id, { method: 'DELETE' });
+      } else if (bal !== Number(w.initial_balance)) {
+        await api('/wallets/' + id, { method: 'PUT', body: { name: w.name, type: w.type, initial_balance: bal } });
+      }
+    } catch { /* dompet bertransaksi tidak bisa dihapus: biarkan */ }
+  }
+  await loadWallets();
+  fillCycleOptions($('#ob-cycle'), state.prefs?.cycle_day || 1);
+  obStep(3);
+});
+
+$('#ob-cycle-next')?.addEventListener('click', async () => {
+  await savePref({ cycle_day: Number($('#ob-cycle').value || 1) });
+  obStep(4);
+});
+
+/* Langkah 4 onboarding: coba catat pertama */
+let obDraft = null;
+let obTimer;
+async function obParse() {
+  const text = $('#ob-text').value.trim();
+  if (!text) { $('#ob-preview').classList.add('hidden'); $('#ob-save').classList.add('hidden'); return; }
+  try {
+    obDraft = await api('/transactions/parse', { method: 'POST', body: { text } });
+    const cat = state.categories.find(c => c.id === obDraft.category_id);
+    $('#ob-preview').innerHTML = `<span class="parse-chip static">✦ ${obDraft.type === 'income' ? 'Masuk' : 'Keluar'} · ${fmtRp(obDraft.amount)} · ${esc(cat ? cat.name : 'Lainnya')}</span>`;
+    $('#ob-preview').classList.remove('hidden');
+    $('#ob-save').classList.remove('hidden');
+  } catch { /* teks belum terbaca: biarkan */ }
+}
+$('#ob-text')?.addEventListener('input', () => { clearTimeout(obTimer); obTimer = setTimeout(obParse, 450); });
+$$('[data-ob-try]').forEach(chip => chip.addEventListener('click', () => {
+  $('#ob-text').value = chip.dataset.obTry;
+  obParse();
+}));
+$('#ob-save')?.addEventListener('click', async () => {
+  if (!obDraft) return;
+  try {
+    await api('/transactions', {
+      method: 'POST',
+      body: {
+        wallet_id: obDraft.wallet_id,
+        category_id: obDraft.category_id,
+        type: obDraft.type,
+        amount: obDraft.amount,
+        date: new Date().toISOString().slice(0, 10),
+        note: obDraft.text,
+        raw_text: obDraft.text,
+      },
+    });
+    await loadWallets();
+    $('#ob-try-box').classList.add('hidden');
+    $('#ob-done').classList.remove('hidden');
+  } catch (err) { toast(err.message); }
+});
+$('#ob-finish')?.addEventListener('click', finishOnboarding);

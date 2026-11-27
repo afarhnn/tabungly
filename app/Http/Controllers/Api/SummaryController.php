@@ -50,7 +50,9 @@ class SummaryController extends Controller
         [$year, $mon] = array_map('intval', explode('-', $month));
         $user = $request->user();
 
-        $base = $user->transactions()->whereYear('date', $year)->whereMonth('date', $mon);
+        // Pindah saldo tidak dihitung sebagai pemasukan/pengeluaran.
+        $base = $user->transactions()->whereYear('date', $year)->whereMonth('date', $mon)
+            ->whereNull('transfer_group');
 
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
         $totalOut = (int) (clone $base)->where('type', 'expense')->sum('amount');

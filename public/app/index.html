@@ -45,6 +45,14 @@
           <p class="error hidden"></p>
           <button class="btn primary" type="submit">Masuk</button>
         </form>
+        <form id="form-2fa" class="hidden">
+          <h3 style="margin-top:0">Verifikasi dua langkah</h3>
+          <p class="muted">Masukkan kode 6 digit dari aplikasi authenticator Anda, atau salah satu kode cadangan.</p>
+          <label>Kode verifikasi <input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="12"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit">Verifikasi &amp; masuk</button>
+          <button class="btn ghost" type="button" id="btn-2fa-back">Kembali</button>
+        </form>
         <p class="auth-alt">Belum punya akun? <a href="#" data-nav="register">Daftar</a></p>
       </section>
 
@@ -130,8 +138,16 @@
 
   <header class="topbar">
     <div class="topbar-brand"><img class="brand-mark small" src="/app/icons/logo.svg" alt=""><span>Money<span class="wm-log">Log</span></span></div>
-    <div id="topbar-user" class="topbar-user" data-nav="profile" title="Buka profil"></div>
+    <div class="topbar-actions">
+      <button id="btn-bell" class="bell-btn" type="button" aria-label="Pengingat tagihan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span id="bell-badge" class="bell-badge hidden">0</span></button>
+      <div id="topbar-user" class="topbar-user" data-nav="profile" title="Buka profil"></div>
+    </div>
   </header>
+
+  <div id="bell-panel" class="bell-panel hidden">
+    <div class="bp-head"><strong>Pengingat tagihan</strong><button class="link-btn" data-nav="recurring">Kelola ›</button></div>
+    <div id="bell-list"><p class="muted">Tidak ada tagihan yang mendekat.</p></div>
+  </div>
 
   <main class="content">
     <header class="desk-head">
@@ -158,7 +174,17 @@
         <p>📧 Email Anda belum terverifikasi. Verifikasi agar atur ulang kata sandi lewat email aman.</p>
         <button class="btn ghost" type="button" id="verify-resend">Kirim ulang tautan</button>
       </div>
-      <div id="home-wallet"></div>
+
+      <div class="hero-sisa">
+        <div class="hs-top">
+          <p class="hs-label">Sisa <span id="home-month">bulan ini</span></p>
+          <span class="status-chip ok" id="sisa-chip">Aman</span>
+        </div>
+        <h2 id="home-sisa" class="serif-big">Rp0</h2>
+        <p class="hs-perday" id="sisa-perday">—</p>
+        <p class="hs-io muted">Masuk <strong id="home-in">Rp0</strong> &nbsp;·&nbsp; Keluar <strong id="home-out">Rp0</strong></p>
+      </div>
+
       <div class="stats-row desktop-only">
         <div class="card stat-card" data-nav="report" title="Buka laporan">
           <p class="stat-label">Total saldo</p>
@@ -179,39 +205,66 @@
           <div class="mini-bars" id="stat-bars-3"></div>
         </div>
       </div>
-      <div class="hero">
-        <p class="muted">Sisa <span id="home-month">bulan ini</span></p>
-        <h2 id="home-sisa" class="serif-big">Rp0</h2>
-        <p class="muted small">Masuk <strong id="home-in">Rp0</strong> &nbsp;·&nbsp; Keluar <strong id="home-out">Rp0</strong></p>
-      </div>
+
       <div class="card" id="home-quick-card">
-        <h3>Catat cepat</h3>
+        <div class="qc-head">
+          <span class="qc-ic">💬</span>
+          <div><h3>Catat Cepat</h3><p class="muted small">Secepat kirim chat</p></div>
+        </div>
         <form id="form-quick">
-          <input type="text" id="quick-text" placeholder='Mis. "nasi padang 25rb"' autocomplete="off" maxlength="255">
+          <input type="text" id="quick-text" placeholder='Ketik transaksi… mis. "nasi padang 25rb"' autocomplete="off" maxlength="255">
           <p class="error hidden"></p>
-          <button class="btn primary" type="submit">Urai &amp; simpan</button>
+          <button class="btn primary" type="submit">Kirim ➤</button>
         </form>
         <div id="quick-draft" class="hidden"></div>
-        <p class="muted quick-try">Coba:
+        <p class="muted quick-try"><span id="quick-freq-label">Sering dicatat:</span>
           <button type="button" class="try-chip" data-try="nasi padang 25rb">nasi padang 25rb</button>
           <button type="button" class="try-chip" data-try="gajian 3jt">gajian 3jt</button>
           <button type="button" class="try-chip" data-try="ojol 12rb">ojol 12rb</button>
         </p>
       </div>
+
+      <div id="home-wallet"></div>
+
+      <div class="quick-actions">
+        <button class="qa" data-qa="income"><span class="qa-ic">↙</span>Pemasukan</button>
+        <button class="qa" data-qa="expense"><span class="qa-ic">↗</span>Pengeluaran</button>
+        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Berulang</button>
+        <button class="qa" data-nav="goals"><span class="qa-ic">⚑</span>Target</button>
+        <button class="qa" data-qa="all"><span class="qa-ic">▦</span>Semua fitur</button>
+      </div>
+
       <div class="card hidden" id="home-bills-card">
         <div class="panel-head">
-          <h3>Tagihan &amp; pola mendatang</h3>
+          <h3>Tagihan Mendatang <span class="count-badge hidden" id="bills-count">0</span></h3>
           <button class="link-btn" data-nav="recurring">Kelola ›</button>
         </div>
         <div id="home-bills"></div>
       </div>
-      <div class="quick-actions">
-        <button class="qa" data-qa="income"><span class="qa-ic">+</span>Pemasukan</button>
-        <button class="qa" data-qa="expense"><span class="qa-ic">−</span>Pengeluaran</button>
-        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Berulang</button>
-        <button class="qa" data-nav="goals"><span class="qa-ic">◎</span>Target</button>
-        <button class="qa" data-qa="all"><span class="qa-ic">▦</span>Semua fitur</button>
+
+      <div class="card hidden clickable" id="home-rekap-card" data-nav="rekap">
+        <div class="panel-head">
+          <h3>Rekap Minggu Ini</h3>
+          <span class="link-btn">Detail ›</span>
+        </div>
+        <p class="muted small" id="rekap-card-range">—</p>
+        <div class="rekap-card-main">
+          <div><p class="muted small">Total keluar</p><strong class="rekap-total" id="rekap-card-total">Rp0</strong></div>
+          <span class="trend-chip" id="rekap-card-trend">—</span>
+        </div>
+        <p class="muted" id="rekap-card-top">—</p>
       </div>
+
+      <div class="card hidden clickable" id="home-goal-card" data-nav="goals">
+        <div class="panel-head">
+          <h3 id="hgoal-name">Target</h3>
+          <span class="link-btn">Lihat ›</span>
+        </div>
+        <p class="muted" id="hgoal-amounts">—</p>
+        <div class="goal-bar"><div class="goal-fill" id="hgoal-bar" style="width:0%"></div></div>
+        <p class="muted small"><span id="hgoal-pct">0%</span> tercapai</p>
+      </div>
+
       <div class="card desktop-only" id="home-flow-card">
         <div class="panel-head">
           <h3>Arus kas per pekan</h3>
@@ -219,17 +272,20 @@
         </div>
         <div id="home-flow"><p class="muted">Belum ada data bulan ini.</p></div>
       </div>
+
       <div class="card hidden" id="home-cats-card">
-        <h3>Pengeluaran per kategori</h3>
+        <div class="panel-head"><h3>Pengeluaran per Kategori</h3><span class="muted small">Bulan ini</span></div>
         <div id="home-cats"></div>
       </div>
+
       <div class="card" id="home-recent-card">
         <div class="panel-head">
-          <h3>Transaksi terakhir</h3>
+          <h3>Transaksi Terakhir</h3>
           <button class="link-btn" data-nav="tx">Lihat semua ›</button>
         </div>
         <div id="home-recent"><p class="muted">Belum ada transaksi.</p></div>
       </div>
+
       <div class="card ai-banner desktop-only" id="home-ai-panel" data-nav="ai">
         <div class="ab-tag">ANALISIS AI</div>
         <h3>Wawasan bulan ini</h3>
@@ -237,46 +293,67 @@
       </div>
     </section>
 
-        <!-- Daftar transaksi -->
+    <!-- Daftar transaksi -->
     <section id="view-tx" class="view hidden">
-      <div class="card" id="tx-filter-card">
-        <input type="search" id="tx-search" placeholder="Cari catatan…">
-        <div class="filter-row">
-          <select id="tx-filter-type">
-            <option value="">Semua arah</option>
+      <div class="view-head">
+        <h2>Transaksi <span class="muted small" id="tx-count"></span></h2>
+        <button class="btn primary small-btn" data-nav="tx-form">＋ Catat</button>
+      </div>
+      <div class="card tx-filters">
+        <input type="search" id="tx-search" placeholder="Cari catatan transaksi…">
+        <div class="tx-filter-row">
+          <select id="tx-filter-wallet" aria-label="Filter dompet"></select>
+          <select id="tx-filter-type" aria-label="Filter jenis">
+            <option value="">Semua jenis</option>
             <option value="income">Pemasukan</option>
             <option value="expense">Pengeluaran</option>
           </select>
-          <select id="tx-filter-wallet"><option value="">Semua dompet</option></select>
-          <input type="month" id="tx-filter-month" title="Filter bulan (kosongkan untuk semua bulan)">
-          <select id="tx-sort" title="Urutan tampilan">
-            <option value="newest">Terbaru dulu</option>
-            <option value="oldest">Terlama dulu</option>
+          <select id="tx-sort" aria-label="Urutan">
+            <option value="newest">Tanggal terbaru</option>
+            <option value="oldest">Tanggal terlama</option>
             <option value="biggest">Nominal terbesar</option>
             <option value="smallest">Nominal terkecil</option>
           </select>
+          <input type="month" id="tx-filter-month" aria-label="Filter bulan">
         </div>
-        <div id="tx-cat-chip" class="hidden" style="margin-top:.6rem"></div>
-        <p class="muted small" id="tx-count" style="margin:.6rem 0 0"></p>
+        <div class="tx-chips">
+          <span class="filter-chip hidden" id="tx-cat-chip"><span id="tx-cat-label"></span><button type="button" id="tx-cat-clear" aria-label="Hapus filter kategori">✕</button></span>
+          <span class="filter-chip hidden" id="tx-wallet-chip"><span id="tx-wallet-label"></span><button type="button" id="tx-wallet-clear" aria-label="Hapus filter dompet">✕</button></span>
+          <button type="button" class="link-btn hidden" id="tx-clear-filters">Hapus semua filter</button>
+        </div>
       </div>
       <div id="tx-list"></div>
     </section>
 
-    <!-- Form transaksi -->
+    <!-- Formulir transaksi -->
     <section id="view-tx-form" class="view hidden">
       <div class="card">
         <h3 id="tx-form-title">Catat Transaksi</h3>
+        <div class="tx-parse-banner hidden" id="tx-parse-banner">
+          <span id="tx-parse-text"></span>
+          <button class="link-btn" type="button" id="tx-parse-focus">Ubah</button>
+        </div>
         <form id="form-tx">
           <input type="hidden" name="id">
           <div class="seg">
-            <button type="button" class="seg-btn active" data-type="expense">Pengeluaran</button>
-            <button type="button" class="seg-btn" data-type="income">Pemasukan</button>
+            <button type="button" class="seg-btn active" data-type="expense">Keluar</button>
+            <button type="button" class="seg-btn" data-type="income">Masuk</button>
           </div>
-          <label>Nominal (Rp) <input type="text" name="amount" required inputmode="numeric" placeholder="25.000" autocomplete="off"></label>
-          <label>Kategori <select name="category_id" required></select></label>
+          <label>Nominal transaksi
+            <span class="amount-display"><span class="rp-prefix">Rp</span><input type="text" name="amount" required inputmode="numeric" placeholder="0" autocomplete="off"></span>
+          </label>
+          <div class="keypad" id="tx-keypad">
+            <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+            <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+            <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+            <button type="button" data-key="000">000</button><button type="button" data-key="0">0</button><button type="button" data-key="back">⌫</button>
+          </div>
+          <label>Kategori</label>
+          <div class="cat-chips" id="tx-cats"></div>
+          <select name="category_id" required class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
           <label>Dompet <select name="wallet_id" required></select></label>
           <label>Tanggal <input type="date" name="date" required></label>
-          <label>Catatan <input type="text" name="note" maxlength="255" placeholder="nasi padang"></label>
+          <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="nasi padang"></label>
           <p class="error hidden"></p>
           <button class="btn primary" type="submit">Simpan</button>
           <button class="btn danger hidden" type="button" id="tx-delete">Hapus transaksi</button>
@@ -287,26 +364,240 @@
 
     <!-- Dompet -->
     <section id="view-wallets" class="view hidden">
+      <div class="view-head">
+        <h2>Dompet</h2>
+        <button class="btn primary small-btn" type="button" id="btn-wallet-add">＋ Tambah</button>
+      </div>
+      <div class="card total-card">
+        <p class="muted">Total saldo semua dompet</p>
+        <h2 id="wallets-total">Rp0</h2>
+        <p class="muted small" id="wallets-count-note">—</p>
+      </div>
       <div id="wallet-list"></div>
-      <div class="card" id="wallet-form-card">
-        <h3 id="wallet-form-title">Tambah Dompet</h3>
-        <form id="form-wallet">
+      <button class="add-row-btn" type="button" id="btn-wallet-add-2">＋ Tambah dompet</button>
+      <p class="muted small center-note">Saldo dihitung dari saldo awal + semua transaksi.</p>
+    </section>
+
+    <!-- Detail dompet -->
+    <section id="view-wallet-detail" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="wallets">← Dompet</button>
+        <h2 id="wd-name">Dompet</h2>
+        <button class="btn ghost small-btn" type="button" id="wd-edit">Ubah</button>
+      </div>
+      <div class="wallet-hero glass wd-hero">
+        <div class="wh-top"><span id="wd-hero-name">—</span><span class="wh-tag" id="wd-hero-type">—</span></div>
+        <div class="wh-bal" id="wd-balance">Rp0</div>
+        <p class="wh-month">Saldo = saldo awal + masuk − keluar</p>
+      </div>
+      <div class="wd-stats">
+        <div class="card"><p class="muted small">Masuk bulan ini</p><strong class="in" id="wd-in">Rp0</strong></div>
+        <div class="card"><p class="muted small">Keluar bulan ini</p><strong id="wd-out">Rp0</strong></div>
+        <div class="card"><p class="muted small">Saldo awal</p><strong id="wd-initial">Rp0</strong></div>
+      </div>
+      <button class="btn primary" type="button" id="wd-transfer">⇅ Pindah Saldo</button>
+      <div class="card">
+        <h3>Riwayat</h3>
+        <div id="wd-history"><p class="muted">Belum ada riwayat.</p></div>
+      </div>
+      <div class="card danger-zone">
+        <button class="btn danger" type="button" id="wd-delete">Hapus dompet</button>
+        <p class="muted small" id="wd-delete-note">Dompet yang punya transaksi tidak bisa dihapus.</p>
+      </div>
+    </section>
+
+    <!-- Laporan -->
+    <section id="view-report" class="view hidden">
+      <div class="view-head"><h2>Laporan</h2></div>
+      <div class="card month-nav">
+        <button class="month-btn" type="button" id="report-prev" aria-label="Bulan sebelumnya">‹</button>
+        <input type="month" id="report-month">
+        <button class="month-btn" type="button" id="report-next" aria-label="Bulan berikutnya">›</button>
+      </div>
+      <div class="report-stats">
+        <div class="card"><p class="muted small">Masuk</p><strong class="in big-num" id="report-in">Rp0</strong></div>
+        <div class="card"><p class="muted small">Keluar</p><strong class="big-num" id="report-out">Rp0</strong></div>
+        <div class="card"><p class="muted small">Sisa</p><strong class="big-num" id="report-sisa">Rp0</strong></div>
+      </div>
+      <div class="card">
+        <h3>Dibanding bulan lalu</h3>
+        <div id="report-compare"><p class="muted">Memuat…</p></div>
+      </div>
+      <div class="card">
+        <div class="panel-head"><h3>Pengeluaran per Kategori</h3><span class="muted small">Total keluar <strong id="report-out-big">Rp0</strong></span></div>
+        <div id="report-bars"></div>
+        <div id="report-cats"></div>
+      </div>
+      <div class="card">
+        <h3>Total per Dompet</h3>
+        <div id="report-wallets"></div>
+      </div>
+      <div class="card ai-banner" id="report-ai" data-nav="ai">
+        <div class="ab-tag">ANALISIS AI</div>
+        <h3>Wawasan bulan ini</h3>
+        <p>Ketuk untuk membuka Analisis AI bulan laporan ini.</p>
+      </div>
+      <div class="card">
+        <h3>Ekspor</h3>
+        <div class="row-btns">
+          <button class="btn ghost" id="report-export" type="button">Unduh CSV</button>
+          <button class="btn ghost" id="report-export-pdf" type="button">Unduh PDF</button>
+        </div>
+        <p class="muted small">Berkas tersimpan sebagai moneylog-&lt;bulan&gt; (mis. moneylog-2026-11).</p>
+      </div>
+      <div class="card" id="split-card">
+        <h3>Split Bill</h3>
+        <label>Total tagihan (Rp) <input type="number" id="split-total" min="1" step="any" placeholder="125000"></label>
+        <label>Nama (satu per baris) <textarea id="split-people" rows="4" placeholder="Aan&#10;Fathi&#10;Azmi&#10;Nugraha"></textarea></label>
+        <button class="btn primary" type="button" id="split-go">Hitung</button>
+        <div id="split-result"></div>
+        <button class="btn ghost hidden" type="button" id="split-copy">Salin hasil</button>
+      </div>
+    </section>
+
+    <!-- Analisis AI -->
+    <section id="view-ai" class="view hidden">
+      <div class="view-head"><h2>Analisis AI</h2></div>
+      <div class="card month-nav">
+        <button class="month-btn" type="button" id="ai-prev" aria-label="Bulan sebelumnya">‹</button>
+        <input type="month" id="ai-month">
+        <button class="month-btn" type="button" id="ai-next" aria-label="Bulan berikutnya">›</button>
+      </div>
+      <div class="card hidden" id="ai-disabled">
+        <h3>Analisis AI nonaktif</h3>
+        <p class="muted">Anda mematikan Analisis AI di pengaturan. Aktifkan lagi untuk meminta analisis.</p>
+        <button class="btn primary" type="button" data-nav="settings-ai">Buka Pengaturan AI</button>
+      </div>
+      <div class="card" id="ai-action-card">
+        <p class="muted">AI membaca ringkasan total dan kategori bulan ini, lalu menuliskan pola dan saran untuk Anda.</p>
+        <button class="btn primary" type="button" id="btn-analyze">✦ Minta Analisis</button>
+        <p class="muted hidden" id="ai-status">Menganalisis… ±10 detik</p>
+      </div>
+      <div class="card empty hidden" id="ai-empty">
+        <div class="empty-ic">✦</div>
+        <p><strong>Belum ada analisis bulan ini</strong></p>
+        <p class="muted">Tekan Minta Analisis untuk mendapat ringkasan dan saran dari data Anda.</p>
+        <button class="btn primary" type="button" id="ai-empty-cta" style="max-width:260px;margin:0 auto">Minta Analisis</button>
+      </div>
+      <div id="ai-result"></div>
+      <button class="btn ghost hidden" type="button" id="btn-reanalyze">Analisis ulang</button>
+      <p class="muted small ai-disclaimer">ⓘ AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Ini bukan saran dari penasihat keuangan profesional.</p>
+    </section>
+
+    <!-- Target tabungan -->
+    <section id="view-goals" class="view hidden">
+      <div class="view-head"><h2>Target Tabungan</h2></div>
+      <div class="card">
+        <h3 id="goal-form-title">Buat target baru</h3>
+        <form id="form-goal">
           <input type="hidden" name="id">
-          <label>Nama <input type="text" name="name" required maxlength="100" placeholder="Dana"></label>
-          <label>Jenis
-            <select name="type">
-              <option value="tunai">Tunai</option>
-              <option value="ewallet">E-Wallet</option>
-              <option value="bank">Bank</option>
-              <option value="lainnya">Lainnya</option>
-            </select>
-          </label>
-          <label>Saldo awal (Rp) <input type="text" name="initial_balance" value="0" inputmode="numeric" autocomplete="off"></label>
+          <label>Nama target <input type="text" name="name" required maxlength="100" placeholder="Laptop baru"></label>
+          <label>Jumlah target (Rp) <input type="number" name="target_amount" required min="1" step="any" placeholder="5000000"></label>
+          <label>Tenggat (opsional) <input type="date" name="deadline"></label>
           <p class="error hidden"></p>
-          <button class="btn primary" type="submit">Simpan dompet</button>
-          <button class="btn danger hidden" type="button" id="wallet-delete">Hapus dompet</button>
+          <button class="btn primary" type="submit" id="goal-submit">Buat target</button>
+          <button class="btn ghost hidden" type="button" id="goal-cancel-edit">Batal ubah</button>
         </form>
       </div>
+      <div id="goals-list"></div>
+    </section>
+
+    <!-- Detail target -->
+    <section id="view-goal-detail" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="goals">← Target</button>
+        <h2 id="gd-name">Target</h2>
+        <button class="btn ghost small-btn" type="button" id="gd-edit">Ubah</button>
+      </div>
+      <div class="card gd-progress">
+        <div class="gd-pct" id="gd-percent">0%</div>
+        <p id="gd-amounts" class="muted">—</p>
+        <div class="goal-bar"><div class="goal-fill" id="gd-bar" style="width:0%"></div></div>
+        <p class="muted small" id="gd-meta">—</p>
+      </div>
+      <button class="btn primary" type="button" id="gd-deposit-btn">Setor ke Target</button>
+      <div class="card">
+        <h3>Riwayat Setoran</h3>
+        <div id="goal-deposits"><p class="muted">Belum ada setoran.</p></div>
+      </div>
+      <div class="card danger-zone">
+        <button class="btn danger" type="button" id="gd-delete">Hapus target</button>
+      </div>
+    </section>
+
+    <!-- Transaksi berulang -->
+    <section id="view-recurring" class="view hidden">
+      <div class="view-head"><h2>Berulang &amp; Pengingat</h2></div>
+      <div class="card">
+        <h3 id="rec-form-title">Buat pola baru</h3>
+        <form id="form-recurring">
+          <input type="hidden" name="id">
+          <label>Nama/catatan <input type="text" name="note" required maxlength="255" placeholder="Kos bulanan"></label>
+          <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="1500000"></label>
+          <label>Arah
+            <select name="type" id="rec-type">
+              <option value="expense">Keluar</option>
+              <option value="income">Masuk</option>
+            </select>
+          </label>
+          <label>Kategori <select name="category_id" id="rec-category"></select></label>
+          <label>Dompet <select name="wallet_id" id="rec-wallet"></select></label>
+          <label>Tanggal mulai <input type="date" name="next_run" required></label>
+          <label>Frekuensi
+            <select name="frequency" id="rec-freq">
+              <option value="daily">Harian</option>
+              <option value="weekly">Mingguan</option>
+              <option value="monthly" selected>Bulanan</option>
+              <option value="yearly">Tahunan</option>
+            </select>
+          </label>
+          <label id="rec-dom-wrap">Tanggal dalam bulan (1–28) <input type="number" name="day_of_month" min="1" max="28" value="1"></label>
+          <label>Ingatkan sebelum (hari) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="rec-submit">Simpan</button>
+          <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
+        </form>
+      </div>
+      <h3 class="section-title">Pola Berulang</h3>
+      <div id="rec-list"></div>
+    </section>
+
+    <!-- Kategori -->
+    <section id="view-categories" class="view hidden">
+      <div class="view-head"><h2>Kategori</h2></div>
+      <div class="card">
+        <h3 id="cat-form-title">Tambah kategori</h3>
+        <form id="form-category">
+          <input type="hidden" name="id">
+          <label>Nama kategori <input type="text" name="name" required maxlength="100" placeholder="Kopi"></label>
+          <label>Arah
+            <select name="type">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="cat-submit">Tambah kategori</button>
+          <button class="btn ghost hidden" type="button" id="cat-cancel-edit">Batal ubah</button>
+          <p class="muted small">Ketuk chip kategori buatan sendiri untuk mengubah namanya.</p>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Pengeluaran</h3>
+        <p class="muted small">Bawaan</p>
+        <div id="cat-default-expense" class="cat-list"></div>
+        <p class="muted small">Buatan saya</p>
+        <div id="cat-mine-expense" class="cat-list"></div>
+      </div>
+      <div class="card">
+        <h3>Pemasukan</h3>
+        <p class="muted small">Bawaan</p>
+        <div id="cat-default-income" class="cat-list"></div>
+        <p class="muted small">Buatan saya</p>
+        <div id="cat-mine-income" class="cat-list"></div>
+      </div>
+      <div class="hidden" id="cat-default"></div>
+      <div class="hidden" id="cat-mine"></div>
     </section>
 
     <!-- Profil -->
@@ -324,16 +615,16 @@
       <div class="card span2" id="profile-summary">
         <h3>Ringkasan keuangan</h3>
         <div class="pf-sum-grid">
-          <div><p class="muted small">Total saldo</p><strong id="pf-total">Rp0</strong></div>
+          <div><p class="muted small">Total saldo</p><strong id="pf-total">Rp0</strong><p class="muted small"><span id="pf-goals">0</span> target aktif</p></div>
           <div><p class="muted small">Masuk bulan ini</p><strong id="pf-in">Rp0</strong></div>
           <div><p class="muted small">Keluar bulan ini</p><strong id="pf-out">Rp0</strong></div>
-          <div><p class="muted small">Target aktif</p><strong id="pf-goals">0</strong></div>
+          <div><p class="muted small">Dompet</p><strong id="pf-wallets-count">0</strong></div>
         </div>
       </div>
 
       <div class="card span2">
         <div class="panel-head">
-          <h3>Dompet saya</h3>
+          <h3>Dompet Saya</h3>
           <button class="link-btn" data-nav="wallets">Kelola ›</button>
         </div>
         <p class="muted small">MoneyLog tidak terhubung ke bank — semua dompet tercatat manual dan privat, saldonya dihitung dari riwayat transaksi Anda.</p>
@@ -349,7 +640,7 @@
 
       <div class="card">
         <h3>Foto profil</h3>
-        <p class="muted">Foto tampil di Beranda, sidebar, dan pojok kanan atas. Format JPG, PNG, atau WebP — maksimal 2 MB.</p>
+        <p class="muted">Foto tampil di Beranda, sidebar, dan pojok kanan atas. Format JPG, PNG, atau WebP — maksimal 2 MB. Ketuk foto di header untuk mengganti.</p>
         <div class="row-btns">
           <label class="btn primary file-btn">Pilih foto<input type="file" id="avatar-file" accept="image/*" hidden></label>
           <button class="btn ghost hidden" type="button" id="avatar-delete">Hapus foto</button>
@@ -379,25 +670,33 @@
       <div class="card menu">
         <h3>Keuangan</h3>
         <button class="menu-item" data-nav="wallets">Dompet</button>
-        <button class="menu-item" data-nav="report">Laporan bulanan</button>
-        <button class="menu-item" data-nav="categories">Kelola kategori</button>
-        <button class="menu-item" data-nav="goals">Target tabungan</button>
-        <button class="menu-item" data-nav="recurring">Transaksi berulang &amp; pengingat tagihan</button>
+        <button class="menu-item" data-nav="report">Laporan</button>
+        <button class="menu-item" data-nav="categories">Kategori</button>
+        <button class="menu-item" data-nav="goals">Target</button>
+        <button class="menu-item" data-nav="recurring">Berulang &amp; Pengingat</button>
+      </div>
+
+      <div class="card menu">
+        <h3>Pengaturan</h3>
+        <button class="menu-item" data-nav="settings-preferences">Preferensi <span class="menu-sub">Siklus bulan, tema</span></button>
+        <button class="menu-item" data-nav="settings-notifications">Notifikasi</button>
+        <button class="menu-item" data-nav="settings-ai">Pengaturan AI</button>
+        <button class="menu-item" data-nav="settings-security">Keamanan <span class="menu-sub">Kata sandi, 2FA, perangkat aktif, kunci PIN</span></button>
       </div>
 
       <div class="card menu">
         <h3>Data &amp; privasi</h3>
-        <button class="menu-item" type="button" id="profile-export">Unduh CSV bulan ini</button>
-        <button class="menu-item" type="button" id="profile-export-pdf">Unduh PDF bulan ini</button>
-        <a class="menu-item" href="/privasi" target="_blank" rel="noopener">Kebijakan privasi</a>
-        <a class="menu-item" href="/syarat" target="_blank" rel="noopener">Syarat layanan</a>
+        <button class="menu-item" type="button" id="profile-export">Ekspor CSV</button>
+        <button class="menu-item" type="button" id="profile-export-pdf">Ekspor PDF</button>
+        <a class="menu-item" href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>
+        <a class="menu-item" href="/syarat" target="_blank" rel="noopener">Syarat Layanan</a>
       </div>
 
       <div class="card menu">
         <h3>Lainnya</h3>
         <button class="menu-item" data-nav="ai">Analisis AI</button>
-        <button class="menu-item" type="button" id="profile-feedback">Kirim masukan</button>
-        <button class="menu-item hidden" type="button" id="profile-install">Instal aplikasi di perangkat ini</button>
+        <button class="menu-item" type="button" id="profile-feedback">Kirim Masukan</button>
+        <button class="menu-item hidden" type="button" id="profile-install">Instal Aplikasi</button>
         <a class="menu-item" href="/bantuan" target="_blank" rel="noopener">Bantuan &amp; FAQ</a>
       </div>
 
@@ -415,15 +714,15 @@
         <h3>Bantuan</h3>
         <details>
           <summary>Bagaimana cara mencatat paling cepat?</summary>
-          <p class="muted">Di Beranda, ketik pengeluaran seperti mengirim pesan pada kotak Catat cepat — contoh "nasi padang 25rb" atau "gajian 3jt" — lalu tekan Urai &amp; simpan. Periksa drafnya, pilih kategori bila perlu, lalu simpan.</p>
+          <p class="muted">Di Beranda, ketik pengeluaran seperti mengirim pesan pada kotak Catat cepat — contoh "nasi padang 25rb" atau "gajian 3jt" — lalu tekan Kirim. Periksa drafnya, pilih kategori bila perlu, lalu simpan.</p>
         </details>
         <details>
           <summary>Apa itu Analisis AI?</summary>
-          <p class="muted">AI membaca angka ringkasan bulan Anda (total dan per kategori — bukan catatan transaksi) lalu menuliskan pola, hal yang tidak biasa, dan saran. Tekan "Minta analisis" di halaman Analisis AI.</p>
+          <p class="muted">AI membaca angka ringkasan bulan Anda (total dan per kategori — bukan catatan transaksi) lalu menuliskan pola, hal yang tidak biasa, dan saran. Tekan "Minta Analisis" di halaman Analisis AI.</p>
         </details>
         <details>
           <summary>Bagaimana cara mencadangkan data saya?</summary>
-          <p class="muted">Buka Laporan, pilih bulan, lalu tekan "Unduh CSV bulan ini". Berkas CSV bisa dibuka di Excel atau Google Sheets.</p>
+          <p class="muted">Buka Laporan, pilih bulan, lalu tekan "Unduh CSV" atau "Unduh PDF". Berkas CSV bisa dibuka di Excel atau Google Sheets.</p>
         </details>
         <details>
           <summary>Saldo dompet saya tidak sesuai, kenapa?</summary>
@@ -452,168 +751,159 @@
       </div>
     </section>
 
-    <!-- Kategori -->
-    <section id="view-categories" class="view hidden">
+    <!-- Rekap Minggu Ini -->
+    <section id="view-rekap" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="home">← Beranda</button>
+        <h2>Rekap Minggu Ini</h2>
+      </div>
+      <p class="muted" id="rekap-range">—</p>
       <div class="card">
-        <h3>Kategori bawaan</h3>
-        <div id="cat-default"></div>
+        <p class="muted small">Total keluar</p>
+        <div class="rekap-head-row"><strong class="rekap-total" id="rekap-total">Rp0</strong><span class="trend-chip" id="rekap-trend">—</span></div>
+        <h3 class="section-title">Pengeluaran Harian</h3>
+        <div class="rekap-days" id="rekap-days"></div>
       </div>
       <div class="card">
-        <h3>Kategori saya</h3>
-        <div id="cat-mine"><p class="muted">Belum ada kategori buatan sendiri.</p></div>
-        <form id="form-category">
-          <input type="hidden" name="id">
-          <label>Nama kategori <input type="text" name="name" required maxlength="100" placeholder="Kopi"></label>
-          <label>Arah
-            <select name="type">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
-          </label>
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit" id="cat-submit">Tambah kategori</button>
-          <button class="btn ghost hidden" type="button" id="cat-cancel-edit">Batal ubah</button>
-          <p class="muted small">Ketuk chip kategori buatan sendiri untuk mengubah namanya.</p>
-        </form>
+        <h3>3 Kategori Teratas</h3>
+        <div id="rekap-top"></div>
       </div>
-      <button class="btn ghost" data-nav="profile">← Kembali</button>
+      <div class="card rekap-insight">
+        <p id="rekap-insight">—</p>
+      </div>
+      <button class="btn primary" type="button" data-nav="report">Lihat laporan bulanan →</button>
     </section>
 
-    <!-- Target tabungan -->
-    <section id="view-goals" class="view hidden">
-      <div class="card">
-        <h3>Target tabungan saya</h3>
-        <div id="goals-list"><p class="muted">Belum ada target. Buat target pertama Anda pada formulir di bawah.</p></div>
+    <!-- Pengaturan: Preferensi -->
+    <section id="view-settings-preferences" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <h2>Preferensi</h2>
       </div>
       <div class="card">
-        <h3 id="goal-form-title">Buat target baru</h3>
-        <form id="form-goal">
-          <input type="hidden" name="id">
-          <label>Nama target <input type="text" name="name" required maxlength="100" placeholder="Laptop baru"></label>
-          <label>Jumlah target (Rp) <input type="number" name="target_amount" required min="1" step="any" placeholder="5000000"></label>
-          <label>Tenggat (opsional) <input type="date" name="deadline"></label>
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit" id="goal-submit">Buat target</button>
-          <button class="btn ghost hidden" type="button" id="goal-cancel-edit">Batal ubah</button>
-        </form>
-      </div>
-      <div class="card hidden" id="goal-deposit-card">
-        <h3 id="goal-deposit-title">Setor tabungan</h3>
-        <form id="form-deposit">
-          <input type="hidden" name="goal_id">
-          <label>Jumlah setor (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
-          <label>Tanggal <input type="date" name="date"></label>
-          <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Gajian bulan ini"></label>
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit">Setor sekarang</button>
-        </form>
-        <div id="goal-deposits"></div>
-      </div>
-      <button class="btn ghost" data-nav="profile">← Kembali</button>
-    </section>
-
-    <!-- Transaksi berulang -->
-    <section id="view-recurring" class="view hidden">
-      <div class="card">
-        <h3>Pola berulang saya</h3>
-        <div id="rec-list"><p class="muted">Belum ada pola berulang.</p></div>
-        <p class="muted small">Transaksi dibuat otomatis pada tanggalnya, dan Beranda mengingatkan beberapa hari sebelumnya.</p>
-      </div>
-      <div class="card">
-        <h3 id="rec-form-title">Buat pola baru</h3>
-        <form id="form-recurring">
-          <input type="hidden" name="id">
-          <label>Catatan <input type="text" name="note" required maxlength="255" placeholder="Kos bulanan"></label>
-          <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="1500000"></label>
-          <label>Arah
-            <select name="type" id="rec-type">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
-          </label>
-          <label>Dompet <select name="wallet_id" id="rec-wallet"></select></label>
-          <label>Kategori <select name="category_id" id="rec-category"></select></label>
-          <label>Berulang
-            <select name="frequency" id="rec-freq">
-              <option value="monthly">Bulanan</option>
-              <option value="weekly">Mingguan</option>
-            </select>
-          </label>
-          <label id="rec-dom-wrap">Tanggal dalam bulan (1–28) <input type="number" name="day_of_month" min="1" max="28" value="1"></label>
-          <label>Mulai / jalan berikutnya <input type="date" name="next_run" required></label>
-          <label>Ingatkan (hari sebelumnya) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit" id="rec-submit">Buat pola</button>
-          <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
-        </form>
-      </div>
-      <button class="btn ghost" data-nav="profile">← Kembali</button>
-    </section>
-
-    <!-- Laporan -->
-    <section id="view-report" class="view hidden">
-      <div class="card" id="report-summary-card">
-        <div class="month-nav">
-          <button type="button" class="month-btn" id="report-prev" title="Bulan sebelumnya">‹</button>
-          <label class="month-label">Bulan <input type="month" id="report-month"></label>
-          <button type="button" class="month-btn" id="report-next" title="Bulan berikutnya">›</button>
-        </div>
-        <p class="muted">Total pengeluaran</p>
-        <h2 id="report-out-big" class="serif-big">Rp0</h2>
-        <p class="muted" id="report-compare"></p>
-        <div class="hero-row">
-          <div>Masuk<strong id="report-in">Rp0</strong></div>
-          <div>Keluar<strong id="report-out">Rp0</strong></div>
-          <div>Sisa<strong id="report-sisa">Rp0</strong></div>
-        </div>
-      </div>
-      <div class="card" id="report-bars-card">
-        <h3>Aktivitas per pekan</h3>
-        <div id="report-bars"><p class="muted">Belum ada pengeluaran di bulan ini.</p></div>
-      </div>
-      <div class="card" id="report-cats-card">
-        <h3>Pengeluaran per kategori</h3>
-        <div id="report-cats"></div>
-      </div>
-      <div class="card ai-banner" id="report-ai" data-nav="ai">
-        <div class="ab-tag">ANALISIS AI</div>
-        <h3>Wawasan bulan ini</h3>
-        <p>Ketuk untuk melihat analisis AI atas angka Anda bulan ini.</p>
-      </div>
-      <button class="btn primary" id="report-export">Unduh CSV bulan ini</button>
-      <button class="btn ghost" id="report-export-pdf" type="button">Unduh PDF bulan ini</button>
-      <div class="card" id="split-card">
-        <h3>Bagi tagihan (split bill)</h3>
-        <label>Total tagihan (Rp) <input type="number" id="split-total" min="1" step="any" placeholder="250000"></label>
-        <label>Nama yang ikut patungan (satu per baris)
-          <textarea id="split-people" rows="4" placeholder="Saya&#10;Budi&#10;Citra"></textarea>
+        <h3>Siklus bulanan</h3>
+        <p class="muted">Tanggal mulai siklus Anda — misalnya tanggal gajian. Dipakai untuk menghitung "sisa aman per hari" di Beranda sampai tanggal siklus berikutnya.</p>
+        <label>Masuk tiap tanggal
+          <select id="pref-cycle"></select>
         </label>
-        <button class="btn primary" type="button" id="split-go">Hitung bagian</button>
-        <div id="split-result"></div>
+        <p class="success hidden" id="pref-saved">Tersimpan.</p>
       </div>
-      <button class="btn ghost" data-nav="profile">← Kembali</button>
+      <div class="card">
+        <h3>Tampilan</h3>
+        <div class="setting-row"><div><strong>Tema</strong><p class="muted small">Saat ini: Terang (krem &amp; oranye khas MoneyLog). Tema gelap sedang disiapkan untuk versi berikutnya.</p></div><span class="setting-value">Terang</span></div>
+        <div class="setting-row"><div><strong>Mata uang utama</strong><p class="muted small">MoneyLog memakai Rupiah untuk semua catatan.</p></div><span class="setting-value">IDR (Rp)</span></div>
+        <div class="setting-row"><div><strong>Format angka</strong><p class="muted small">Pemisah ribuan titik, tanpa desimal — gaya Indonesia.</p></div><span class="setting-value">1.000.000</span></div>
+      </div>
     </section>
 
-        <!-- Analisis AI -->
-    <section id="view-ai" class="view hidden">
-      <div class="card">
-        <div class="month-nav">
-          <button type="button" class="month-btn" id="ai-prev" title="Bulan sebelumnya">‹</button>
-          <label class="month-label">Bulan <input type="month" id="ai-month"></label>
-          <button type="button" class="month-btn" id="ai-next" title="Bulan berikutnya">›</button>
-        </div>
-        <p class="muted">AI membaca ringkasan keuangan Anda — pola pengeluaran, hal yang tidak biasa, dan saran yang spesifik dari angka Anda sendiri. Yang dikirim ke AI hanya angka agregat (total &amp; per kategori), bukan catatan transaksi Anda.</p>
-        <div class="row-btns">
-          <button class="btn primary" id="btn-analyze">Minta analisis</button>
-          <button class="btn ghost hidden" id="btn-reanalyze">↻ Buat ulang analisis</button>
-        </div>
-        <p class="muted" id="ai-status" style="margin-top:.6rem"></p>
+    <!-- Pengaturan: Notifikasi -->
+    <section id="view-settings-notifications" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <h2>Notifikasi</h2>
       </div>
-      <div id="ai-result"></div>
-      <button class="btn ghost" data-nav="profile">← Kembali</button>
+      <div class="card">
+        <p class="muted">Pengingat tampil di dalam aplikasi (lonceng &amp; kartu Beranda). MoneyLog tidak mengirim notifikasi dorong ke perangkat Anda.</p>
+        <div class="setting-row"><div><strong>Pengingat tagihan rutin</strong><p class="muted small">Kartu Tagihan Mendatang &amp; lonceng pengingat.</p></div><label class="switch"><input type="checkbox" id="ntf-bills"><span></span></label></div>
+        <div class="setting-row"><div><strong>Rekap mingguan</strong><p class="muted small">Kartu Rekap Minggu Ini di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-reports"><span></span></label></div>
+        <div class="setting-row"><div><strong>Progres target tabungan</strong><p class="muted small">Kartu target teratas di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-goals"><span></span></label></div>
+        <div class="setting-row"><div><strong>Wawasan AI</strong><p class="muted small">Panel wawasan AI di Beranda (web).</p></div><label class="switch"><input type="checkbox" id="ntf-ai"><span></span></label></div>
+        <p class="success hidden" id="ntf-saved">Tersimpan.</p>
+      </div>
+    </section>
+
+    <!-- Pengaturan: AI -->
+    <section id="view-settings-ai" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <h2>Pengaturan AI</h2>
+      </div>
+      <div class="card">
+        <div class="setting-row"><div><strong>Analisis AI</strong><p class="muted small">Bila nonaktif, tombol Minta Analisis disembunyikan dan server menolak permintaan analisis.</p></div><label class="switch"><input type="checkbox" id="ai-set-enabled"><span></span></label></div>
+        <label>Frekuensi analisis yang disarankan
+          <select id="ai-set-frequency">
+            <option value="harian">Harian</option>
+            <option value="mingguan">Mingguan</option>
+            <option value="bulanan">Bulanan</option>
+          </select>
+        </label>
+        <p class="muted small">Analisis tetap Anda picu sendiri dengan tombol — frekuensi ini hanya pengingat untuk Anda, tidak ada analisis otomatis yang berjalan di belakang.</p>
+      </div>
+      <div class="card">
+        <h3>Data yang boleh dibaca AI</h3>
+        <p class="muted">Hanya angka agregat berikut yang dikirim ke model AI — tidak pernah catatan transaksi mentah, nama dompet, atau data pribadi:</p>
+        <ul class="ai-data-list">
+          <li>Total pemasukan, pengeluaran, dan sisa bulan terpilih</li>
+          <li>Total pengeluaran per kategori</li>
+          <li>Perbandingan dengan bulan sebelumnya</li>
+        </ul>
+        <button class="btn danger" type="button" id="ai-clear-history">Hapus semua riwayat insight</button>
+        <p class="success hidden" id="ai-cleared">Riwayat insight dihapus.</p>
+      </div>
+    </section>
+
+    <!-- Pengaturan: Keamanan -->
+    <section id="view-settings-security" class="view hidden">
+      <div class="view-head">
+        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <h2>Keamanan</h2>
+      </div>
+      <div class="card">
+        <h3>Kata sandi</h3>
+        <p class="muted">Ubah kata sandi akun Anda dari formulir keamanan di Profil.</p>
+        <button class="btn ghost" type="button" id="sec-goto-password">Ubah kata sandi</button>
+      </div>
+      <div class="card">
+        <h3>Autentikasi dua langkah (2FA)</h3>
+        <p class="muted" id="tf-status">Memuat status…</p>
+        <div id="tf-setup-box" class="hidden">
+          <p class="muted">1. Buka aplikasi authenticator (Google/Microsoft Authenticator, Authy, dll.), pilih "Masukkan kunci penyiapan", lalu masukkan kunci ini:</p>
+          <p class="tf-secret" id="tf-secret">—</p>
+          <p class="muted small">Atau salin URL ini ke aplikasi yang mendukung: <span class="tf-url" id="tf-otpauth">—</span></p>
+          <label>2. Masukkan kode 6 digit yang tampil
+            <input type="text" id="tf-code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6">
+          </label>
+          <p class="error hidden" id="tf-error"></p>
+          <div class="row-btns">
+            <button class="btn primary" type="button" id="tf-confirm-btn">Aktifkan 2FA</button>
+            <button class="btn ghost" type="button" id="tf-cancel-btn">Batal</button>
+          </div>
+        </div>
+        <div id="tf-codes-box" class="hidden">
+          <p><strong>Kode cadangan</strong> — simpan di tempat aman. Tampil sekali ini saja; setiap kode hanya bisa dipakai satu kali bila Anda kehilangan akses authenticator.</p>
+          <div class="tf-codes" id="tf-codes"></div>
+          <button class="btn ghost" type="button" id="tf-copy-codes">Salin kode cadangan</button>
+        </div>
+        <div class="row-btns">
+          <button class="btn primary hidden" type="button" id="tf-setup-btn">Siapkan 2FA</button>
+          <button class="btn danger hidden" type="button" id="tf-disable-btn">Nonaktifkan 2FA</button>
+        </div>
+        <div id="tf-disable-box" class="hidden">
+          <label>Kata sandi saat ini <input type="password" id="tf-disable-pw" autocomplete="current-password"></label>
+          <p class="error hidden" id="tf-disable-error"></p>
+          <div class="row-btns">
+            <button class="btn danger-solid" type="button" id="tf-disable-confirm">Ya, nonaktifkan</button>
+            <button class="btn ghost" type="button" id="tf-disable-cancel">Batal</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Kunci PIN aplikasi</h3>
+        <p class="muted" id="pin-status">PIN tersimpan terenkripsi di perangkat ini saja. Saat aktif, aplikasi meminta PIN setiap dibuka.</p>
+        <div class="row-btns">
+          <button class="btn primary" type="button" id="pin-set-btn">Buat PIN</button>
+          <button class="btn danger hidden" type="button" id="pin-disable-btn">Nonaktifkan PIN</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Perangkat &amp; sesi aktif</h3>
+        <div id="sessions-list"><p class="muted">Memuat…</p></div>
+        <button class="btn ghost" type="button" id="sessions-revoke-others">Keluar dari semua perangkat lain</button>
+      </div>
     </section>
   </main>
 
+  <!-- Panel Semua Fitur -->
   <div id="sheet-overlay" class="sheet-overlay hidden">
     <div class="sheet" role="dialog" aria-label="Semua fitur">
       <div class="sheet-head">
@@ -633,6 +923,165 @@
     </div>
   </div>
 
+  <!-- Sheet Dompet (tambah/ubah) -->
+  <div id="wallet-sheet" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Dompet">
+      <div class="sheet-head">
+        <h3 id="wallet-form-title">Tambah Dompet</h3>
+        <button class="sheet-x" type="button" data-close-sheet="wallet-sheet" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-wallet">
+        <input type="hidden" name="id">
+        <label>Nama dompet <input type="text" name="name" required maxlength="100" placeholder="Dana"></label>
+        <label>Jenis
+          <select name="type">
+            <option value="tunai">Tunai</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="bank">Bank</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </label>
+        <label>Saldo awal (Rp) <input type="text" name="initial_balance" value="0" inputmode="numeric" autocomplete="off"></label>
+        <p class="muted small">Saldo yang Anda punya sekarang di dompet ini.</p>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Simpan</button>
+        <button class="btn danger hidden" type="button" id="wallet-delete">Hapus dompet</button>
+        <button class="btn ghost" type="button" data-close-sheet="wallet-sheet">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet Setoran Target -->
+  <div id="goal-deposit-card" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Setor ke target">
+      <div class="sheet-head">
+        <h3 id="goal-deposit-title">Setor ke Target</h3>
+        <button class="sheet-x" type="button" data-close-sheet="goal-deposit-card" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-deposit">
+        <input type="hidden" name="goal_id">
+        <label>Nominal setoran (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
+        <div class="quick-amounts">
+          <button type="button" class="chip-btn" data-amount="50000">+Rp50.000</button>
+          <button type="button" class="chip-btn" data-amount="100000">+Rp100.000</button>
+          <button type="button" class="chip-btn" data-amount="500000">+Rp500.000</button>
+        </div>
+        <label>Tanggal <input type="date" name="date"></label>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Gajian bulan ini"></label>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Simpan setoran</button>
+        <button class="btn ghost" type="button" data-close-sheet="goal-deposit-card">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet Pindah Saldo -->
+  <div id="transfer-sheet" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Pindah saldo">
+      <div class="sheet-head">
+        <h3>Pindah Saldo</h3>
+        <button class="sheet-x" type="button" data-close-sheet="transfer-sheet" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-transfer">
+        <label>Dari <select name="from_wallet_id" id="tr-from" required></select></label>
+        <button class="btn ghost tr-swap" type="button" id="tr-swap">⇅ Tukar arah</button>
+        <label>Ke <select name="to_wallet_id" id="tr-to" required></select></label>
+        <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Top up e-wallet"></label>
+        <p class="muted small">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran.</p>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Pindahkan</button>
+        <button class="btn ghost" type="button" data-close-sheet="transfer-sheet">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal konfirmasi generik -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">Konfirmasi</h3>
+      <p id="modal-text" class="muted"></p>
+      <div class="row-btns">
+        <button class="btn ghost" type="button" id="modal-cancel">Batal</button>
+        <button class="btn danger-solid" type="button" id="modal-ok">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding (pengguna baru) -->
+  <div id="onboarding" class="onboarding hidden">
+    <div class="ob-card">
+      <div class="ob-step" data-ob="1">
+        <div class="ob-visual">
+          <div class="ob-bubble">“nasi padang 25rb”</div>
+          <div class="ob-arrow">↓</div>
+          <div class="ob-tx"><span>🍛 Nasi padang</span><strong>−Rp25.000</strong></div>
+        </div>
+        <h2>Catat uang semudah kirim chat</h2>
+        <p class="muted">Ketik 'nasi padang 25rb', sisanya urusan kami.</p>
+        <button class="btn primary" type="button" id="ob-start">Mulai</button>
+      </div>
+      <div class="ob-step hidden" data-ob="2">
+        <button class="ob-skip link-btn" type="button" data-ob-skip>Lewati</button>
+        <h2>Uang kamu ada di mana aja?</h2>
+        <p class="muted">Pilih yang sering kamu pakai, nanti bisa ditambah lagi. Isi saldo awalnya sekalian.</p>
+        <div id="ob-wallets"></div>
+        <button class="btn primary" type="button" id="ob-wallets-next">Lanjut</button>
+      </div>
+      <div class="ob-step hidden" data-ob="3">
+        <button class="ob-skip link-btn" type="button" data-ob-skip>Lewati</button>
+        <h2>Siklus bulanan kamu?</h2>
+        <p class="muted">Biar kami bisa hitung sisa aman per hari. Boleh dilewati.</p>
+        <label>Masuk tiap tanggal
+          <select id="ob-cycle"></select>
+        </label>
+        <button class="btn primary" type="button" id="ob-cycle-next">Lanjut</button>
+      </div>
+      <div class="ob-step hidden" data-ob="4">
+        <button class="ob-skip link-btn" type="button" data-ob-skip>Lewati</button>
+        <h2>Coba catat yang pertama</h2>
+        <p class="muted">Ketik biasa aja seperti ngobrol di chat.</p>
+        <div id="ob-try-box">
+          <input type="text" id="ob-text" placeholder="nasi padang 25rb" maxlength="255" autocomplete="off">
+          <div class="ob-chips">
+            <button type="button" class="chip-btn" data-ob-try="nasi padang 25rb">nasi padang 25rb</button>
+            <button type="button" class="chip-btn" data-ob-try="gajian 3jt">gajian 3jt</button>
+          </div>
+          <div id="ob-preview" class="hidden"></div>
+          <button class="btn primary hidden" type="button" id="ob-save">Catat transaksi pertama</button>
+        </div>
+        <div id="ob-done" class="hidden">
+          <div class="ob-done-ic">🎉</div>
+          <h3>Transaksi pertama tercatat</h3>
+          <p class="muted">Mantap! Mulai sekarang semua catatanmu tersimpan rapi.</p>
+          <button class="btn primary" type="button" id="ob-finish">Masuk ke Beranda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kunci PIN -->
+  <div id="pin-overlay" class="pin-overlay hidden">
+    <div class="pin-card">
+      <img class="brand-mark" src="/app/icons/logo.svg" alt="">
+      <h3 id="pin-title">Masukkan PIN</h3>
+      <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="error hidden" id="pin-error"></p>
+      <div class="keypad pin-pad" id="pin-pad">
+        <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
+        <button type="button" data-pin="4">4</button><button type="button" data-pin="5">5</button><button type="button" data-pin="6">6</button>
+        <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
+        <button type="button" data-pin="cancel">✕</button><button type="button" data-pin="0">0</button><button type="button" data-pin="back">⌫</button>
+      </div>
+      <button class="link-btn hidden" type="button" id="pin-logout">Keluar dari akun</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">
+    <span id="toast-msg"></span>
+    <button id="toast-action" class="toast-action hidden" type="button">Urungkan</button>
+  </div>
+
   <nav class="bottomnav">
     <button data-nav="home" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 9.8V21h13V9.8"/></svg><span>Beranda</span></button>
     <button data-nav="wallets" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg><span>Dompet</span></button>
@@ -640,19 +1089,6 @@
     <button data-nav="tx" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg><span>Transaksi</span></button>
     <button data-nav="profile" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg><span>Profil</span></button>
   </nav>
-</div>
-
-<div id="toast" class="toast hidden" role="status"><span id="toast-msg"></span><button type="button" id="toast-action" class="toast-action hidden"></button></div>
-
-<div id="modal" class="modal-overlay hidden">
-  <div class="modal-card">
-    <h3 id="modal-title">Hapus?</h3>
-    <p id="modal-text" class="muted"></p>
-    <div class="modal-actions">
-      <button class="btn ghost" id="modal-cancel" type="button">Batal</button>
-      <button class="btn danger-solid" id="modal-ok" type="button">Hapus</button>
-    </div>
-  </div>
 </div>
 
 <script src="/app/app.js"></script>

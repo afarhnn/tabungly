@@ -20,6 +20,11 @@ class AiController extends Controller
      */
     public function analyze(Request $request): JsonResponse
     {
+        // Hormati saklar AI milik pengguna (Pengaturan AI).
+        if (! \App\Models\UserPreference::forUser($request->user())->ai_enabled) {
+            return response()->json(['message' => 'Analisis AI sedang nonaktif di pengaturan Anda.'], 422);
+        }
+
         $data = $request->validate([
             'month' => ['required', 'regex:/^\d{4}-\d{2}$/'],
             'force' => ['sometimes', 'boolean'],
@@ -55,6 +60,18 @@ class AiController extends Controller
         return response()->json([
             'insight' => $existing ? $this->payload($existing, true) : null,
         ]);
+    }
+
+    /** Hapus riwayat analisis: satu bulan bila ?month= diisi, semua bila tidak. */
+    public function destroy(Request $request): JsonResponse
+    {
+        $query = AiInsight::where('user_id', $request->user()->id);
+        if ($request->filled('month')) {
+            $query->where('month', $request->query('month'));
+        }
+        $deleted = $query->delete();
+
+        return response()->json(['message' => 'Riwayat analisis dihapus.', 'deleted' => $deleted]);
     }
 
     private function findInsight(Request $request, string $month): ?AiInsight

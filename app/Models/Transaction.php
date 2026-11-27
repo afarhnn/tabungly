@@ -9,7 +9,7 @@ class Transaction extends Model
 {
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type',
-        'amount', 'date', 'note', 'raw_text',
+        'amount', 'date', 'note', 'raw_text', 'transfer_group',
     ];
 
     protected function casts(): array

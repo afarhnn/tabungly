@@ -42,3 +42,32 @@ mematahkan gaya yang sudah terbit; maknanya kini oranye merek.
 4. Semua data nyata dari API — tidak ada angka/metrik karangan di antarmuka.
 5. Gerak hanya menjawab aksi pengguna; `prefers-reduced-motion` selalu dihormati.
 6. Target sentuh ≥ 44px; cincin fokus oranye terlihat untuk navigasi keyboard.
+
+## Stage 14 — Desain Stitch (27 Nov 2026)
+
+UI/UX diganti mengikuti rancangan Stitch dari Sir (31 layar + design system),
+tanpa mengubah token merek di atas. Pola baru yang menjadi baku:
+
+- **Beranda**: hero "Sisa bulan ini" (nominal + chip status Aman/Tipis/Lewat
+  batas + sisa aman per hari mengikuti tanggal siklus pengguna), kartu Catat
+  Cepat, daftar dompet baris-mini (bukan carousel), akses cepat 5, kartu
+  Tagihan Mendatang dengan blok tanggal, kartu Rekap Minggu Ini, kartu target
+  teratas, baris kategori persen yang bisa diklik, transaksi terakhir.
+- **Kaca cair hanya di**: kartu dompet, nav bawah melayang, dan bottom sheet —
+  sesuai aturan design system Stitch; permukaan lain tetap rata bergaris tepi.
+- **Formulir catat**: banner hasil parse, chip kategori (bukan dropdown),
+  keypad numerik, tampilan nominal besar. Draf catat cepat tampil sebagai
+  chip yang bisa diketuk untuk diubah sebelum disimpan.
+- **Pindah saldo** adalah fitur kelas satu: pasangan transaksi bertanda
+  `transfer_group`, tidak dihitung sebagai pemasukan/pengeluaran di ringkasan.
+- **Laporan**: tiga kartu statistik, perbandingan bulan lalu per kategori,
+  total per dompet. **Analisis AI**: empat kartu (Ringkasan, Pola, Perhatian,
+  Saran) + cap waktu + penafian.
+- **Pengaturan nyata semua**: Preferensi (tanggal siklus; tema masih Terang —
+  tema gelap belum tersedia dan dilabeli apa adanya), Notifikasi dalam aplikasi,
+  Pengaturan AI (saklar + frekuensi + hapus riwayat), Keamanan (2FA TOTP +
+  kode cadangan, daftar sesi/perangkat, PIN aplikasi 6 digit di perangkat).
+- **Onboarding 4 langkah** untuk pendaftar baru: sambutan, dompet awal,
+  tanggal siklus, catatan pertama dengan pratinjau parse langsung.
+- Salinan antarmuka Bahasa Indonesia santai; nominal selalu bertanda +/−,
+  tidak pernah dibedakan warna saja.

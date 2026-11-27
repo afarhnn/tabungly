@@ -40,7 +40,7 @@ class AuthController extends Controller
         // Kirim email verifikasi (tidak menghalangi pemakaian aplikasi).
         $user->notify(new VerifyEmailId);
 
-        $token = $user->createToken('moneylog')->plainTextToken;
+        $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
 
         return response()->json([
             'user' => $user,
@@ -60,7 +60,62 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $data['email'])->first();
-        $token = $user->createToken('moneylog')->plainTextToken;
+
+        // Bila 2FA aktif: jangan terbitkan token dulu — minta kode langkah kedua.
+        if ($user->hasTwoFactorEnabled()) {
+            $challenge = Str::random(40);
+            \Illuminate\Support\Facades\Cache::put('2fa-challenge:' . $challenge, $user->id, now()->addMinutes(5));
+
+            return response()->json([
+                'two_factor_required' => true,
+                'challenge' => $challenge,
+            ]);
+        }
+
+        $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
+
+        return response()->json([
+            'user' => $user,
+            'token' => $token,
+        ]);
+    }
+
+    /** Langkah kedua masuk: kode TOTP 6 digit atau satu kode cadangan. */
+    public function verifyTwoFactor(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'challenge' => ['required', 'string'],
+            'code' => ['required', 'string'],
+        ]);
+
+        $userId = \Illuminate\Support\Facades\Cache::get('2fa-challenge:' . $data['challenge']);
+        $user = $userId ? User::find($userId) : null;
+        if (! $user || ! $user->hasTwoFactorEnabled()) {
+            return response()->json(['message' => 'Sesi verifikasi kedaluwarsa. Silakan masuk lagi.'], 422);
+        }
+
+        $code = strtoupper(trim($data['code']));
+        $ok = \App\Services\Totp::verify($user->two_factor_secret, $code);
+
+        if (! $ok && $user->two_factor_recovery_codes) {
+            // Kode cadangan: cocokkan hash, lalu hanguskan kode yang dipakai.
+            $hashes = json_decode($user->two_factor_recovery_codes, true) ?: [];
+            foreach ($hashes as $i => $hash) {
+                if (Hash::check($code, $hash)) {
+                    unset($hashes[$i]);
+                    $user->forceFill(['two_factor_recovery_codes' => json_encode(array_values($hashes))])->save();
+                    $ok = true;
+                    break;
+                }
+            }
+        }
+
+        if (! $ok) {
+            return response()->json(['message' => 'Kode tidak cocok.'], 422);
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('2fa-challenge:' . $data['challenge']);
+        $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
 
         return response()->json([
             'user' => $user,
