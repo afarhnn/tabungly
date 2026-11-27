@@ -474,7 +474,7 @@ async function loadTx() {
   if (month) { params.set('from', month + '-01'); params.set('to', month + '-31'); }
   params.set('per_page', '100');
   const container = $('#tx-list');
-  container.innerHTML = '<div class="card loading-card"><span class="spinner"></span> Memuat transaksi…</div>';
+  container.innerHTML = '<div class="card" aria-busy="true"><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><p class="muted small" style="margin:.4rem 0 0">Memuat transaksi…</p></div>';
   try {
     const page = await api('/transactions?' + params.toString());
     let items = page.data;
@@ -1293,7 +1293,7 @@ async function loadGoals() {
 function renderGoals() {
   const box = $('#goals-list');
   if (!state.goals.length) {
-    box.innerHTML = '<p class="muted">Belum ada target. Buat target pertama Anda pada formulir di bawah.</p>';
+    box.innerHTML = '<div class="empty"><div class="empty-ic">◎</div><p><strong>Belum ada target tabungan</strong></p><p class="muted">Target membantu menyisihkan uang untuk satu tujuan. Buat target pertama Anda lewat formulir di bawah.</p></div>';
     return;
   }
   box.innerHTML = state.goals.map(g => `
@@ -1447,7 +1447,7 @@ async function loadRecurring() {
 function renderRecurring() {
   const box = $('#rec-list');
   if (!state.recurrings.length) {
-    box.innerHTML = '<p class="muted">Belum ada pola berulang.</p>';
+    box.innerHTML = '<div class="empty"><div class="empty-ic">↻</div><p><strong>Belum ada transaksi berulang</strong></p><p class="muted">Pengeluaran rutin seperti kos atau langganan bisa tercatat sendiri tiap periode. Tambahkan pola pertama lewat formulir di bawah.</p></div>';
     return;
   }
   const freqLabel = (r) => r.frequency === 'weekly' ? 'Mingguan' : `Bulanan · tgl ${r.day_of_month ?? '—'}`;

@@ -10,7 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#fff3e0; --ink:#1f1f1f; --orange:#ff6b00; --accent:#ff9f1c; --muted:#9c8a76; --line:#f5dfc4; --card:#ffffff; }
+  :root { --bg:#fff3e0; --ink:#1f1f1f; --orange:#ff6b00; --accent:#ff9f1c; --muted:#7d6c57; --line:#f5dfc4; --card:#ffffff; }
+  ::selection { background:rgba(255,159,28,.45); }
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+  header.site nav a:not(.btn):hover { text-decoration:underline; text-underline-offset:4px; }
+  .btn { transition:background .15s ease, transform .1s ease; }
+  .btn:hover { background:#000; }
+  .btn.orange:hover { background:#e05e00; }
+  .btn:active { transform:scale(.985); }
   * { box-sizing: border-box; }
   body { margin:0; font-family:"Inter",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
   h1,h2,h3 { font-family:"Poppins",sans-serif; line-height:1.25; }

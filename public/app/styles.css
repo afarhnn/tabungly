@@ -4,7 +4,7 @@
   --bg-outer: #ffe7c7;
   --ink: #1f1f1f;
   --ink-soft: #3a3a38;
-  --muted: #9c8a76;
+  --muted: #7d6c57;
   --card: #ffffff;
   --line: #f5dfc4;
   --soft: #ffedd6;
@@ -782,3 +782,56 @@ details p { margin: .35rem 0 .2rem; line-height: 1.55; }
 }
 #split-result { margin-top: .8rem; }
 a.menu-item { display: block; text-decoration: none; color: inherit; }
+
+/* ================= Stage 12: sistem desain — token, kontras, hierarki, kerangka ================= */
+/* Prinsip (lihat DESIGN.md): aksen oranye hanya di momen kunci; bayangan kuat hanya
+   untuk elemen yang memang terangkat (hero, modal, toast); kartu polos rata bergaris tepi. */
+:root {
+  --radius-sm: 12px;
+  --radius-lg: 28px;
+  --shadow-flat: 0 1px 3px rgba(31,31,31,.05);
+  --ring: 0 0 0 4px rgba(255,107,0,.16);
+}
+::selection { background: rgba(255,159,28,.45); }
+* { -webkit-tap-highlight-color: transparent; }
+
+/* Angka uang selalu tabular: digit sejajar antarbaris, daftar mudah dipindai */
+.tx-amount, .w-bal, .wh-bal, .serif-big, .stat-value, .legend-amt, .bill-row strong, .goal-head strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kartu polos: rata dengan garis tepi, tidak lagi melayang semua */
+.card { border: 1px solid var(--line); box-shadow: var(--shadow-flat); }
+
+/* Fokus yang konsisten: cincin lembut oranye di semua isian */
+input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--ring); }
+
+/* Nav bawah: status aktif ditandai bentuk (batang di sisi atas), bukan warna saja */
+.bottomnav .nav-btn { position: relative; min-height: 52px; justify-content: center; }
+.bottomnav .nav-btn.active::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 26px; height: 3px; border-radius: 0 0 4px 4px; background: var(--olive);
+}
+
+/* Target sentuh yang cukup untuk jempol */
+.side-logout { min-width: 40px; min-height: 40px; }
+@media (max-width: 560px) { .month-btn { width: 44px; height: 44px; } }
+
+/* Kerangka pemuatan: menunjukkan bentuk konten yang sedang dimuat */
+.skl-row { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; }
+.skl {
+  border-radius: 8px;
+  background: linear-gradient(100deg, var(--soft) 40%, #ffe3c2 50%, var(--soft) 60%);
+  background-size: 200% 100%;
+  animation: skl-shimmer 1.2s ease-in-out infinite;
+}
+.skl-ava { width: 42px; height: 42px; border-radius: 50%; flex: none; }
+.skl-line { flex: 1; height: 14px; }
+.skl-amt { width: 74px; height: 14px; flex: none; }
+@keyframes skl-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+
+/* Umpan balik kursor untuk tombol (perangkat dengan penunjuk presisi) */
+@media (hover: hover) {
+  .btn:hover { box-shadow: 0 8px 20px rgba(31,31,31,.10); }
+  .btn.danger:hover, .btn.ghost:hover { box-shadow: none; }
+}
