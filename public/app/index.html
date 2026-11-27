@@ -274,7 +274,7 @@
         <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
           <header class="panel-head flex items-center justify-between gap-2">
             <h3 class="font-display text-title-lg text-light-on-surface">Tagihan Mendatang</h3>
-            <span class="count-badge font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
+            <span class="font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
           </header>
           <div id="home-bills" class="flex flex-col divide-y divide-light-outline-variant"></div>
         </article>
@@ -442,42 +442,37 @@
 
     <!-- Formulir transaksi -->
     <section id="view-tx-form" class="view hidden">
-      <div class="card">
-        <h3 id="tx-form-title">Catat Transaksi</h3>
-        <div class="tx-parse-banner hidden" id="tx-parse-banner">
-          <span id="tx-parse-text"></span>
-          <button class="link-btn" type="button" id="tx-parse-focus">Ubah</button>
+      <div class="card stitch-sheet">
+        <div class="sheet-handle" aria-hidden="true"><span></span></div>
+        <div class="stitch flex items-center justify-between">
+          <h3 id="tx-form-title" class="font-headline text-title-lg">Catat Transaksi</h3>
+          <button type="button" id="tx-close" class="w-10 h-10 -mr-2 inline-flex items-center justify-center rounded-full text-light-on-surface-variant" aria-label="Tutup"><span class="material-symbols-outlined text-[22px]">close</span></button>
+        </div>
+        <div class="tx-parse-banner stitch hidden bg-light-surface-card border border-light-outline-variant rounded-md px-3 py-2 flex items-center justify-between gap-2" id="tx-parse-banner">
+          <span id="tx-parse-text" class="font-body text-body-md"></span>
+          <button class="font-label text-label-lg text-light-on-primary-container underline shrink-0 px-2 min-h-[36px]" type="button" id="tx-parse-focus">Ubah</button>
         </div>
         <form id="form-tx">
           <input type="hidden" name="id">
-          <div class="seg">
-            <button type="button" class="seg-btn active" data-type="expense">Keluar</button>
-            <button type="button" class="seg-btn" data-type="income">Masuk</button>
-            <button type="button" class="seg-btn" data-type="transfer" id="tx-seg-transfer">Pindah</button>
+          <div class="seg stitch grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container">
+            <button type="button" class="seg-btn active min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="expense">Keluar</button>
+            <button type="button" class="seg-btn min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="income">Masuk</button>
+            <button type="button" class="seg-btn min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="transfer" id="tx-seg-transfer">Pindah</button>
           </div>
-          <div class="txform-freq" id="txform-freq">
-            <span class="muted small">Sering dicatat:</span>
-            <span id="txform-freq-chips"></span>
-          </div>
-          <label>Nominal transaksi
+          <div class="stitch bg-light-surface-card border border-light-outline-variant rounded-xl py-3 px-4 flex flex-col items-center justify-center gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Nominal transaksi</span>
             <span class="amount-display"><span class="rp-prefix">Rp</span><input type="text" name="amount" required inputmode="numeric" placeholder="0" autocomplete="off"></span>
-          </label>
-          <div class="keypad" id="tx-keypad">
-            <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
-            <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
-            <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
-            <button type="button" data-key="000">000</button><button type="button" data-key="0">0</button><button type="button" data-key="back">⌫</button>
           </div>
-          <label>Kategori</label>
-          <div class="cat-chips" id="tx-cats"></div>
+          <span class="stitch block font-label text-label-md text-light-on-surface">Kategori</span>
+          <div class="cat-chips stitch flex flex-wrap gap-1.5" id="tx-cats"></div>
           <select name="category_id" required class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
-          <label>Dompet</label>
-          <div class="cat-chips" id="tx-wallets"></div>
-          <select name="wallet_id" required class="visually-hidden" aria-hidden="true" tabindex="-1"></select>
-          <label>Tanggal <input type="date" name="date" required></label>
-          <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="nasi padang"></label>
+          <div class="stitch grid grid-cols-[1fr_auto] gap-2 items-center">
+            <select name="wallet_id" required class="min-h-[44px] rounded-md border border-light-outline-variant bg-light-surface-card px-3 font-label text-label-md text-light-on-surface"></select>
+            <label class="inline-flex items-center gap-1.5 min-h-[44px] rounded-full bg-light-surface-container px-3"><span class="material-symbols-outlined text-[18px]">calendar_today</span><input type="date" name="date" required class="bg-transparent border-0 w-[7.2rem] font-label text-label-md p-0"></label>
+          </div>
+          <label class="stitch block"><input type="text" name="note" maxlength="255" placeholder="Catatan opsional (misal: nasi padang)" class="w-full min-h-[44px] rounded-md border border-light-outline-variant bg-light-surface-card px-3 font-body text-body-md"></label>
           <p class="error hidden"></p>
-          <button class="btn primary" type="submit">Simpan</button>
+          <button class="btn primary stitch w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" type="submit">Simpan</button>
           <button class="btn danger hidden" type="button" id="tx-delete">Hapus transaksi</button>
           <button class="btn ghost" type="button" data-nav="tx">Batal</button>
         </form>

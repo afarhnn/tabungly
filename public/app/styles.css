@@ -1520,3 +1520,47 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #view-profile .menu-item::after { content: none; }
   .quick-actions { display: block; }
 }
+
+/* ===== Stage 18b: sheet Catat + ritme spasi ===== */
+.sheet-handle { display: none; }
+@media (max-width: 1023.98px) {
+  #view-tx-form.panel-view { position: fixed; inset: auto 0 0 0; z-index: 70; padding: 0; max-height: 94dvh; }
+  #view-tx-form.panel-view > .card { margin: 0; border: none; border-radius: 22px 22px 0 0; max-height: 94dvh; overflow-y: auto; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -14px 44px rgba(31, 31, 31, .28); animation: sheet-up .24s cubic-bezier(.2, 0, 0, 1); }
+  @keyframes sheet-up { from { transform: translateY(26px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet-handle { display: flex; justify-content: center; padding: 2px 0 8px; }
+  .sheet-handle span { width: 40px; height: 4px; border-radius: 999px; background: #F1DDBE; }
+  #tx-close { background: transparent; }
+  #form-tx { display: flex; flex-direction: column; gap: 14px; }
+  #form-tx .seg { margin: 0; }
+  #form-tx .seg-btn { background: transparent; color: #561F00; }
+  #form-tx .seg-btn.active { background: #FF6B00; color: #1F1F1F; }
+  #form-tx .amount-display { display: inline-flex; align-items: baseline; gap: 2px; }
+  #form-tx .amount-display .rp-prefix { font-size: 20px; font-weight: 600; color: #7D6C57; }
+  #form-tx .amount-display input { width: 9ch; text-align: center; font-size: 28px; font-weight: 700; background: transparent; border: none; padding: 0; }
+  #form-tx .btn.primary { background: #FF6B00; color: #1F1F1F; border-color: transparent; box-shadow: none; }
+  #form-tx .btn.ghost { display: none; }
+  #tx-cats .cat-chip, #tx-wallets .cat-chip { border: none; box-shadow: none; }
+  #home-bills-card #bills-count { background: none; color: #7D6C57; padding: 0; }
+  #view-home { display: flex; flex-direction: column; gap: 24px; }
+  #view-home > * { margin-top: 0; margin-bottom: 0; }
+  #view-home > .home-head { margin-bottom: -12px; }
+  #view-profile { display: flex; flex-direction: column; gap: 20px; }
+  #view-profile > * { margin-top: 0; margin-bottom: 0; }
+}
+
+/* ===== Stage 18c: amount polos + kontras sheet ===== */
+@media (max-width: 1023.98px) {
+  #form-tx .amount-display { background: transparent; border: none; padding: 0; box-shadow: none; }
+  #view-tx-form.panel-view > .card { background: rgba(255, 255, 255, .97); }
+}
+
+/* ===== Stage 18d: backdrop + nav bersih di HP ===== */
+@media (max-width: 1023.98px) {
+  .panel-backdrop { position: fixed; inset: 0; background: rgba(31, 31, 31, .45); z-index: 80; }
+  #view-tx-form.panel-view { z-index: 90; }
+  .bottomnav .nav-btn { background: transparent; }
+}
+@media (max-width: 1023.98px) {
+  .bottomnav .nav-btn span.nav-ic { font-size: 20px; }
+  .bottomnav .nav-btn span.nav-label { font-size: 12px; }
+}

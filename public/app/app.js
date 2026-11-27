@@ -249,17 +249,18 @@ function showApp(view) {
   // Stage 15: di desktop, formulir/detail tampil sebagai panel melayang
   // di atas tampilan asalnya (underlay tetap terlihat).
   const desk = isDesktop();
-  if (desk && PANEL_VIEWS.includes(view) && state.view && !PANEL_VIEWS.includes(state.view)) {
+  const panelOn = desk || view === 'tx-form';
+  if (panelOn && PANEL_VIEWS.includes(view) && state.view && !PANEL_VIEWS.includes(state.view)) {
     state.deskUnder = state.view;
   }
   if (!PANEL_VIEWS.includes(view)) state.deskUnder = null;
   appViews.forEach(v => {
     const el = $('#view-' + v);
-    const show = v === view || (desk && state.deskUnder === v && PANEL_VIEWS.includes(view));
+    const show = v === view || (panelOn && state.deskUnder === v && PANEL_VIEWS.includes(view));
     el.classList.toggle('hidden', !show);
-    if (PANEL_VIEWS.includes(v)) el.classList.toggle('panel-view', desk && v === view);
+    if (PANEL_VIEWS.includes(v)) el.classList.toggle('panel-view', v === view && (desk || v === 'tx-form'));
   });
-  $('#panel-backdrop')?.classList.toggle('hidden', !(desk && PANEL_VIEWS.includes(view)));
+  $('#panel-backdrop')?.classList.toggle('hidden', !(panelOn && PANEL_VIEWS.includes(view)));
   state.view = view;
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
@@ -1168,12 +1169,11 @@ function fillTxSummaryPanel(items) {
 /* ================= Form transaksi ================= */
 function fillTxSelects() {
   const form = $('#form-tx');
-  form.wallet_id.innerHTML = state.wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  form.wallet_id.innerHTML = state.wallets.map(w => `<option value="${w.id}">Dompet: ${esc(w.name)}</option>`).join('');
   form.category_id.innerHTML = state.categories
     .filter(c => c.type === state.txType && !c.hidden)
     .map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   renderTxCatChips();
-  renderTxWalletChips();
   const catFilter = $('#tx-filter-category');
   if (catFilter) {
     const prev = state.txCategory ? String(state.txCategory.id) : '';
@@ -1181,21 +1181,6 @@ function fillTxSelects() {
       state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
     catFilter.value = prev;
   }
-}
-
-/* Chip dompet pada formulir (desain) — tersambung ke select tersembunyi. */
-function renderTxWalletChips() {
-  const wrap = $('#tx-wallets');
-  if (!wrap) return;
-  const form = $('#form-tx');
-  const current = String(form.wallet_id.value || '');
-  wrap.innerHTML = state.wallets.map(w =>
-    `<button type="button" class="cat-chip ${String(w.id) === current ? 'active' : ''}" data-wallet="${w.id}">${walletIcon(w.type)} ${esc(w.name)}</button>`).join('');
-  wrap.querySelectorAll('[data-wallet]').forEach(chip =>
-    chip.addEventListener('click', () => {
-      form.wallet_id.value = chip.dataset.wallet;
-      renderTxWalletChips();
-    }));
 }
 
 /* Chip kategori pada formulir (desain baru) — tersambung ke select tersembunyi. */
@@ -1206,7 +1191,7 @@ function renderTxCatChips() {
   const current = String(form.category_id.value || '');
   wrap.innerHTML = state.categories
     .filter(c => c.type === state.txType && !c.hidden)
-    .map(c => `<button type="button" class="cat-chip ${String(c.id) === current ? 'active' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+    .map(c => `<button type="button" class="cat-chip stitch min-h-[36px] px-3 py-1 rounded-full font-label text-label-md inline-flex items-center gap-1.5 ${String(c.id) === current ? 'active bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
   wrap.querySelectorAll('[data-cat]').forEach(chip =>
     chip.addEventListener('click', () => {
       form.category_id.value = chip.dataset.cat;
@@ -1214,20 +1199,8 @@ function renderTxCatChips() {
     }));
 }
 
-/* Keypad angka pada formulir transaksi */
-$('#tx-keypad')?.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-key]');
-  if (!btn) return;
-  const input = $('#form-tx').amount;
-  let digits = input.value.replace(/\D/g, '');
-  const key = btn.dataset.key;
-  if (key === 'back') digits = digits.slice(0, -1);
-  else digits = (digits + key).slice(0, 15);
-  input.value = digits ? Number(digits).toLocaleString('id-ID') : '';
-  input.focus();
-});
-
 $('#tx-parse-focus')?.addEventListener('click', () => $('#form-tx').amount.focus());
+$('#tx-close')?.addEventListener('click', () => showApp(state.deskUnder || 'home'));
 function setTxType(type) {
   // Segmen "Pindah" membuka sheet Pindah Saldo (mode ketiga pada desain).
   if (type === 'transfer') {

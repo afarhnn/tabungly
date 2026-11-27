@@ -196,3 +196,18 @@ dibangun ulang dari markup `profil_moneylog`: kartu header (foto +
 tombol kamera, chip Terverifikasi, Edit profil), Ringkasan keuangan,
 Dompet Saya, 4 grup menu berikon Material, tombol Keluar merah, dan
 Zona bahaya. Service worker: `moneylog-v19`.
+
+## Stage 18b — Sheet Catat + audit teliti (28 Nov 2026)
+
+Revisi Sir: keypad angka kustom pada formulir transaksi DIHAPUS —
+nominal kini diketik dengan keyboard bawaan HP. Formulir Catat tampil
+sebagai bottom sheet persis layar Stitch (pegangan, tombol tutup,
+banner terbaca + Ubah, segmen pil, kartu nominal terpusat, chip
+kategori pil polos, pemilih "Dompet: …" + pil tanggal, catatan
+berbingkai, Simpan oranye) melayang di atas tampilan asal dengan
+latar redup. Chip "Sering dicatat" di dalam sheet dihapus (tetap ada
+di Beranda & Ctrl K). Audit butir kecil Beranda/Profil: ritme spasi
+mengikuti desain (Beranda gap 24px, Profil 20px), hitungan tagihan
+kembali teks label polos, ikon navbar 20px, padding chip dipulihkan
+(reset Stitch diturunkan specificitasnya), backdrop redup aktif di HP.
+Service worker: `moneylog-v20`.
