@@ -117,7 +117,23 @@ class AiAnalyst
         $prevStart = $start->copy()->subMonth()->startOfMonth();
         $prevEnd = $start->copy()->subMonth()->endOfMonth();
 
-        $base = fn ($from, $to) => $user->transactions()->whereBetween('date', [$from->toDateString(), $to->toDateString()]);
+        // Cakupan AI (Pengaturan AI): bila pengguna membatasi kategori/dompet
+        // yang boleh dibaca, agregat hanya menyertakan yang dipilih.
+        $pref = \App\Models\UserPreference::forUser($user);
+        $scopeCats = $pref->ai_scope_categories ?: [];
+        $scopeWallets = $pref->ai_scope_wallets ?: [];
+
+        $base = function ($from, $to) use ($user, $scopeCats, $scopeWallets) {
+            $q = $user->transactions()->whereBetween('date', [$from->toDateString(), $to->toDateString()]);
+            if ($scopeCats) {
+                $q->whereIn('category_id', $scopeCats);
+            }
+            if ($scopeWallets) {
+                $q->whereIn('wallet_id', $scopeWallets);
+            }
+
+            return $q;
+        };
 
         $totalIn = (int) $base($start, $end)->where('type', 'income')->sum('amount');
         $totalOut = (int) $base($start, $end)->where('type', 'expense')->sum('amount');

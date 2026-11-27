@@ -12,7 +12,62 @@ class SummaryController extends Controller
     {
         $month = $request->query('month', now()->format('Y-m'));
 
-        return response()->json($this->monthSummary($request, $month) + ['month' => $month]);
+        return response()->json($this->monthSummary($request, $month) + [
+            'month' => $month,
+            'streak' => $this->streak($request),
+        ]);
+    }
+
+    /**
+     * Rentetan catat: jumlah hari berturut-turut (sampai hari ini, atau
+     * kemarin bila hari ini belum ada catatan) yang punya minimal
+     * satu transaksi.
+     */
+    private function streak(Request $request): int
+    {
+        $dates = $request->user()->transactions()
+            ->selectRaw('DISTINCT date(date) as d')
+            ->orderByDesc('d')
+            ->pluck('d')
+            ->map(fn ($d) => (string) $d)
+            ->all();
+
+        if (! $dates) {
+            return 0;
+        }
+
+        $set = array_flip($dates);
+        $cursor = now()->startOfDay();
+        if (! isset($set[$cursor->toDateString()])) {
+            $cursor->subDay();
+            if (! isset($set[$cursor->toDateString()])) {
+                return 0;
+            }
+        }
+
+        $count = 0;
+        while (isset($set[$cursor->toDateString()])) {
+            $count++;
+            $cursor->subDay();
+        }
+
+        return $count;
+    }
+
+    /**
+     * Rentang periode satu label bulan mengikuti tanggal siklus pengguna:
+     * mulai tanggal siklus bulan itu sampai sehari sebelum tanggal siklus
+     * bulan berikutnya. Tanggal siklus 1 = bulan kalender biasa.
+     */
+    private function period(Request $request, string $month): array
+    {
+        $day = (int) (\App\Models\UserPreference::forUser($request->user())->cycle_day ?? 1);
+        [$year, $mon] = array_map('intval', explode('-', $month));
+
+        $start = \Illuminate\Support\Carbon::create($year, $mon, 1)->day(min($day, 28));
+        $end = $start->copy()->addMonth()->subDay();
+
+        return [$start->toDateString(), $end->toDateString()];
     }
 
     public function compare(Request $request): JsonResponse
@@ -47,11 +102,11 @@ class SummaryController extends Controller
 
     private function monthSummary(Request $request, string $month): array
     {
-        [$year, $mon] = array_map('intval', explode('-', $month));
         $user = $request->user();
+        [$from, $to] = $this->period($request, $month);
 
         // Pindah saldo tidak dihitung sebagai pemasukan/pengeluaran.
-        $base = $user->transactions()->whereYear('date', $year)->whereMonth('date', $mon)
+        $base = $user->transactions()->whereBetween('date', [$from, $to])
             ->whereNull('transfer_group');
 
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
@@ -61,15 +116,16 @@ class SummaryController extends Controller
             ->where('transactions.type', 'expense')
             ->join('categories', 'categories.id', '=', 'transactions.category_id')
             ->groupBy('categories.id', 'categories.name')
-            ->selectRaw('categories.name as kategori, SUM(transactions.amount) as total')
+            ->selectRaw('categories.id as kategori_id, categories.name as kategori, SUM(transactions.amount) as total')
             ->orderByDesc('total')
             ->get()
-            ->map(fn ($row) => ['kategori' => $row->kategori, 'total' => (int) $row->total]);
+            ->map(fn ($row) => ['kategori_id' => (int) $row->kategori_id, 'kategori' => $row->kategori, 'total' => (int) $row->total]);
 
         return [
             'total_masuk' => $totalIn,
             'total_keluar' => $totalOut,
             'sisa' => $totalIn - $totalOut,
+            'periode' => ['dari' => $from, 'sampai' => $to],
             'dompet' => $user->wallets()->orderBy('id')->get(['id', 'name', 'type', 'initial_balance']),
             'pengeluaran_per_kategori' => $perCategory,
         ];

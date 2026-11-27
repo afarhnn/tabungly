@@ -63,6 +63,7 @@ class GoalController extends Controller
             'amount' => ['required', 'integer', 'min:1'],
             'date' => ['sometimes', 'date'],
             'note' => ['nullable', 'string', 'max:255'],
+            'wallet_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)],
         ]);
         $data['date'] = $data['date'] ?? now()->toDateString();
 

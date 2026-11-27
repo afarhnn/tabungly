@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GoalDeposit extends Model
 {
-    protected $fillable = ['savings_goal_id', 'amount', 'date', 'note'];
+    protected $fillable = ['savings_goal_id', 'amount', 'date', 'note', 'wallet_id'];
+
+    /** Nama dompet asal selalu ikut, untuk label di riwayat setoran. */
+    protected $with = ['wallet:id,name'];
 
     protected function casts(): array
     {
@@ -20,5 +23,10 @@ class GoalDeposit extends Model
     public function goal(): BelongsTo
     {
         return $this->belongsTo(SavingsGoal::class, 'savings_goal_id');
+    }
+
+    public function wallet(): BelongsTo
+    {
+        return $this->belongsTo(Wallet::class);
     }
 }

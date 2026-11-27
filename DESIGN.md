@@ -113,3 +113,51 @@ publik (landing/auth). Mobile mempertahankan sistem Stage 14 apa adanya.
 - **Berulang web**: tab Target|Berulang, tabel pola, rel kalender bulan
   dengan titik jatuh tempo + daftar "Akan Jatuh Tempo".
 - Service worker: `moneylog-v16`.
+
+## Stage 16 — Revisi Figma + PRD Alur (27 Nov 2026)
+
+Sumber kebenaran desain: file Figma Sir "MoneyLog — Prototipe UI (Gaya
+Referensi)" (57 bingkai; bingkai-bingkainya berkorespondensi 1:1 dengan dua
+paket Stitch Sir) + dokumen "Panduan Alur MoneyLog (HP dan Web)".
+
+- **"Bulan ini" mengikuti siklus**: semua ringkasan memakai rentang tanggal
+  siklus (dari tanggal siklus bulan label s.d. sehari sebelum tanggal siklus
+  bulan berikutnya); label bulan kalender hanya nama. API ringkasan
+  mengembalikan `periode {dari, sampai}` dan semua grafik memakai rentang itu.
+- **Uang bulanan = "Batas"**: `monthly_income` kini disimpan (onboarding
+  langkah 3 + Preferensi). Bila terisi, hero menampilkan bar pemakaian +
+  "Terpakai Rp… (N%) · Batas Rp…" dan sisa aman per hari =
+  (uang bulanan − keluar siklus ini) ÷ hari tersisa. Status: <75% Aman,
+  <100% Tipis, ≥100% Lewat batas. Tanpa uang bulanan, rumus lama dari
+  pemasukan aktual dipakai dan bar memakai rasio keluar/masuk.
+- **Rentetan catat (streak)**: API ringkasan mengembalikan `streak` — hari
+  berurutan dengan ≥1 transaksi sampai hari ini (atau kemarin). Hero
+  menampilkan "🔥 N hari beruntun" untuk N ≥ 2.
+- **Checklist "Mulai cepat"** di Beranda untuk pengguna baru (catat pertama,
+  target pertama, pasang di HP); hilang permanen setelah semua selesai atau
+  ditutup (localStorage per pengguna).
+- **Tema gelap nyata**: preferensi tema terang/gelap/sistem; palet gelap
+  diturunkan dari token merek (kanvas cokelat-oranye gelap, oranye
+  dicerahkan) dan berlaku untuk token HP maupun web. Format angka "ringkas"
+  (Rp1,28jt) tersedia sebagai preferensi.
+- **Pengingat catat harian**: jam pengingat + jam tenang di Notifikasi;
+  tampil sebagai item lonceng bila jamnya lewat, belum ada catatan hari ini,
+  dan bukan jam tenang (tanpa infrastruktur push).
+- **Cakupan AI**: pengguna dapat membatasi kategori/dompet yang boleh masuk
+  agregat AI (kosong = semua). Agregat tetap satu-satunya yang dikirim.
+- **Transaksi web lengkap**: filter kategori (dropdown menyatu dengan chip
+  dari donat), rentang tanggal bebas, panel Ringkasan Periode dari hasil
+  terfilter, ekspor CSV mengikuti filter aktif, urut via kepala kolom,
+  menu baris ⋯ (Sunting/Hapus), paginasi bernomor.
+- **Berulang web**: tabel pola + kalender yang bisa digeser ‹ › (mulai dari
+  bulan jatuh tempo terdekat).
+- **Kategori web dua kolom** (Pengeluaran | Pemasukan) + hitungan per bagian
+  + tombol tambah per bagian; mata visibilitas hanya di kategori bawaan.
+- **Setoran target** mencatat dompet asal (label saja, saldo tidak bergerak)
+  dan riwayat menampilkannya; mencapai 100% memunculkan layar perayaan.
+  Detail target menampilkan saran setoran per bulan menuju tenggat.
+- **Saran AI → target**: tombol "⚑ Jadikan target" mengambil nominal
+  terbesar dari teks saran sebagai target awal formulir target.
+- **Hapus akun** kini dua lapis: kata sandi + mengetik HAPUS.
+- **Onboarding** terikat status server (`onboarded_at`) selain localStorage.
+- Service worker: `moneylog-v17`.

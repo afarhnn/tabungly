@@ -12,6 +12,9 @@ class UserPreference extends Model
         'ai_enabled', 'ai_frequency',
         'notify_bills', 'notify_reports', 'notify_goals', 'notify_ai',
         'hidden_categories',
+        'monthly_income', 'reminder_time', 'quiet_start', 'quiet_end',
+        'notify_reminder', 'ai_scope_categories', 'ai_scope_wallets',
+        'theme', 'number_format', 'onboarded_at',
     ];
 
     protected function casts(): array
@@ -24,6 +27,11 @@ class UserPreference extends Model
             'notify_goals' => 'boolean',
             'notify_ai' => 'boolean',
             'hidden_categories' => 'array',
+            'monthly_income' => 'integer',
+            'notify_reminder' => 'boolean',
+            'ai_scope_categories' => 'array',
+            'ai_scope_wallets' => 'array',
+            'onboarded_at' => 'datetime',
         ];
     }
 

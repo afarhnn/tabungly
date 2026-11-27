@@ -20,12 +20,18 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
         ]);
 
-        // Email yang diganti dianggap belum terverifikasi lagi.
-        if ($data['email'] !== $user->email) {
+        // Email yang diganti dianggap belum terverifikasi lagi,
+        // dan tautan verifikasi baru dikirim ke alamat yang baru.
+        $emailChanged = $data['email'] !== $user->email;
+        if ($emailChanged) {
             $data['email_verified_at'] = null;
         }
 
         $user->update($data);
+
+        if ($emailChanged) {
+            $user->notify(new \App\Notifications\VerifyEmailId());
+        }
 
         return response()->json(['user' => $user]);
     }
@@ -77,11 +83,13 @@ class ProfileController extends Controller
         return response()->json(['user' => $user]);
     }
 
-    // Hapus akun beserta seluruh datanya. Wajib konfirmasi kata sandi.
+    // Hapus akun beserta seluruh datanya. Wajib konfirmasi kata sandi
+    // dan mengetik "HAPUS" (sesuai desain zona bahaya).
     public function destroy(Request $request): JsonResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
+            'confirmation' => ['required', 'in:HAPUS'],
         ]);
 
         $user = $request->user();

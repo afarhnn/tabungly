@@ -1388,3 +1388,67 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .cmdk-freq { display: flex; flex-wrap: wrap; gap: 8px; }
 .cmdk-action { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: transparent; padding: 10px 8px; border-radius: 10px; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
 .cmdk-action:hover { background: var(--pale); }
+
+/* ================= Stage 16: Figma + PRD Alur ================= */
+/* Bar pemakaian pada kartu Sisa (anggaran bila uang bulanan terisi). */
+.hs-bar { height: 8px; border-radius: 999px; background: rgba(31,31,31,.10); overflow: hidden; margin-top: 10px; }
+.hs-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--khaki), var(--olive)); transition: width .5s ease; }
+.hs-bar-fill.over { background: linear-gradient(90deg, #E05252, #B3261E); }
+.hs-streak { margin-top: 8px; font-size: 13px; font-weight: 600; color: #9A5B00; }
+/* Checklist Mulai cepat */
+.check-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.check-item .check-box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; flex: none; }
+.check-item.done .check-box { background: var(--olive); border-color: var(--olive); }
+.check-item.done .check-box::after { content: '✓'; }
+.check-item.done span { color: var(--muted); text-decoration: line-through; }
+.check-item .btn { margin-left: auto; }
+/* Kepala sheet Catat */
+.txform-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.txform-stats > div { background: var(--pale, #FFF6EA); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.txform-stats small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+.txform-stats strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+.txform-freq { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; align-items: center; }
+/* Rel dompet Beranda web */
+.rail-wallet .rw-card { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 16px; cursor: pointer; display: block; }
+.rail-wallet .rw-top { display: flex; align-items: center; gap: 8px; }
+.rail-wallet .rw-top .muted { margin-left: auto; }
+.rail-wallet .rw-bal { display: block; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
+.rail-wallet .rw-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+/* Kategori dua kolom di web */
+@media (min-width: 1024px) {
+  .cats-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+}
+/* Filter tanggal + ringkasan periode Transaksi web */
+.tx-daterange { display: inline-flex; gap: 6px; align-items: center; }
+.tx-daterange input { max-width: 150px; }
+#tx-summary-panel .tx-sum-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+#tx-summary-panel .tx-sum-grid small { display: block; color: var(--muted); font-weight: 600; font-size: 11.5px; }
+#tx-summary-panel .tx-sum-grid strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1023.98px) { #tx-summary-panel { display: none; } }
+#tx-page-nums { display: inline-flex; gap: 6px; }
+.tx-table th.sortable { cursor: pointer; user-select: none; }
+.tx-menu-cell { position: relative; width: 44px; }
+.tx-menu-btn { border: 0; background: transparent; font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 8px; color: var(--muted); }
+.tx-menu-btn:hover { background: var(--pale, #FFF6EA); }
+.tx-menu { position: absolute; right: 8px; top: 34px; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(31,31,31,.14); display: flex; flex-direction: column; min-width: 120px; padding: 4px; }
+.tx-menu button { border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 8px; font: 600 13.5px var(--sans); color: var(--ink); cursor: pointer; }
+.tx-menu button:hover { background: var(--pale, #FFF6EA); }
+/* Pengaturan web: rel navigasi kiri + isi kanan */
+@media (min-width: 1024px) {
+  #view-settings-preferences, #view-settings-notifications, #view-settings-ai, #view-settings-security { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+  #view-settings-preferences > .settings-nav, #view-settings-notifications > .settings-nav, #view-settings-ai > .settings-nav, #view-settings-security > .settings-nav { grid-row: 1 / span 24; flex-direction: column; align-items: stretch; }
+  #view-settings-preferences > *:not(.settings-nav), #view-settings-notifications > *:not(.settings-nav), #view-settings-ai > *:not(.settings-nav), #view-settings-security > *:not(.settings-nav) { grid-column: 2; }
+}
+/* ===== Tema gelap (Preferensi: Tema Gelap / Ikut Sistem) ===== */
+[data-theme="dark"] {
+  --bg: #1D130E; --bg-outer: #150D08; --card: #2A1D16; --ink: #F5E9DC; --ink-soft: #E3D2BE;
+  --muted: #B79F8A; --line: #4A3423; --soft: #3A281B; --pale: #33241A; --sand: #5A4128;
+  --dark: #120B06; --olive: #FF7A1A; --khaki: #FF9F1C;
+  --shadow: 0 10px 30px rgba(0,0,0,.45); --red-soft: #3A1D18;
+}
+[data-theme="dark"] body { background: #1D130E; }
+[data-theme="dark"] .hs-bar { background: rgba(255,255,255,.12); }
+[data-theme="dark"] .hs-streak { color: #FFB25E; }
+@media (min-width: 1024px) {
+  [data-theme="dark"] { --bg: #191008; --card: #241811; --ink: #F7EBDD; --olive: #FF8A3D; --pale: #2C1D13; --soft: #3A2413; }
+}

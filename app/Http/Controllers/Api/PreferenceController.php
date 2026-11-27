@@ -24,7 +24,25 @@ class PreferenceController extends Controller
             'notify_reports' => ['sometimes', 'boolean'],
             'notify_goals' => ['sometimes', 'boolean'],
             'notify_ai' => ['sometimes', 'boolean'],
+            'monthly_income' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'reminder_time' => ['sometimes', 'nullable', 'date_format:H:i'],
+            'quiet_start' => ['sometimes', 'nullable', 'date_format:H:i'],
+            'quiet_end' => ['sometimes', 'nullable', 'date_format:H:i'],
+            'notify_reminder' => ['sometimes', 'boolean'],
+            'ai_scope_categories' => ['sometimes', 'nullable', 'array'],
+            'ai_scope_categories.*' => ['integer'],
+            'ai_scope_wallets' => ['sometimes', 'nullable', 'array'],
+            'ai_scope_wallets.*' => ['integer'],
+            'theme' => ['sometimes', 'in:terang,gelap,sistem'],
+            'number_format' => ['sometimes', 'in:penuh,ringkas'],
+            'onboarded' => ['sometimes', 'boolean'],
         ]);
+
+        // Penanda onboarding diubah menjadi cap waktu (atau dikosongkan).
+        if (array_key_exists('onboarded', $data)) {
+            $data['onboarded_at'] = $data['onboarded'] ? now() : null;
+            unset($data['onboarded']);
+        }
 
         $pref = UserPreference::forUser($request->user());
         $pref->update($data);
