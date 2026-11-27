@@ -19,7 +19,39 @@ class CategoryController extends Controller
             $query->where('type', $type);
         }
 
-        return response()->json($query->orderBy('type')->orderBy('name')->get());
+        $hidden = \App\Models\UserPreference::forUser($request->user())->hidden_categories ?? [];
+        $categories = $query->orderBy('type')->orderBy('name')->get();
+        $categories->each(function (Category $c) use ($hidden) {
+            $c->hidden = in_array($c->id, $hidden, true);
+        });
+
+        return response()->json($categories);
+    }
+
+    /** Sembunyikan/tampilkan kategori dari pemilih (per pengguna). */
+    public function visibility(Request $request, int $id): JsonResponse
+    {
+        $category = Category::where(function ($q) use ($request) {
+            $q->whereNull('user_id')->orWhere('user_id', $request->user()->id);
+        })->find($id);
+        abort_if(! $category, 404, 'Kategori tidak ditemukan.');
+
+        $data = $request->validate([
+            'hidden' => ['required', 'boolean'],
+        ]);
+
+        $pref = \App\Models\UserPreference::forUser($request->user());
+        $hidden = $pref->hidden_categories ?? [];
+        if ($data['hidden']) {
+            if (! in_array($id, $hidden, true)) {
+                $hidden[] = $id;
+            }
+        } else {
+            $hidden = array_values(array_filter($hidden, fn ($h) => $h !== $id));
+        }
+        $pref->update(['hidden_categories' => $hidden]);
+
+        return response()->json(['id' => $id, 'hidden' => $data['hidden']]);
     }
 
     public function store(Request $request): JsonResponse
@@ -53,10 +85,29 @@ class CategoryController extends Controller
     {
         $category = $this->editableCategory($request, $id);
 
-        if ($category->transactions()->exists()) {
-            return response()->json([
-                'message' => 'Kategori yang sudah dipakai transaksi tidak dapat dihapus.',
-            ], 422);
+        $used = $category->transactions()->exists()
+            || \App\Models\RecurringTransaction::where('category_id', $id)->exists();
+
+        if ($used) {
+            $data = $request->validate([
+                'replacement_id' => ['nullable', 'integer'],
+            ]);
+            if (empty($data['replacement_id'])) {
+                return response()->json([
+                    'message' => 'Kategori yang sudah dipakai transaksi tidak dapat dihapus.',
+                ], 422);
+            }
+            $replacement = Category::where(function ($q) use ($request) {
+                $q->whereNull('user_id')->orWhere('user_id', $request->user()->id);
+            })->find($data['replacement_id']);
+            if (! $replacement || $replacement->id === $id || $replacement->type !== $category->type) {
+                return response()->json([
+                    'message' => 'Kategori pengganti tidak valid.',
+                ], 422);
+            }
+            $category->transactions()->update(['category_id' => $replacement->id]);
+            \App\Models\RecurringTransaction::where('category_id', $id)
+                ->update(['category_id' => $replacement->id]);
         }
 
         $category->delete();

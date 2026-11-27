@@ -11,6 +11,7 @@ class UserPreference extends Model
         'user_id', 'cycle_day',
         'ai_enabled', 'ai_frequency',
         'notify_bills', 'notify_reports', 'notify_goals', 'notify_ai',
+        'hidden_categories',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class UserPreference extends Model
             'notify_reports' => 'boolean',
             'notify_goals' => 'boolean',
             'notify_ai' => 'boolean',
+            'hidden_categories' => 'array',
         ];
     }
 

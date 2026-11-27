@@ -71,3 +71,45 @@ tanpa mengubah token merek di atas. Pola baru yang menjadi baku:
   tanggal siklus, catatan pertama dengan pratinjau parse langsung.
 - Salinan antarmuka Bahasa Indonesia santai; nominal selalu bertanda +/−,
   tidak pernah dibedakan warna saja.
+
+## Stage 15 — Web "Warm Ledger" (≥1024px)
+
+Paket desain web Stitch Sir adalah sistem terpisah dari sistem mobile di atas,
+dan hanya berlaku untuk pengalaman web (≥1024px) di `/app` serta halaman
+publik (landing/auth). Mobile mempertahankan sistem Stage 14 apa adanya.
+
+- **Token web**: primary `#BF4800`, primary-soft `#FFEAD1`, aksen `#FF9F1C`,
+  canvas `#FAF3E8`, kartu `#FFFBF5`, permukaan lembut `#FBF2E3`, garis
+  `#F1DDBE`, tinta `#261813`, muted `#6D5A53`, sukses `#166534`, galat
+  `#BA1A1A`, peringatan `#9A3412`. Font: **Mulish** (judul/angka) +
+  **Instrument Sans** (antarmuka) + Source Code Pro (petunjuk pintasan).
+- **Kerangka**: sidebar 240px berkelompok (Utama: Beranda, Transaksi, Dompet,
+  Laporan; Fitur: Analisis AI, Target, Berulang, Kategori; kartu Profil di
+  bawah), topbar berisi breadcrumb, pemicu command bar, tanggal, lonceng,
+  dan tombol utama "＋ Catat".
+- **Command bar (Ctrl K)**: parse teks bebas → draf → Enter menyimpan;
+  chip "Sering dicatat" dari frekuensi catatan nyata; aksi cepat Pindah
+  Saldo (G P), Buat Target (G T), Buka Laporan (G L).
+- **Beranda web**: hero Sisa + baris "Terpakai … dari pemasukan bulan ini"
+  (desain menyebut "Batas"; MoneyLog tidak punya fitur anggaran, jadi label
+  disesuaikan jujur), grafik arus kas batang berpasangan dengan saklar
+  Mingguan/Bulanan/Tahunan, rel kanan 300px (dompet mini, donat kategori,
+  wawasan AI), transaksi terakhir sebagai tabel.
+- **Transaksi web**: tabel berkelompok hari + total harian, paginasi
+  10/25/50, pilih massal (ubah kategori, pindah dompet, hapus), ekspor CSV.
+  Baris tabel membawa kelas `.tx-item` untuk klik-edit — CSS wajib menjaga
+  `display: table-row` agar kolom sejajar.
+- **Panel melayang desktop**: detail dompet, detail target, dan formulir
+  catat tampil sebagai panel/modal di atas tampilan sebelumnya (bukan
+  mengganti halaman); Esc atau klik latar menutupnya.
+- **Dompet web**: kartu total + bilah komposisi (pangsa dihitung dari saldo
+  positif saja) + kartu dompet kaca 3 kolom.
+- **Kategori**: baris web dengan lencana "Bawaan", saklar visibilitas per
+  pengguna (kategori tersembunyi tidak muncul di pilihan catat), dan hapus
+  kategori terpakai wajib memilih kategori pengganti (transaksi + pola
+  berulang ikut dipindahkan).
+- **Analisis AI web**: daftar Riwayat Analisis dari bulan-bulan yang punya
+  simpanan wawasan (`GET /ai/months`).
+- **Berulang web**: tab Target|Berulang, tabel pola, rel kalender bulan
+  dengan titik jatuh tempo + daftar "Akan Jatuh Tempo".
+- Service worker: `moneylog-v16`.

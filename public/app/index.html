@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/app/styles.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -25,11 +25,18 @@
         <p>Catat uang masuk dan keluar, semudah mengirim pesan.</p>
       </div>
       <div class="auth-visual-body">
-        <h2 class="auth-visual-title">Uang tercatat,<br>pikiran tenang.</h2>
+        <h2 class="auth-visual-title">Catat uang semudah kirim chat</h2>
+        <p class="auth-visual-desc">Ketik seperti mengirim pesan singkat, MoneyLog langsung merapikan kategori, dompet, dan arus kas bulananmu.</p>
+        <div class="auth-mock-card">
+          <div class="amc-top"><span>Dompet Utama · Bank</span><span class="status-chip ok">Aman</span></div>
+          <p class="amc-label">Saldo tercatat</p>
+          <p class="amc-balance">Rp3.250.000</p>
+          <p class="amc-parse">“kopi susu 25rb” <span>→ −Rp25.000</span></p>
+        </div>
         <ul class="auth-feats">
-          <li><span class="af-ic">✎</span><div><strong>Catat cepat</strong><span>Ketik “nasi padang 25rb” — langsung tercatat.</span></div></li>
-          <li><span class="af-ic">▤</span><div><strong>Multi-dompet</strong><span>Tunai, e-wallet, dan bank terpisah rapi.</span></div></li>
-          <li><span class="af-ic">✦</span><div><strong>Analisis AI</strong><span>Pola pengeluaran Anda dibacakan tiap bulan.</span></div></li>
+          <li><span class="af-ic">✓</span><div><strong>Gratis selamanya</strong></div></li>
+          <li><span class="af-ic">✓</span><div><strong>Tanpa koneksi bank</strong></div></li>
+          <li><span class="af-ic">✓</span><div><strong>Datamu tetap privat</strong></div></li>
         </ul>
       </div>
       <p class="auth-visual-note">Gratis · Tanpa iklan · Data Anda milik Anda</p>
@@ -64,6 +71,7 @@
           <label>Nama <input type="text" name="name" required autocomplete="name" placeholder="Nama lengkap Anda"></label>
           <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
           <label>Kata sandi <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
+          <p class="muted small pw-hint">Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.</p>
           <label>Ulangi kata sandi <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang kata sandi"><button type="button" class="pw-eye">Lihat</button></span></label>
           <p class="error hidden"></p>
           <button class="btn primary" type="submit">Buat akun</button>
@@ -81,6 +89,13 @@
           <p class="success hidden"></p>
           <button class="btn primary" type="submit">Kirim tautan reset</button>
         </form>
+        <div id="forgot-done" class="hidden">
+          <div class="empty-ic">✉</div>
+          <p><strong>Cek email kamu</strong></p>
+          <p class="muted">Tautan atur ulang kata sandi sudah dikirim ke <strong id="forgot-done-email">email Anda</strong>. Periksa kotak masuk atau folder spam.</p>
+          <button class="btn primary" type="button" data-nav="login">Kembali ke Masuk</button>
+          <button class="btn ghost" type="button" id="forgot-resend">Kirim ulang tautan</button>
+        </div>
         <p class="auth-alt">Ingat kata sandi Anda? <a href="#" data-nav="login">Masuk</a></p>
       </section>
 
@@ -112,19 +127,19 @@
       <input type="search" id="side-search" placeholder="Cari transaksi… (Enter)">
     </div>
     <button class="btn primary side-add" data-nav="tx-form">＋ Catat transaksi</button>
-    <p class="side-label">Menu utama</p>
+    <p class="side-label">Utama</p>
     <nav class="side-nav">
       <button class="side-btn active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 9.8V21h13V9.8"/></svg>Beranda</button>
       <button class="side-btn" data-nav="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg>Transaksi</button>
       <button class="side-btn" data-nav="wallets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg>Dompet</button>
-      <button class="side-btn" data-nav="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>Target</button>
       <button class="side-btn" data-nav="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Laporan</button>
-      <button class="side-btn" data-nav="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/><path d="M18.6 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg>Analisis AI</button>
     </nav>
-    <p class="side-label">Kelola</p>
+    <p class="side-label">Fitur</p>
     <nav class="side-nav">
-      <button class="side-btn" data-nav="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11l9.5 9.5-7.5 7.5L3.5 11z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Kategori</button>
+      <button class="side-btn" data-nav="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/><path d="M18.6 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg>Analisis AI</button>
+      <button class="side-btn" data-nav="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>Target</button>
       <button class="side-btn" data-nav="recurring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v4.2h-4.2"/></svg>Berulang</button>
+      <button class="side-btn" data-nav="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11l9.5 9.5-7.5 7.5L3.5 11z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>Kategori</button>
       <button class="side-btn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg>Profil</button>
     </nav>
     <div class="side-user">
@@ -153,7 +168,16 @@
     <header class="desk-head">
       <div class="crumb">
         <p class="crumb-path">MoneyLog <span>/</span> <strong id="crumb-view">Beranda</strong></p>
+      </div>
+      <button class="cmdk-trigger" type="button" id="cmdk-open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <span>Cari atau catat</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <div class="desk-head-right">
         <p class="crumb-date" id="crumb-date"></p>
+        <button id="btn-bell-desk" class="bell-btn" type="button" aria-label="Pengingat tagihan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span id="bell-badge-desk" class="bell-badge hidden">0</span></button>
+        <button class="btn primary" type="button" data-nav="tx-form" id="btn-catat-desk">＋ Catat</button>
       </div>
       <div class="desk-head-user" data-nav="profile" title="Buka profil">
         <div class="avatar" id="desk-avatar">?</div>
@@ -183,6 +207,7 @@
         <h2 id="home-sisa" class="serif-big">Rp0</h2>
         <p class="hs-perday" id="sisa-perday">—</p>
         <p class="hs-io muted">Masuk <strong id="home-in">Rp0</strong> &nbsp;·&nbsp; Keluar <strong id="home-out">Rp0</strong></p>
+        <p class="hs-used muted" id="sisa-used"></p>
       </div>
 
       <div class="stats-row desktop-only">
@@ -267,10 +292,16 @@
 
       <div class="card desktop-only" id="home-flow-card">
         <div class="panel-head">
-          <h3>Arus kas per pekan</h3>
+          <h3>Arus Kas</h3>
+          <div class="flow-toggle" id="flow-toggle">
+            <button type="button" data-flowmode="week" class="active">Mingguan</button>
+            <button type="button" data-flowmode="month">Bulanan</button>
+            <button type="button" data-flowmode="year">Tahunan</button>
+          </div>
           <div class="legend muted"><span class="dot in"></span> Masuk &nbsp;<span class="dot out"></span> Keluar</div>
         </div>
         <div id="home-flow"><p class="muted">Belum ada data bulan ini.</p></div>
+        <p class="muted small" id="home-flow-note"></p>
       </div>
 
       <div class="card hidden" id="home-cats-card">
@@ -297,7 +328,10 @@
     <section id="view-tx" class="view hidden">
       <div class="view-head">
         <h2>Transaksi <span class="muted small" id="tx-count"></span></h2>
-        <button class="btn primary small-btn" data-nav="tx-form">＋ Catat</button>
+        <div class="row-btns">
+          <button class="btn ghost small-btn" type="button" id="tx-export">⤓ Ekspor CSV</button>
+          <button class="btn primary small-btn" data-nav="tx-form">＋ Catat</button>
+        </div>
       </div>
       <div class="card tx-filters">
         <input type="search" id="tx-search" placeholder="Cari catatan transaksi…">
@@ -323,6 +357,30 @@
         </div>
       </div>
       <div id="tx-list"></div>
+      <div class="tx-pager hidden" id="tx-pager">
+        <label class="muted small">Baris per halaman
+          <select id="tx-perpage"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select>
+        </label>
+        <span class="muted small" id="tx-page-info"></span>
+        <span class="tx-pager-btns">
+          <button class="btn ghost small-btn" type="button" id="tx-prev-page">Sebelumnya</button>
+          <button class="btn ghost small-btn" type="button" id="tx-next-page">Berikutnya</button>
+        </span>
+      </div>
+      <div class="tx-bulk hidden" id="tx-bulk">
+        <strong id="tx-bulk-count">0 dipilih</strong>
+        <span class="tx-bulk-actions">
+          <button class="btn ghost small-btn" type="button" id="tx-bulk-cat">Ubah kategori</button>
+          <button class="btn ghost small-btn" type="button" id="tx-bulk-wallet">Pindah dompet</button>
+          <button class="btn danger small-btn" type="button" id="tx-bulk-delete">Hapus</button>
+          <button class="link-btn" type="button" id="tx-bulk-clear">Batalkan pilihan</button>
+        </span>
+        <span class="tx-bulk-target hidden" id="tx-bulk-target">
+          <select id="tx-bulk-select"></select>
+          <button class="btn primary small-btn" type="button" id="tx-bulk-apply">Terapkan</button>
+          <button class="link-btn" type="button" id="tx-bulk-cancel">Batal</button>
+        </span>
+      </div>
     </section>
 
     <!-- Formulir transaksi -->
@@ -372,6 +430,8 @@
         <p class="muted">Total saldo semua dompet</p>
         <h2 id="wallets-total">Rp0</h2>
         <p class="muted small" id="wallets-count-note">—</p>
+        <div class="compo-bar" id="wallet-compo"></div>
+        <p class="muted small" id="wallet-compo-legend"></p>
       </div>
       <div id="wallet-list"></div>
       <button class="add-row-btn" type="button" id="btn-wallet-add-2">＋ Tambah dompet</button>
@@ -479,6 +539,10 @@
         <p class="muted">Tekan Minta Analisis untuk mendapat ringkasan dan saran dari data Anda.</p>
         <button class="btn primary" type="button" id="ai-empty-cta" style="max-width:260px;margin:0 auto">Minta Analisis</button>
       </div>
+      <div class="card hidden" id="ai-history-card">
+        <h3>Riwayat Analisis</h3>
+        <div id="ai-history"><p class="muted">Belum ada riwayat.</p></div>
+      </div>
       <div id="ai-result"></div>
       <button class="btn ghost hidden" type="button" id="btn-reanalyze">Analisis ulang</button>
       <p class="muted small ai-disclaimer">ⓘ AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Ini bukan saran dari penasihat keuangan profesional.</p>
@@ -486,7 +550,11 @@
 
     <!-- Target tabungan -->
     <section id="view-goals" class="view hidden">
-      <div class="view-head"><h2>Target Tabungan</h2></div>
+      <div class="view-head"><h2>Target &amp; Berulang</h2></div>
+      <div class="seg-view-tabs">
+        <button type="button" class="active" data-nav="goals">Target</button>
+        <button type="button" data-nav="recurring">Berulang</button>
+      </div>
       <div class="card">
         <h3 id="goal-form-title">Buat target baru</h3>
         <form id="form-goal">
@@ -527,7 +595,11 @@
 
     <!-- Transaksi berulang -->
     <section id="view-recurring" class="view hidden">
-      <div class="view-head"><h2>Berulang &amp; Pengingat</h2></div>
+      <div class="view-head"><h2>Target &amp; Berulang</h2></div>
+      <div class="seg-view-tabs">
+        <button type="button" data-nav="goals">Target</button>
+        <button type="button" class="active" data-nav="recurring">Berulang</button>
+      </div>
       <div class="card">
         <h3 id="rec-form-title">Buat pola baru</h3>
         <form id="form-recurring">
@@ -560,6 +632,16 @@
       </div>
       <h3 class="section-title">Pola Berulang</h3>
       <div id="rec-list"></div>
+      <div class="rec-side">
+        <div class="card" id="rec-calendar-card">
+          <h3 id="rec-cal-title">Kalender</h3>
+          <div id="rec-calendar"></div>
+        </div>
+        <div class="card">
+          <h3>Akan Jatuh Tempo</h3>
+          <div id="rec-upcoming"><p class="muted">Tidak ada yang mendekat.</p></div>
+        </div>
+      </div>
     </section>
 
     <!-- Kategori -->
@@ -602,6 +684,13 @@
 
     <!-- Profil -->
     <section id="view-profile" class="view hidden">
+      <div class="settings-nav">
+        <button type="button" data-nav="profile">Data akun</button>
+        <button type="button" data-nav="settings-security">Keamanan</button>
+        <button type="button" data-nav="settings-preferences">Preferensi</button>
+        <button type="button" data-nav="settings-notifications">Notifikasi</button>
+        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
+      </div>
       <div class="card profile-head span2">
         <div class="avatar big" id="profile-avatar">?</div>
         <div class="ph-meta">
@@ -776,6 +865,13 @@
 
     <!-- Pengaturan: Preferensi -->
     <section id="view-settings-preferences" class="view hidden">
+      <div class="settings-nav">
+        <button type="button" data-nav="profile">Data akun</button>
+        <button type="button" data-nav="settings-security">Keamanan</button>
+        <button type="button" data-nav="settings-preferences">Preferensi</button>
+        <button type="button" data-nav="settings-notifications">Notifikasi</button>
+        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
+      </div>
       <div class="view-head">
         <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
         <h2>Preferensi</h2>
@@ -798,6 +894,13 @@
 
     <!-- Pengaturan: Notifikasi -->
     <section id="view-settings-notifications" class="view hidden">
+      <div class="settings-nav">
+        <button type="button" data-nav="profile">Data akun</button>
+        <button type="button" data-nav="settings-security">Keamanan</button>
+        <button type="button" data-nav="settings-preferences">Preferensi</button>
+        <button type="button" data-nav="settings-notifications">Notifikasi</button>
+        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
+      </div>
       <div class="view-head">
         <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
         <h2>Notifikasi</h2>
@@ -814,6 +917,13 @@
 
     <!-- Pengaturan: AI -->
     <section id="view-settings-ai" class="view hidden">
+      <div class="settings-nav">
+        <button type="button" data-nav="profile">Data akun</button>
+        <button type="button" data-nav="settings-security">Keamanan</button>
+        <button type="button" data-nav="settings-preferences">Preferensi</button>
+        <button type="button" data-nav="settings-notifications">Notifikasi</button>
+        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
+      </div>
       <div class="view-head">
         <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
         <h2>Pengaturan AI</h2>
@@ -844,6 +954,13 @@
 
     <!-- Pengaturan: Keamanan -->
     <section id="view-settings-security" class="view hidden">
+      <div class="settings-nav">
+        <button type="button" data-nav="profile">Data akun</button>
+        <button type="button" data-nav="settings-security">Keamanan</button>
+        <button type="button" data-nav="settings-preferences">Preferensi</button>
+        <button type="button" data-nav="settings-notifications">Notifikasi</button>
+        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
+      </div>
       <div class="view-head">
         <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
         <h2>Keamanan</h2>
@@ -1080,6 +1197,46 @@
   <div id="toast" class="toast hidden">
     <span id="toast-msg"></span>
     <button id="toast-action" class="toast-action hidden" type="button">Urungkan</button>
+  </div>
+
+  <!-- Panel melayang desktop (Stage 15) -->
+  <div id="panel-backdrop" class="panel-backdrop hidden"></div>
+
+  <!-- Command bar Ctrl+K (Stage 15) -->
+  <div id="cmdk" class="cmdk-overlay hidden" role="dialog" aria-label="Cari atau catat">
+    <div class="cmdk-box">
+      <div class="cmdk-input-row">
+        <span class="cmdk-bolt">⚡</span>
+        <input type="text" id="cmdk-input" placeholder="Ketik transaksi… mis. “kopi 18rb”" autocomplete="off" maxlength="255">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div id="cmdk-draft" class="cmdk-draft hidden"></div>
+      <p class="cmdk-hint muted small" id="cmdk-hint">Enter untuk simpan · Esc untuk batal</p>
+      <div class="cmdk-section">
+        <p class="cmdk-label">Sering dicatat</p>
+        <div id="cmdk-freq" class="cmdk-freq"><p class="muted small">Belum ada pola catatan.</p></div>
+      </div>
+      <div class="cmdk-section">
+        <p class="cmdk-label">Aksi cepat</p>
+        <button type="button" class="cmdk-action" data-cmdk="transfer"><span>⇅ Pindah Saldo</span><kbd>G lalu P</kbd></button>
+        <button type="button" class="cmdk-action" data-cmdk="goal"><span>⚑ Buat Target</span><kbd>G lalu T</kbd></button>
+        <button type="button" class="cmdk-action" data-cmdk="report"><span>📊 Buka Laporan</span><kbd>G lalu L</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal hapus kategori dengan pengganti (Stage 15) -->
+  <div id="cat-delete-modal" class="sheet-overlay hidden">
+    <div class="sheet-card">
+      <div class="sheet-head"><h3>⚠ Hapus Kategori</h3><button class="sheet-x" type="button" data-close-catdel aria-label="Tutup">✕</button></div>
+      <p id="cat-del-info" class="muted">Kategori ini dipakai pada beberapa transaksi. Pilih kategori pengganti sebelum menghapusnya.</p>
+      <label>Pindahkan transaksi ke
+        <select id="cat-del-replacement"></select>
+      </label>
+      <p class="error hidden" id="cat-del-error"></p>
+      <button class="btn danger" type="button" id="cat-del-confirm">Hapus &amp; Pindahkan</button>
+      <button class="btn ghost" type="button" data-close-catdel>Batal</button>
+    </div>
   </div>
 
   <nav class="bottomnav">

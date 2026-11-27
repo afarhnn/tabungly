@@ -48,6 +48,16 @@ class AiController extends Controller
         return response()->json($result);
     }
 
+    /** Daftar bulan yang memiliki analisis tersimpan (terbaru dulu). */
+    public function months(Request $request): JsonResponse
+    {
+        $months = AiInsight::where('user_id', $request->user()->id)
+            ->orderByDesc('month')
+            ->pluck('month');
+
+        return response()->json(['months' => $months]);
+    }
+
     /** Ambil analisis tersimpan untuk satu bulan (null bila belum ada). */
     public function insights(Request $request): JsonResponse
     {

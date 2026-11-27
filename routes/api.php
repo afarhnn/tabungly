@@ -42,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('wallets', WalletController::class);
     Route::apiResource('categories', CategoryController::class)->except(['show']);
+    Route::put('/categories/{id}/visibility', [CategoryController::class, 'visibility']);
 
     // Catat cepat teks bebas — harus sebelum /transactions/{id}
     Route::post('/transactions/parse', [ParserController::class, 'parse']);
@@ -65,6 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/summary/compare', [SummaryController::class, 'compare']);
     Route::post('/ai/analyze', [AiController::class, 'analyze']);
     Route::get('/ai/insights', [AiController::class, 'insights']);
+    Route::get('/ai/months', [AiController::class, 'months']);
     Route::delete('/ai/insights', [AiController::class, 'destroy']);
 
     // Pindah saldo antar dompet
