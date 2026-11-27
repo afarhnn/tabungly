@@ -208,8 +208,9 @@
       <div class="quick-actions">
         <button class="qa" data-qa="income"><span class="qa-ic">+</span>Pemasukan</button>
         <button class="qa" data-qa="expense"><span class="qa-ic">−</span>Pengeluaran</button>
-        <button class="qa" data-qa="report"><span class="qa-ic">≡</span>Laporan</button>
-        <button class="qa" data-qa="ai"><span class="qa-ic ai-ic">AI</span>Analisis AI</button>
+        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Berulang</button>
+        <button class="qa" data-nav="goals"><span class="qa-ic">◎</span>Target</button>
+        <button class="qa" data-qa="all"><span class="qa-ic">▦</span>Semua fitur</button>
       </div>
       <div class="card desktop-only" id="home-flow-card">
         <div class="panel-head">
@@ -314,9 +315,29 @@
         <div class="avatar big" id="profile-avatar">?</div>
         <div class="ph-meta">
           <h3 id="profile-name">—</h3>
-          <p class="muted" id="profile-email">—</p>
+          <p class="muted"><span id="profile-email">—</span> <span id="profile-verified" class="verified-badge hidden">Terverifikasi</span></p>
           <p class="muted small" id="profile-since"></p>
         </div>
+        <button class="btn ghost pf-edit-btn" type="button" id="profile-edit-btn">Edit profil</button>
+      </div>
+
+      <div class="card span2" id="profile-summary">
+        <h3>Ringkasan keuangan</h3>
+        <div class="pf-sum-grid">
+          <div><p class="muted small">Total saldo</p><strong id="pf-total">Rp0</strong></div>
+          <div><p class="muted small">Masuk bulan ini</p><strong id="pf-in">Rp0</strong></div>
+          <div><p class="muted small">Keluar bulan ini</p><strong id="pf-out">Rp0</strong></div>
+          <div><p class="muted small">Target aktif</p><strong id="pf-goals">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card span2">
+        <div class="panel-head">
+          <h3>Dompet saya</h3>
+          <button class="link-btn" data-nav="wallets">Kelola ›</button>
+        </div>
+        <p class="muted small">MoneyLog tidak terhubung ke bank — semua dompet tercatat manual dan privat, saldonya dihitung dari riwayat transaksi Anda.</p>
+        <div id="pf-wallets"></div>
       </div>
 
       <div class="card hidden" id="verify-card">
@@ -356,13 +377,25 @@
       </form>
 
       <div class="card menu">
-        <h3>Pintasan</h3>
+        <h3>Keuangan</h3>
+        <button class="menu-item" data-nav="wallets">Dompet</button>
         <button class="menu-item" data-nav="report">Laporan bulanan</button>
         <button class="menu-item" data-nav="categories">Kelola kategori</button>
-        <button class="menu-item" data-nav="ai">Analisis AI</button>
-        <button class="menu-item" type="button" id="profile-export">Unduh CSV bulan ini</button>
         <button class="menu-item" data-nav="goals">Target tabungan</button>
-        <button class="menu-item" data-nav="recurring">Transaksi berulang</button>
+        <button class="menu-item" data-nav="recurring">Transaksi berulang &amp; pengingat tagihan</button>
+      </div>
+
+      <div class="card menu">
+        <h3>Data &amp; privasi</h3>
+        <button class="menu-item" type="button" id="profile-export">Unduh CSV bulan ini</button>
+        <button class="menu-item" type="button" id="profile-export-pdf">Unduh PDF bulan ini</button>
+        <a class="menu-item" href="/privasi" target="_blank" rel="noopener">Kebijakan privasi</a>
+        <a class="menu-item" href="/syarat" target="_blank" rel="noopener">Syarat layanan</a>
+      </div>
+
+      <div class="card menu">
+        <h3>Lainnya</h3>
+        <button class="menu-item" data-nav="ai">Analisis AI</button>
         <button class="menu-item" type="button" id="profile-feedback">Kirim masukan</button>
         <button class="menu-item hidden" type="button" id="profile-install">Instal aplikasi di perangkat ini</button>
         <a class="menu-item" href="/bantuan" target="_blank" rel="noopener">Bantuan &amp; FAQ</a>
@@ -581,11 +614,30 @@
     </section>
   </main>
 
+  <div id="sheet-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Semua fitur">
+      <div class="sheet-head">
+        <h3>Semua fitur</h3>
+        <button class="sheet-x" id="sheet-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="sheet-grid">
+        <button class="qa" data-nav="tx-form"><span class="qa-ic">＋</span>Catat transaksi</button>
+        <button class="qa" data-nav="tx"><span class="qa-ic">☰</span>Transaksi</button>
+        <button class="qa" data-nav="wallets"><span class="qa-ic">▣</span>Dompet</button>
+        <button class="qa" data-nav="report"><span class="qa-ic">≡</span>Laporan</button>
+        <button class="qa" data-nav="ai"><span class="qa-ic ai-ic">AI</span>Analisis AI</button>
+        <button class="qa" data-nav="goals"><span class="qa-ic">◎</span>Target tabungan</button>
+        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Transaksi berulang</button>
+        <button class="qa" data-nav="categories"><span class="qa-ic">❖</span>Kategori</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottomnav">
     <button data-nav="home" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 9.8V21h13V9.8"/></svg><span>Beranda</span></button>
-    <button data-nav="tx" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg><span>Transaksi</span></button>
-    <button data-nav="tx-form" class="nav-btn add"><span class="add-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Catat</span></button>
     <button data-nav="wallets" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg><span>Dompet</span></button>
+    <button data-nav="tx-form" class="nav-btn add"><span class="add-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Catat</span></button>
+    <button data-nav="tx" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg><span>Transaksi</span></button>
     <button data-nav="profile" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg><span>Profil</span></button>
   </nav>
 </div>

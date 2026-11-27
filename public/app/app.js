@@ -181,6 +181,7 @@ function showAuth(view) {
   $('#auth').classList.remove('hidden');
   authViews.forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
   animateIn($('#view-' + view));
+  closeSheet();
 }
 function showApp(view) {
   $('#auth').classList.add('hidden');
@@ -191,6 +192,7 @@ function showApp(view) {
   const crumb = $('#crumb-view');
   if (crumb) crumb.textContent = VIEW_TITLES[view] || 'Beranda';
   animateIn($('#view-' + view));
+  closeSheet();
   if (view === 'home') { loadHome(); loadHomeExtras(); }
   if (view === 'tx') loadTx();
   if (view === 'goals') loadGoals();
@@ -199,7 +201,7 @@ function showApp(view) {
   if (view === 'categories') renderCategories();
   if (view === 'report') loadReport();
   if (view === 'ai') initAi();
-  if (view === 'profile') { initProfile(); paintVerifyCard(); }
+  if (view === 'profile') { initProfile(); paintVerifyCard(); fillProfileSummary(); }
   if (view === 'tx-form' && !state.editingTx) resetTxForm();
 }
 
@@ -320,15 +322,25 @@ async function loadHome() {
   $('#home-month').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   const hero = $('#home-wallet');
   if (state.wallets.length) {
-    const w = state.wallets[0];
-    hero.innerHTML = `<div class="wallet-hero" data-goto-wallets>
-      <div class="wh-top"><span>${esc(w.name)}</span><span class="wh-tag">UTAMA</span></div>
-      <div class="wh-chip"></div>
-      <div class="wh-num">${esc(walletTypeLabel(w.type))} &nbsp;••••</div>
-      <div class="wh-bal">${fmtRp(w.balance)}</div>
-    </div>`;
-    hero.querySelector('[data-goto-wallets]').addEventListener('click', () => showApp('wallets'));
-    countUp(hero.querySelector('.wh-bal'), w.balance, 750);
+    hero.innerHTML = '<div class="wallet-carousel">' + state.wallets.map((w, i) => `
+      <div class="wallet-hero glass" data-goto-wallets>
+        <div class="wh-top"><span>${esc(w.name)}</span>${i === 0 ? '<span class="wh-tag">UTAMA</span>' : ''}</div>
+        <div class="wh-chip"></div>
+        <div class="wh-num">${esc(walletTypeLabel(w.type))} &nbsp;••••</div>
+        <div class="wh-bal">${fmtRp(w.balance)}</div>
+        <p class="wh-month">Ketuk untuk rincian &amp; ubah dompet ini</p>
+      </div>`).join('') + `
+      <button class="wallet-add" data-nav="wallets" type="button"><span class="wa-plus">＋</span><span>Tambah dompet</span></button>
+      </div><div class="wh-dots">${state.wallets.map((_, i) => `<span class="wh-dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`;
+    hero.querySelectorAll('[data-goto-wallets]').forEach(card =>
+      card.addEventListener('click', () => showApp('wallets')));
+    const track = hero.querySelector('.wallet-carousel');
+    track.addEventListener('scroll', () => {
+      const idx = Math.min(state.wallets.length - 1, Math.round(track.scrollLeft / track.clientWidth));
+      hero.querySelectorAll('.wh-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    }, { passive: true });
+    const firstBal = hero.querySelector('.wh-bal');
+    if (firstBal) countUp(firstBal, state.wallets[0].balance, 750);
   } else {
     hero.innerHTML = '';
   }
@@ -367,6 +379,15 @@ function miniBarsHtml(values, cls) {
     `<div class="mini-col"><div class="mini-bar ${cls}" style="height:${Math.max(6, Math.round(v / max * 100))}%" title="${fmtRp(v)}"></div></div>`).join('');
 }
 
+function sparklineHtml(values, color) {
+  const max = Math.max(...values, 1);
+  const W = 160, H = 40, P = 3;
+  const X = i => P + i * ((W - P * 2) / Math.max(1, values.length - 1));
+  const Y = v => P + (1 - v / max) * (H - P * 2);
+  const pts = values.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 function renderFlow(container, weeksIn, weeksOut) {
   const max = Math.max(...weeksIn, ...weeksOut, 1);
   if (!weeksIn.some(v => v > 0) && !weeksOut.some(v => v > 0)) {
@@ -374,14 +395,24 @@ function renderFlow(container, weeksIn, weeksOut) {
     return;
   }
   const labels = ['Mg 1', 'Mg 2', 'Mg 3', 'Mg 4', 'Mg 5'];
-  container.innerHTML = '<div class="flow-chart">' + weeksIn.map((v, i) => `
-    <div class="flow-col">
-      <div class="flow-pair">
-        <div class="flow-bar in" style="height:${Math.max(3, Math.round(v / max * 100))}%" title="Masuk ${labels[i]}: ${fmtRp(v)}"></div>
-        <div class="flow-bar out" style="height:${Math.max(3, Math.round(weeksOut[i] / max * 100))}%" title="Keluar ${labels[i]}: ${fmtRp(weeksOut[i])}"></div>
-      </div>
-      <span class="week-lab">${labels[i]}</span>
-    </div>`).join('') + '</div>';
+  const W = 560, H = 170, PX = 26, PT = 14, PB = 8;
+  const X = i => PX + i * ((W - PX * 2) / (weeksIn.length - 1));
+  const Y = v => PT + (1 - v / max) * (H - PT - PB);
+  const pts = arr => arr.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area = `${PX},${H - PB} ${pts(weeksIn)} ${X(weeksIn.length - 1)},${H - PB}`;
+  const dots = arr => arr.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4"><title>${labels[i]}: ${fmtRp(v)}</title></circle>`).join('');
+  container.innerHTML = `
+  <svg class="flow-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis arus kas per pekan">
+    <defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6b00" stop-opacity=".28"/><stop offset="1" stop-color="#ff6b00" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polygon points="${area}" fill="url(#flg)"></polygon>
+    <polyline points="${pts(weeksIn)}" class="fl-in"></polyline>
+    <polyline points="${pts(weeksOut)}" class="fl-out"></polyline>
+    <g class="fl-dots-in">${dots(weeksIn)}</g>
+    <g class="fl-dots-out">${dots(weeksOut)}</g>
+  </svg>
+  <div class="flow-labels">${labels.map(l => `<span>${l}</span>`).join('')}</div>`;
 }
 
 async function fillHomeStats(sum, month) {
@@ -409,9 +440,9 @@ async function fillHomeStats(sum, month) {
       const idx = Math.min(4, Math.floor((d - 1) / 7));
       if (t.type === 'income') wIn[idx] += Number(t.amount); else wOut[idx] += Number(t.amount);
     });
-    $('#stat-bars-1').innerHTML = miniBarsHtml(wOut, 'mb-sand');
-    $('#stat-bars-2').innerHTML = miniBarsHtml(wIn, 'mb-in');
-    $('#stat-bars-3').innerHTML = miniBarsHtml(wOut, 'mb-out');
+    $('#stat-bars-1').innerHTML = sparklineHtml(wOut, '#1f1f1f');
+    $('#stat-bars-2').innerHTML = sparklineHtml(wIn, '#ff6b00');
+    $('#stat-bars-3').innerHTML = sparklineHtml(wOut, '#ff9f1c');
     renderFlow($('#home-flow'), wIn, wOut);
   } catch { /* grafik gagal: biarkan */ }
   try {
@@ -1227,6 +1258,34 @@ $$('.try-chip').forEach(chip => chip.addEventListener('click', () => {
   $('#form-quick').requestSubmit();
 }));
 
+/* ================= Profil: ringkasan keuangan + dompet saya ================= */
+async function fillProfileSummary() {
+  const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
+  const pfTotal = $('#pf-total'); if (pfTotal) pfTotal.textContent = fmtRp(total);
+  const pfW = $('#pf-wallets');
+  if (pfW) pfW.innerHTML = state.wallets.length ? state.wallets.map(w => `
+    <div class="bill-row"><div><strong>${esc(w.name)}</strong><p class="muted small">${esc(walletTypeLabel(w.type))} · tercatat manual</p></div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
+    : '<p class="muted">Belum ada dompet.</p>';
+  try {
+    const sum = await api('/summary?month=' + monthNow());
+    $('#pf-in').textContent = fmtRp(sum.total_masuk);
+    $('#pf-out').textContent = fmtRp(sum.total_keluar);
+  } catch { /* biarkan angka terakhir */ }
+  try {
+    const goals = await api('/goals');
+    $('#pf-goals').textContent = String((goals || []).length);
+  } catch { /* biarkan */ }
+  const vb = $('#profile-verified');
+  if (vb) vb.classList.toggle('hidden', !state.user?.email_verified_at);
+}
+
+$('#profile-edit-btn')?.addEventListener('click', () => {
+  $('#form-profile')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#profile-export-pdf')?.addEventListener('click', async () => {
+  try { await downloadPdf(monthNow()); } catch (err) { toast(err.message); }
+});
+
 /* ================= Aksi cepat Beranda ================= */
 $$('[data-qa]').forEach(btn => btn.addEventListener('click', () => {
   const qa = btn.dataset.qa;
@@ -1236,7 +1295,34 @@ $$('[data-qa]').forEach(btn => btn.addEventListener('click', () => {
     setTxType(qa);
   } else if (qa === 'report') showApp('report');
   else if (qa === 'ai') showApp('ai');
+  else if (qa === 'all') openSheet();
 }));
+
+/* ================= Panel Semua Fitur + navigasi geser ================= */
+function openSheet() { $('#sheet-overlay')?.classList.remove('hidden'); }
+function closeSheet() { $('#sheet-overlay')?.classList.add('hidden'); }
+$('#sheet-close')?.addEventListener('click', closeSheet);
+$('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'sheet-overlay') closeSheet(); });
+
+(() => {
+  const order = ['home', 'wallets', 'tx', 'report', 'profile'];
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (window.innerWidth >= 1024) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 72 || Math.abs(dy) > 48) return;
+    if (e.target.closest('.wallet-carousel, input, textarea, select, .sheet, .modal-overlay')) return;
+    const cur = order.findIndex(v => !$('#view-' + v)?.classList.contains('hidden'));
+    if (cur < 0) return;
+    const nxt = dx < 0 ? cur + 1 : cur - 1;
+    if (nxt < 0 || nxt >= order.length) return;
+    showApp(order[nxt]);
+  }, { passive: true });
+})();
 
 /* ================= Beranda: tagihan mendatang + verifikasi ================= */
 async function loadHomeExtras() {
