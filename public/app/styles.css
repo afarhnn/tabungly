@@ -1439,16 +1439,33 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #view-settings-preferences > .settings-nav, #view-settings-notifications > .settings-nav, #view-settings-ai > .settings-nav, #view-settings-security > .settings-nav { grid-row: 1 / span 24; flex-direction: column; align-items: stretch; }
   #view-settings-preferences > *:not(.settings-nav), #view-settings-notifications > *:not(.settings-nav), #view-settings-ai > *:not(.settings-nav), #view-settings-security > *:not(.settings-nav) { grid-column: 2; }
 }
-/* ===== Tema gelap (Preferensi: Tema Gelap / Ikut Sistem) ===== */
-[data-theme="dark"] {
-  --bg: #1D130E; --bg-outer: #150D08; --card: #2A1D16; --ink: #F5E9DC; --ink-soft: #E3D2BE;
-  --muted: #B79F8A; --line: #4A3423; --soft: #3A281B; --pale: #33241A; --sand: #5A4128;
-  --dark: #120B06; --olive: #FF7A1A; --khaki: #FF9F1C;
-  --shadow: 0 10px 30px rgba(0,0,0,.45); --red-soft: #3A1D18;
-}
-[data-theme="dark"] body { background: #1D130E; }
-[data-theme="dark"] .hs-bar { background: rgba(255,255,255,.12); }
-[data-theme="dark"] .hs-streak { color: #FFB25E; }
 @media (min-width: 1024px) {
-  [data-theme="dark"] { --bg: #191008; --card: #241811; --ink: #F7EBDD; --olive: #FF8A3D; --pale: #2C1D13; --soft: #3A2413; }
+}
+
+/* ===== Stage 17: persis Stitch — carousel dompet HP, rel web kaca gelap ===== */
+.home-head .bell-btn { margin-left: auto; }
+@media (min-width: 1024px) { .home-head .bell-btn { display: none; } }
+.wallet-carousel { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .15rem .1rem .55rem; scrollbar-width: none; }
+.wallet-carousel::-webkit-scrollbar { display: none; }
+.wallet-glass { flex: 0 0 78%; scroll-snap-align: start; text-align: left; border: none; cursor: pointer; border-radius: 22px; padding: 1.05rem 1.1rem; color: #FFF7EC; background: linear-gradient(135deg, #3B2517 0%, #251610 55%, #1D130E 100%); box-shadow: 0 14px 30px rgba(59, 37, 23, .28); font-family: var(--sans); position: relative; overflow: hidden; display: block; }
+.wallet-glass::after { content: ''; position: absolute; top: -45%; right: -25%; width: 65%; height: 110%; background: radial-gradient(closest-side, rgba(255, 159, 28, .35), transparent); pointer-events: none; }
+.wallet-glass .wg-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.wallet-glass .wg-ic { width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.wallet-glass .wg-chip { background: rgba(255, 159, 28, .22); color: #FFC98F; border: 1px solid rgba(255, 159, 28, .35); font-size: .66rem; font-weight: 700; padding: .22rem .55rem; border-radius: 999px; }
+.wallet-glass .wg-name { display: block; font-size: 1.05rem; font-weight: 700; margin-top: .7rem; }
+.wallet-glass .wg-sub { display: block; color: #D8C3AC; font-size: .78rem; margin-top: .1rem; }
+.wallet-glass .wg-bal { display: block; font-size: 1.45rem; font-weight: 800; margin-top: .55rem; font-variant-numeric: tabular-nums; }
+.wallet-glass .wg-month { display: block; color: #C9AE93; font-size: .72rem; margin-top: .3rem; }
+.wg-add { flex: 0 0 58%; scroll-snap-align: start; border: 1.5px dashed var(--sand); background: transparent; border-radius: 22px; color: var(--olive); font-weight: 700; font-size: 1rem; cursor: pointer; padding: 1.05rem; font-family: var(--sans); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; }
+.wg-add small { color: var(--muted); font-weight: 400; font-size: .74rem; }
+.wg-add .wg-add-plus { font-size: 1.3rem; }
+.wc-dots { display: flex; gap: .35rem; justify-content: center; margin: .05rem 0 .95rem; }
+.wc-dots span { width: 7px; height: 7px; border-radius: 99px; background: var(--sand); transition: all .2s; }
+.wc-dots span.on { width: 20px; background: var(--olive); }
+.goal-done-badge { background: #DCFCE7; color: #166534; font-size: .7rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; }
+.legend-row.clickable { cursor: pointer; }
+@media (min-width: 1024px) {
+  .rail-wallet .rw-card { background: linear-gradient(135deg, #3B2517 0%, #251610 55%, #1D130E 100%); color: #FFF7EC; border: none; border-radius: 20px; box-shadow: 0 14px 30px rgba(59, 37, 23, .28); }
+  .rail-wallet .rw-top .muted, .rail-wallet .rw-sub { color: #C9AE93 !important; }
+  .rail-wallet .wm-ic { background: rgba(255, 255, 255, .12); }
 }

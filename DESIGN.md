@@ -161,3 +161,19 @@ paket Stitch Sir) + dokumen "Panduan Alur MoneyLog (HP dan Web)".
 - **Hapus akun** kini dua lapis: kata sandi + mengetik HAPUS.
 - **Onboarding** terikat status server (`onboarded_at`) selain localStorage.
 - Service worker: `moneylog-v17`.
+
+## Stage 17 — Persis Stitch (28 Nov 2026)
+
+Atas perintah Sir, patokan desain dikunci ke dua proyek Stitch miliknya
+(HP: "MoneyLog Design System"; web: "MoneyLog Web Dashboard") dan diikuti
+persis tanpa tambahan inisiatif. Yang dicabut dari Stage 16 karena tidak
+ada di desain Stitch: tema gelap, format angka ringkas, garis streak,
+checklist "Mulai cepat", strip statistik di kepala sheet Catat, pengingat
+catat harian + jam tenang, cakupan data AI, dan modal perayaan target.
+Yang disamakan ke desain: dompet Beranda HP menjadi carousel kartu kaca
+gelap + titik halaman + kartu "+ Tambah dompet" (sebelumnya baris mini);
+rel dompet web menjadi kartu kaca gelap; Beranda HP tanpa bar logo
+(header = avatar + sapaan + lonceng, persis frame); label hero "Sisa
+bulan ini"; kategori Beranda memakai donat + legenda yang bisa diklik;
+target 100% ditandai lencana hijau "Tercapai" di kartu. Service worker:
+`moneylog-v18`.
