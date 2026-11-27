@@ -9,6 +9,8 @@
 <link rel="icon" href="/app/icons/icon-192.png?v=3">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=3">
 <link rel="stylesheet" href="/app/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="/app/tw.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -180,29 +182,35 @@
 
     <!-- Beranda -->
     <section id="view-home" class="view">
-      <div class="home-head">
-        <div class="avatar" id="home-avatar">?</div>
-        <div>
-          <p class="muted" id="home-greet">Selamat pagi,</p>
-          <strong id="home-name">—</strong>
+      <div class="home-head stitch px-4 pt-5 pb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="avatar w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0" id="home-avatar">?</div>
+          <div class="flex flex-col">
+            <p class="muted font-body text-body-md text-light-on-surface-variant" id="home-greet">Selamat pagi,</p>
+            <strong class="font-display text-title-lg text-light-on-surface" id="home-name">—</strong>
+          </div>
         </div>
-        <button id="btn-bell" class="bell-btn" type="button" aria-label="Pengingat tagihan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span id="bell-badge" class="bell-badge hidden">0</span></button>
+        <button id="btn-bell" class="bell-btn min-h-[44px] min-w-[44px] rounded-full bg-light-surface-card border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center relative hover:bg-light-surface-container" type="button" aria-label="Notifikasi"><span class="material-symbols-outlined text-[20px]">notifications</span><span id="bell-badge" class="hidden w-2 h-2 rounded-full bg-light-primary absolute top-2.5 right-2.5"></span></button>
       </div>
-      <div class="card verify-banner hidden" id="verify-banner">
+      <div class="card verify-banner hidden mx-4" id="verify-banner">
         <p>📧 Email Anda belum terverifikasi. Verifikasi agar atur ulang kata sandi lewat email aman.</p>
         <button class="btn ghost" type="button" id="verify-resend">Kirim ulang tautan</button>
       </div>
 
-      <div class="hero-sisa clickable" data-nav="report" title="Buka laporan bulan ini">
-        <div class="hs-top">
-          <p class="hs-label">Sisa bulan ini</p>
-          <span class="status-chip ok" id="sisa-chip">Aman</span>
-        </div>
-        <h2 id="home-sisa" class="serif-big">Rp0</h2>
-        <p class="hs-perday" id="sisa-perday">—</p>
-        <p class="hs-io muted">Masuk <strong id="home-in">Rp0</strong> &nbsp;·&nbsp; Keluar <strong id="home-out">Rp0</strong></p>
-        <p class="hs-used muted" id="sisa-used"></p>
-        <div class="hs-bar"><div class="hs-bar-fill" id="sisa-bar-fill" style="width:0%"></div></div>
+      <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
+              <p id="home-sisa" class="serif-big font-display text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</p>
+            </div>
+            <span class="status-chip ok px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0" id="sisa-chip"><span class="material-symbols-outlined text-[15px]" id="sisa-chip-icon">check_circle</span><span id="sisa-chip-text">Aman</span></span>
+          </div>
+          <p class="hs-perday font-body text-body-md text-light-on-surface-variant" id="sisa-perday">—</p>
+          <div class="hs-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Pemakaian anggaran bulan ini">
+            <div class="hs-bar-fill h-full rounded-full bg-light-income" id="sisa-bar-fill" style="width:0%"></div>
+          </div>
+        </article>
       </div>
 
       <div class="stats-row desktop-only">
@@ -226,63 +234,91 @@
         </div>
       </div>
 
-      <div class="card" id="home-quick-card">
-        <div class="qc-head">
-          <span class="qc-ic">💬</span>
-          <div><h3>Catat Cepat</h3><p class="muted small">Secepat kirim chat</p></div>
-        </div>
-        <form id="form-quick">
-          <input type="text" id="quick-text" placeholder='Ketik transaksi… mis. "nasi padang 25rb"' autocomplete="off" maxlength="255">
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit">Kirim ➤</button>
-        </form>
-        <div id="quick-draft" class="hidden"></div>
-        <p class="muted quick-try"><span id="quick-freq-label">Sering dicatat:</span>
-          <button type="button" class="try-chip" data-try="nasi padang 25rb">nasi padang 25rb</button>
-          <button type="button" class="try-chip" data-try="gajian 3jt">gajian 3jt</button>
-          <button type="button" class="try-chip" data-try="ojol 12rb">ojol 12rb</button>
-        </p>
+      <div class="card stitch mx-4" id="home-quick-card">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+          <header class="qc-head flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="qc-ic material-symbols-outlined text-[20px] text-light-primary">chat_bubble</span>
+              <h3 class="font-display text-title-lg text-light-on-surface">Catat Cepat</h3>
+            </div>
+            <span class="font-body text-body-md text-light-on-surface-variant">Secepat kirim chat</span>
+          </header>
+          <form id="form-quick" class="flex items-center gap-2">
+            <label for="quick-text" class="sr-only">Catat transaksi cepat</label>
+            <input type="text" id="quick-text" placeholder="ketik: nasi padang 25rb" autocomplete="off" maxlength="255" class="min-h-[44px] flex-1 rounded-md bg-light-surface border border-light-outline-variant px-3.5 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/75 focus:border-light-primary focus:outline-none">
+            <p class="error hidden"></p>
+            <button class="btn primary min-h-[44px] min-w-[44px] rounded-md bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0 hover:brightness-95" type="submit" aria-label="Kirim catatan"><span class="material-symbols-outlined text-[20px]">send</span><span class="qc-send-text">Kirim</span></button>
+          </form>
+          <div id="quick-draft" class="hidden"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="try-chip min-h-9 px-3 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-container font-label text-label-md hover:brightness-95" data-try="nasi padang 25rb">nasi padang 25rb</button>
+            <button type="button" class="try-chip min-h-9 px-3 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-container font-label text-label-md hover:brightness-95" data-try="gajian 3jt">gajian 3jt</button>
+            <button type="button" class="try-chip min-h-9 px-3 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-container font-label text-label-md hover:brightness-95" data-try="ojol 12rb">ojol 12rb</button>
+          </div>
+        </article>
       </div>
 
-      <div id="home-wallet"></div>
+      <div id="home-wallet" class="stitch"></div>
 
-      <div class="quick-actions">
-        <button class="qa" data-qa="income"><span class="qa-ic">↙</span>Pemasukan</button>
-        <button class="qa" data-qa="expense"><span class="qa-ic">↗</span>Pengeluaran</button>
-        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Berulang</button>
-        <button class="qa" data-nav="goals"><span class="qa-ic">⚑</span>Target</button>
-        <button class="qa" data-qa="all"><span class="qa-ic">▦</span>Semua fitur</button>
+      <div class="quick-actions stitch px-4">
+        <div class="grid grid-cols-5 gap-1.5 items-start">
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Pemasukan</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Pengeluaran</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Semua Fitur</span></button>
+        </div>
       </div>
 
-      <div class="card hidden" id="home-bills-card">
-        <div class="panel-head">
-          <h3>Tagihan Mendatang <span class="count-badge hidden" id="bills-count">0</span></h3>
-          <button class="link-btn" data-nav="recurring">Kelola ›</button>
-        </div>
-        <div id="home-bills"></div>
+      <div class="card hidden stitch mx-4" id="home-bills-card">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Tagihan Mendatang</h3>
+            <span class="count-badge font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
+          </header>
+          <div id="home-bills" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </article>
       </div>
 
-      <div class="card hidden clickable" id="home-rekap-card" data-nav="rekap">
-        <div class="panel-head">
-          <h3>Rekap Minggu Ini</h3>
-          <span class="link-btn">Detail ›</span>
-        </div>
-        <p class="muted small" id="rekap-card-range">—</p>
-        <div class="rekap-card-main">
-          <div><p class="muted small">Total keluar</p><strong class="rekap-total" id="rekap-card-total">Rp0</strong></div>
-          <span class="trend-chip" id="rekap-card-trend">—</span>
-        </div>
-        <p class="muted" id="rekap-card-top">—</p>
+      <div class="card hidden clickable stitch mx-4" id="home-rekap-card" data-nav="rekap">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+          <header class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Rekap Minggu Ini</h3>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md" id="rekap-card-trend"><span class="material-symbols-outlined text-[15px]" id="rekap-trend-icon">trending_up</span><span id="rekap-trend-text">—</span></span>
+          </header>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Masuk</span>
+              <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-in">—</span>
+            </div>
+            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Keluar</span>
+              <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-out">—</span>
+            </div>
+            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Transaksi</span>
+              <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-count">—</span>
+            </div>
+          </div>
+        </article>
       </div>
 
-      <div class="card hidden clickable" id="home-goal-card" data-nav="goals">
-        <div class="panel-head">
-          <h3 id="hgoal-name">Target</h3>
-          <span class="link-btn">Lihat ›</span>
-        </div>
-        <p class="muted" id="hgoal-amounts">—</p>
-        <div class="goal-bar"><div class="goal-fill" id="hgoal-bar" style="width:0%"></div></div>
-        <p class="muted small"><span id="hgoal-pct">0%</span> tercapai</p>
+      <div class="card hidden clickable stitch mx-4" id="home-goal-card" data-nav="goals">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-primary-container inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">flag</span></span>
+              <div class="flex flex-col">
+                <h3 class="font-display text-title-md text-light-on-surface" id="hgoal-name">Target</h3>
+                <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" id="hgoal-amounts">—</span>
+              </div>
+            </div>
+            <span class="font-money text-money-md text-light-on-surface" id="hgoal-pct">0%</span>
+          </div>
+          <div class="goal-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Progres target">
+            <div class="goal-fill h-full rounded-full bg-light-primary" id="hgoal-bar" style="width:0%"></div>
+          </div>
+        </article>
       </div>
 
       <div class="card desktop-only" id="home-flow-card">
@@ -300,17 +336,24 @@
         <p class="muted small" id="home-flow-note"></p>
       </div>
 
-      <div class="card hidden" id="home-cats-card">
-        <div class="panel-head"><h3>Pengeluaran per Kategori</h3><span class="muted small">Bulan ini</span></div>
-        <div id="home-cats"></div>
+      <div class="card hidden stitch mx-4" id="home-cats-card">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-4">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Pengeluaran per Kategori</h3>
+            <span class="font-label text-label-md text-light-on-surface-variant">Bulan ini</span>
+          </header>
+          <div id="home-cats"></div>
+        </article>
       </div>
 
-      <div class="card" id="home-recent-card">
-        <div class="panel-head">
-          <h3>Transaksi Terakhir</h3>
-          <button class="link-btn" data-nav="tx">Lihat semua ›</button>
+      <div class="card stitch mx-4" id="home-recent-card">
+        <div class="flex flex-col gap-3">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Transaksi Terakhir</h3>
+            <button class="link-btn font-label text-label-lg text-light-on-primary-container" data-nav="tx">Lihat semua ›</button>
+          </header>
+          <div id="home-recent" class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant px-4"><p class="muted py-3">Belum ada transaksi.</p></div>
         </div>
-        <div id="home-recent"><p class="muted">Belum ada transaksi.</p></div>
       </div>
 
       <div class="card ai-banner desktop-only" id="home-ai-panel" data-nav="ai">
@@ -723,33 +766,64 @@
         <button type="button" data-nav="settings-notifications">Notifikasi</button>
         <button type="button" data-nav="settings-ai">Pengaturan AI</button>
       </div>
-      <div class="card profile-head span2">
-        <div class="avatar big" id="profile-avatar">?</div>
-        <div class="ph-meta">
-          <h3 id="profile-name">—</h3>
-          <p class="muted"><span id="profile-email">—</span> <span id="profile-verified" class="verified-badge hidden">Terverifikasi</span></p>
-          <p class="muted small" id="profile-since"></p>
-        </div>
-        <button class="btn ghost pf-edit-btn" type="button" id="profile-edit-btn">Edit profil</button>
+      <header class="stitch profile-h1 px-4 pt-5 pb-2 flex items-center justify-between">
+        <h1 class="font-display text-headline-lg text-light-on-surface">Profil</h1>
+      </header>
+
+      <div class="card profile-head span2 stitch mx-4">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-5 flex flex-col gap-4">
+          <div class="flex items-start gap-4">
+            <div class="relative shrink-0">
+              <div class="avatar big w-16 h-16 rounded-full object-cover border border-light-outline-variant" id="profile-avatar">?</div>
+              <label for="avatar-file" class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary border-2 border-light-surface-card inline-flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer" aria-label="Ubah foto profil"><span class="material-symbols-outlined text-[14px]">photo_camera</span></label>
+            </div>
+            <div class="ph-meta flex-1 min-w-0 flex flex-col gap-1">
+              <h3 id="profile-name" class="font-display text-headline-md text-light-on-surface">—</h3>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="profile-email" class="font-body text-body-md text-light-on-surface-variant">—</span>
+                <span id="profile-verified" class="verified-badge hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">verified</span>Terverifikasi</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" id="profile-since"></p>
+            </div>
+          </div>
+          <button class="btn ghost min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center gap-2 hover:bg-light-surface-container" type="button" id="profile-edit-btn"><span class="material-symbols-outlined text-[18px]">edit</span>Edit profil</button>
+          <input type="file" id="avatar-file" accept="image/*" hidden>
+          <button class="hidden self-end font-label text-label-md text-light-expense px-2 py-1" type="button" id="avatar-delete">Hapus foto</button>
+          <p class="error hidden" id="avatar-error"></p>
+        </article>
       </div>
 
-      <div class="card span2" id="profile-summary">
-        <h3>Ringkasan keuangan</h3>
-        <div class="pf-sum-grid">
-          <div><p class="muted small">Total saldo</p><strong id="pf-total">Rp0</strong><p class="muted small"><span id="pf-goals">0</span> target aktif</p></div>
-          <div><p class="muted small">Masuk bulan ini</p><strong id="pf-in">Rp0</strong></div>
-          <div><p class="muted small">Keluar bulan ini</p><strong id="pf-out">Rp0</strong></div>
-          <div><p class="muted small">Dompet</p><strong id="pf-wallets-count">0</strong></div>
-        </div>
+      <div class="card span2 stitch mx-4" id="profile-summary" data-nav="report">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex items-center justify-between gap-3">
+          <div class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-lg text-light-on-surface-variant">Total saldo</span>
+              <span class="font-label text-label-md text-light-on-surface-variant"><span id="pf-goals">0</span> target aktif</span>
+            </div>
+            <p id="pf-total" class="font-money text-money-lg text-light-on-surface tabular-nums">Rp0</p>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-light-income">south_west</span>
+                <span id="pf-in" class="font-label text-label-lg text-light-on-surface">+Rp0</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-light-expense">north_east</span>
+                <span id="pf-out" class="font-label text-label-lg text-light-on-surface">−Rp0</span>
+              </div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant shrink-0">chevron_right</span>
+        </article>
       </div>
 
-      <div class="card span2">
-        <div class="panel-head">
-          <h3>Dompet Saya</h3>
-          <button class="link-btn" data-nav="wallets">Kelola ›</button>
-        </div>
-        <p class="muted small">MoneyLog tidak terhubung ke bank — semua dompet tercatat manual dan privat, saldonya dihitung dari riwayat transaksi Anda.</p>
-        <div id="pf-wallets"></div>
+      <div class="card span2 stitch mx-4" id="pf-wallets-card">
+        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Dompet Saya</h3>
+            <button class="min-h-[44px] px-3.5 rounded-md bg-light-surface-container text-light-on-primary-container font-label text-label-lg hover:brightness-95" data-nav="wallets">Kelola</button>
+          </header>
+          <div id="pf-wallets" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </article>
       </div>
 
       <div class="card hidden" id="verify-card">
@@ -759,15 +833,166 @@
         <p class="success hidden" id="verify-sent"></p>
       </div>
 
-      <div class="card">
-        <h3>Foto profil</h3>
-        <p class="muted">Foto tampil di Beranda, sidebar, dan pojok kanan atas. Format JPG, PNG, atau WebP — maksimal 2 MB. Ketuk foto di header untuk mengganti.</p>
-        <div class="row-btns">
-          <label class="btn primary file-btn">Pilih foto<input type="file" id="avatar-file" accept="image/*" hidden></label>
-          <button class="btn ghost hidden" type="button" id="avatar-delete">Hapus foto</button>
+
+
+      <div class="stitch mx-4 flex flex-col gap-2">
+        <h3 class="font-display text-title-md text-light-on-surface px-1">Keuangan</h3>
+        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="wallets">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">account_balance_wallet</span>
+            <span class="font-label text-label-lg text-light-on-surface">Dompet</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="report">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">pie_chart</span>
+            <span class="font-label text-label-lg text-light-on-surface">Laporan</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="categories">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">category</span>
+            <span class="font-label text-label-lg text-light-on-surface">Kategori</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="goals">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">flag</span>
+            <span class="font-label text-label-lg text-light-on-surface">Target</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="recurring">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">autorenew</span>
+            <span class="font-label text-label-lg text-light-on-surface">Berulang &amp; Pengingat</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
         </div>
-        <p class="error hidden" id="avatar-error"></p>
       </div>
+
+      <div class="stitch mx-4 flex flex-col gap-2">
+        <h3 class="font-display text-title-md text-light-on-surface px-1">Pengaturan</h3>
+        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-preferences">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">tune</span>
+            <span class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface">Preferensi</span>
+              <span class="menu-sub font-body text-body-md text-light-on-surface-variant">Siklus bulan, tema</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-notifications">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">notifications</span>
+            <span class="font-label text-label-lg text-light-on-surface">Notifikasi</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-ai">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">auto_awesome</span>
+            <span class="font-label text-label-lg text-light-on-surface">Pengaturan AI</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-security">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">lock</span>
+            <span class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface">Keamanan</span>
+              <span class="menu-sub font-body text-body-md text-light-on-surface-variant">Kata sandi, 2FA, perangkat aktif, kunci PIN</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        </div>
+      </div>
+
+      <div class="stitch mx-4 flex flex-col gap-2">
+        <h3 class="font-display text-title-md text-light-on-surface px-1">Data & Privasi</h3>
+        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-export">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">table_view</span>
+            <span class="font-label text-label-lg text-light-on-surface">Ekspor CSV</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-export-pdf">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">picture_as_pdf</span>
+            <span class="font-label text-label-lg text-light-on-surface">Ekspor PDF</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/privasi" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">shield</span>
+            <span class="font-label text-label-lg text-light-on-surface">Kebijakan Privasi</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/syarat" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">description</span>
+            <span class="font-label text-label-lg text-light-on-surface">Syarat Layanan</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        </div>
+      </div>
+
+      <div class="stitch mx-4 flex flex-col gap-2">
+        <h3 class="font-display text-title-md text-light-on-surface px-1">Lainnya</h3>
+        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="ai">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">insights</span>
+            <span class="font-label text-label-lg text-light-on-surface">Analisis AI</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-feedback">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chat_bubble_outline</span>
+            <span class="font-label text-label-lg text-light-on-surface">Kirim Masukan</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item hidden w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-install">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">install_mobile</span>
+            <span class="font-label text-label-lg text-light-on-surface">Instal Aplikasi</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/bantuan" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">help_outline</span>
+            <span class="font-label text-label-lg text-light-on-surface">Bantuan &amp; FAQ</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        </div>
+      </div>
+
+      <form id="form-feedback" class="card hidden">
+        <h3>Kirim masukan</h3>
+        <label>Pesan Anda
+          <textarea name="message" rows="4" maxlength="2000" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
+        </label>
+        <p class="error hidden"></p>
+        <p class="success hidden"></p>
+        <button class="btn primary" type="submit">Kirim masukan</button>
+      </form>
 
       <form id="form-profile" class="card">
         <h3>Data akun</h3>
@@ -788,78 +1013,18 @@
         <button class="btn primary" type="submit">Ubah kata sandi</button>
       </form>
 
-      <div class="card menu">
-        <h3>Keuangan</h3>
-        <button class="menu-item" data-nav="wallets">Dompet</button>
-        <button class="menu-item" data-nav="report">Laporan</button>
-        <button class="menu-item" data-nav="categories">Kategori</button>
-        <button class="menu-item" data-nav="goals">Target</button>
-        <button class="menu-item" data-nav="recurring">Berulang &amp; Pengingat</button>
-      </div>
-
-      <div class="card menu">
-        <h3>Pengaturan</h3>
-        <button class="menu-item" data-nav="settings-preferences">Preferensi <span class="menu-sub">Siklus bulan, tema</span></button>
-        <button class="menu-item" data-nav="settings-notifications">Notifikasi</button>
-        <button class="menu-item" data-nav="settings-ai">Pengaturan AI</button>
-        <button class="menu-item" data-nav="settings-security">Keamanan <span class="menu-sub">Kata sandi, 2FA, perangkat aktif, kunci PIN</span></button>
-      </div>
-
-      <div class="card menu">
-        <h3>Data &amp; privasi</h3>
-        <button class="menu-item" type="button" id="profile-export">Ekspor CSV</button>
-        <button class="menu-item" type="button" id="profile-export-pdf">Ekspor PDF</button>
-        <a class="menu-item" href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>
-        <a class="menu-item" href="/syarat" target="_blank" rel="noopener">Syarat Layanan</a>
-      </div>
-
-      <div class="card menu">
-        <h3>Lainnya</h3>
-        <button class="menu-item" data-nav="ai">Analisis AI</button>
-        <button class="menu-item" type="button" id="profile-feedback">Kirim Masukan</button>
-        <button class="menu-item hidden" type="button" id="profile-install">Instal Aplikasi</button>
-        <a class="menu-item" href="/bantuan" target="_blank" rel="noopener">Bantuan &amp; FAQ</a>
-      </div>
-
-      <form id="form-feedback" class="card hidden">
-        <h3>Kirim masukan</h3>
-        <label>Pesan Anda
-          <textarea name="message" rows="4" maxlength="2000" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
-        </label>
-        <p class="error hidden"></p>
-        <p class="success hidden"></p>
-        <button class="btn primary" type="submit">Kirim masukan</button>
-      </form>
-
-      <div class="card">
-        <h3>Bantuan</h3>
-        <details>
-          <summary>Bagaimana cara mencatat paling cepat?</summary>
-          <p class="muted">Di Beranda, ketik pengeluaran seperti mengirim pesan pada kotak Catat cepat — contoh "nasi padang 25rb" atau "gajian 3jt" — lalu tekan Kirim. Periksa drafnya, pilih kategori bila perlu, lalu simpan.</p>
-        </details>
-        <details>
-          <summary>Apa itu Analisis AI?</summary>
-          <p class="muted">AI membaca angka ringkasan bulan Anda (total dan per kategori — bukan catatan transaksi) lalu menuliskan pola, hal yang tidak biasa, dan saran. Tekan "Minta Analisis" di halaman Analisis AI.</p>
-        </details>
-        <details>
-          <summary>Bagaimana cara mencadangkan data saya?</summary>
-          <p class="muted">Buka Laporan, pilih bulan, lalu tekan "Unduh CSV" atau "Unduh PDF". Berkas CSV bisa dibuka di Excel atau Google Sheets.</p>
-        </details>
-        <details>
-          <summary>Saldo dompet saya tidak sesuai, kenapa?</summary>
-          <p class="muted">Saldo selalu dihitung dari saldo awal ditambah seluruh transaksi. Periksa saldo awal dompet (buka Dompet, ketuk dompetnya) dan pastikan tidak ada transaksi yang salah catat.</p>
-        </details>
-      </div>
-
-      <div class="card menu">
-        <button class="menu-item danger-text" id="btn-logout">Keluar dari akun</button>
-      </div>
-
-      <div class="card danger-zone span2">
-        <h3>Hapus akun</h3>
-        <p class="muted">Menghapus akun akan menghapus seluruh dompet, kategori, dan transaksi Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p>
-        <button class="btn danger" type="button" id="btn-delete-account">Hapus akun saya</button>
-        <div id="del-account-box" class="hidden" style="margin-top:.8rem">
+      <div class="stitch mx-4 flex flex-col gap-4 pt-1">
+        <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
+        <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
+          <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-light-expense">delete_forever</span>
+              <span class="font-label text-label-lg">Zona bahaya: Hapus akun</span>
+            </span>
+            <span class="material-symbols-outlined text-[20px] text-light-expense">chevron_right</span>
+          </button>
+          <p class="muted">Menghapus akun akan menghapus seluruh dompet, kategori, dan transaksi Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p>
+          <div id="del-account-box" class="hidden" style="margin-top:.8rem">
           <label>Kata sandi Anda (untuk memastikan ini benar Anda)
             <span class="pw-wrap"><input type="password" id="del-account-pw" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
           </label>
@@ -872,11 +1037,11 @@
             <button class="btn ghost" type="button" id="del-account-cancel">Batal</button>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
-    <!-- Rekap Minggu Ini -->
-    <section id="view-rekap" class="view hidden">
+<section id="view-rekap" class="view hidden">
       <div class="view-head">
         <button class="btn ghost small-btn" type="button" data-nav="home">← Beranda</button>
         <h2>Rekap Minggu Ini</h2>
@@ -1286,12 +1451,14 @@
     </div>
   </div>
 
-  <nav class="bottomnav">
-    <button data-nav="home" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 9.8V21h13V9.8"/></svg><span>Beranda</span></button>
-    <button data-nav="wallets" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg><span>Dompet</span></button>
-    <button data-nav="tx-form" class="nav-btn add"><span class="add-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Catat</span></button>
-    <button data-nav="tx" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.15" fill="currentColor" stroke="none"/></svg><span>Transaksi</span></button>
-    <button data-nav="profile" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg><span>Profil</span></button>
+  <nav class="bottomnav floating-nav-glass stitch fixed bottom-4 left-4 right-4 rounded-full px-2 py-1.5">
+    <div class="grid grid-cols-[1fr_1fr_1.35fr_1fr_1fr] items-center gap-1">
+    <button data-nav="home" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">home</span><span class="nav-label font-label text-label-md">Beranda</span></button>
+    <button data-nav="wallets" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">account_balance_wallet</span><span class="nav-label font-label text-label-md">Dompet</span></button>
+    <button data-nav="tx-form" class="nav-btn add min-h-[44px] px-2.5 py-1.5 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center font-label text-label-lg">＋ Catat</button>
+    <button data-nav="tx" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">receipt_long</span><span class="nav-label font-label text-label-md">Transaksi</span></button>
+    <button data-nav="profile" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">person</span><span class="nav-label font-label text-label-md">Profil</span></button>
+    </div>
   </nav>
 </div>
 

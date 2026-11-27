@@ -177,3 +177,22 @@ rel dompet web menjadi kartu kaca gelap; Beranda HP tanpa bar logo
 bulan ini"; kategori Beranda memakai donat + legenda yang bisa diklik;
 target 100% ditandai lencana hijau "Tercapai" di kartu. Service worker:
 `moneylog-v18`.
+
+## Stage 18 — Port kode Stitch: Beranda + Profil HP (28 Nov 2026)
+
+Metode berubah atas teguran Sir: bukan lagi meniru tampilan, melainkan
+memakai kode hasil ekspor Stitch itu sendiri. Utilitas Tailwind
+dikompilasi dari konfigurasi desain Stitch (token warna/font/spasi sama)
+dengan preflight mati, dibungkus @media <1024px, dan disimpan sebagai
+`public/app/tw.css`; ikon memakai font Material Symbols persis layar
+Stitch. Beranda HP dibangun ulang dari markup `beranda_moneylog`:
+header sapaan, hero Sisa (pil status + bilah berwarna per status:
+Aman hijau, Tipis oranye, Lewat batas merah), Catat Cepat (tombol kirim
+ikon oranye), carousel dompet `wallet-liquid-glass`, 5 aksi cepat
+lingkaran oranye, Tagihan (maks 3 baris), Rekap (pil tren + 3 kotak
+ringkas), Target, donat kategori r=42 + legenda tombol, Transaksi
+Terakhir berikon kategori, dan navbar pil kaca melayang. Profil HP
+dibangun ulang dari markup `profil_moneylog`: kartu header (foto +
+tombol kamera, chip Terverifikasi, Edit profil), Ringkasan keuangan,
+Dompet Saya, 4 grup menu berikon Material, tombol Keluar merah, dan
+Zona bahaya. Service worker: `moneylog-v19`.

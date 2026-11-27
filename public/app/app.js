@@ -5,6 +5,24 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const rp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const fmtRp = (n) => rp.format(Number(n) || 0);
+/* Format ringkas persis teks desain Stitch: Rp3,0jt · Rp685rb · Rp500.
+   dec = jumlah desimal untuk nilai juta (pusat donat memakai 2: Rp1,75jt). */
+function fmtRingkas(n, dec = 1) {
+  const v = Math.abs(Number(n) || 0);
+  const fmt = (x, d) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (v >= 1000000) return 'Rp' + fmt(v / 1000000, dec) + 'jt';
+  if (v >= 1000) return 'Rp' + fmt(Math.round(v / 1000), 0) + 'rb';
+  return fmtRp(v);
+}
+/* Ikon Material Symbols per kategori (persis ikon di layar Stitch). */
+const CAT_ICONS = {
+  'Makan & Minum': 'restaurant', 'Transportasi': 'two_wheeler', 'Pulsa & Data': 'smartphone',
+  'Kos & Kontrakan': 'home', 'Belanja': 'shopping_bag', 'Hiburan': 'movie',
+  'Kesehatan': 'health_and_safety', 'Pendidikan': 'school', 'Gaji': 'payments',
+  'Uang Saku': 'savings', 'Penjualan': 'storefront', 'Lainnya': 'receipt_long',
+};
+const catIcon = (name) => CAT_ICONS[name] || 'label';
+const WALLET_ICONS = { tunai: 'payments', ewallet: 'account_balance_wallet', bank: 'account_balance', lainnya: 'wallet' };
 /* Label bulan kalender berjalan (dipakai AI yang berbasis bulan kalender). */
 const calMonthNow = () => new Date().toISOString().slice(0, 7);
 /* Label bulan SIKLUS berjalan: bulan yang memuat tanggal mulai siklus yang
@@ -482,6 +500,37 @@ function renderCatRows(container, rows) {
 }
 
 /* Legenda donat bisa diklik: membuka Transaksi tersaring kategori itu. */
+/* Donat Beranda HP persis layar Stitch: SVG r=42, legenda tombol. */
+function renderDonutStitch(container, rows) {
+  const COLORS = ['#FF6B00', '#FF9F1C', '#1F1F1F', '#7D6C57', '#FFB25E', '#9C8A76'];
+  const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
+  const CIRC = 263.89;
+  let offset = 0;
+  const top = rows.slice(0, 4);
+  const slices = top.map((r, i) => {
+    const frac = Number(r.total) / total;
+    const seg = `<circle cx="60" cy="60" r="42" fill="none" stroke="${COLORS[i]}" stroke-width="16" stroke-dasharray="${(frac * CIRC).toFixed(2)} ${CIRC}" stroke-dashoffset="${(-offset).toFixed(2)}"></circle>`;
+    offset += frac * CIRC;
+    return seg;
+  }).join('');
+  const legend = top.map((r, i) => `
+    <button type="button" class="legend-row w-full min-h-[32px] px-2 py-1 rounded-sm flex items-center justify-between gap-2 text-left hover:bg-light-surface-container/60" data-cat-name="${esc(r.kategori)}">
+      <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${COLORS[i]}"></span><span class="font-label text-label-md text-light-on-surface">${esc(r.kategori)}</span></span>
+      <span class="font-label text-label-md text-light-on-surface-variant">${Math.round(Number(r.total) / total * 100)}%</span>
+    </button>`).join('');
+  container.innerHTML = `
+  <div class="flex items-center gap-4">
+    <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+      <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90" role="img" aria-label="Grafik donat pengeluaran per kategori">${slices}</svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Total</span>
+        <span class="font-money text-money-sm text-light-on-surface tabular-nums">${fmtRingkas(total, 2)}</span>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col gap-1.5">${legend}</div>
+  </div>`;
+}
+
 function bindDonutLegend(container, rows) {
   if (!container) return;
   container.querySelectorAll('.legend-row').forEach((rowEl, i) => {
@@ -508,9 +557,16 @@ function bindDonutLegend(container, rows) {
 function paintSisaHero(sum) {
   const sisa = Number(sum.sisa) || 0;
   countUp($('#home-sisa'), sisa, 700);
-  countUp($('#home-in'), sum.total_masuk, 550);
-  countUp($('#home-out'), sum.total_keluar, 550);
   const chip = $('#sisa-chip');
+  const setChip = (icon, text) => {
+    const ic = $('#sisa-chip-icon'); if (ic) ic.textContent = icon;
+    const tx = $('#sisa-chip-text'); if (tx) tx.textContent = text;
+  };
+  const setBar = (cls, pct) => {
+    if (!barFill) return;
+    barFill.className = 'hs-bar-fill h-full rounded-full ' + cls;
+    barFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  };
   const perdayEl = $('#sisa-perday');
   const barFill = $('#sisa-bar-fill');
   const keluar = Number(sum.total_keluar) || 0;
@@ -528,24 +584,26 @@ function paintSisaHero(sum) {
     const ratio = keluar / income;
     const perDay = Math.floor((income - keluar) / daysLeft);
     state.lastPerDay = perDay;
-    if (barFill) barFill.style.width = Math.min(100, Math.round(ratio * 100)) + '%';
+    setBar(ratio >= 1 ? 'bg-light-expense' : ratio < 0.75 ? 'bg-light-income' : 'bg-light-primary', ratio * 100);
     if (ratio >= 1) {
-      chip.textContent = 'Lewat batas';
-      chip.className = 'status-chip bad';
+      chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('error', 'Lewat batas');
       perdayEl.textContent = 'Pengeluaran sudah melebihi batas bulanan';
     } else {
       const aman = ratio < 0.75;
-      chip.textContent = aman ? 'Aman' : 'Tipis';
-      chip.className = 'status-chip ' + (aman ? 'ok' : 'warn');
+      chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('check_circle', 'Aman');
+      if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('warning', 'Tipis'); }
       perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari sampai tgl ${cycleDay}`;
     }
     paintSisaUsed(sum);
     return;
   }
-  if (barFill) barFill.style.width = masuk > 0 ? Math.min(100, Math.round(keluar / masuk * 100)) + '%' : '0%';
+  setBar(sisa <= 0 ? 'bg-light-expense' : 'bg-light-income', masuk > 0 ? (keluar / masuk) * 100 : 0);
   if (sisa <= 0) {
-    chip.textContent = 'Lewat batas';
-    chip.className = 'status-chip bad';
+    chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('error', 'Lewat batas');
     perdayEl.textContent = 'Pengeluaran sudah melebihi pemasukan bulan ini';
     state.lastPerDay = null;
     paintSisaUsed(sum);
@@ -554,8 +612,11 @@ function paintSisaHero(sum) {
   const perDay = Math.floor(sisa / daysLeft);
   state.lastPerDay = perDay;
   const aman = perDay >= 50000;
-  chip.textContent = aman ? 'Aman' : 'Tipis';
-  chip.className = 'status-chip ' + (aman ? 'ok' : 'warn');
+  chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('check_circle', 'Aman');
+  if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
+      setChip('warning', 'Tipis'); }
+  if (!aman) setBar('bg-light-primary', masuk > 0 ? (keluar / masuk) * 100 : 0);
   perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari sampai tgl ${cycleDay}`;
   paintSisaUsed(sum);
 }
@@ -603,7 +664,8 @@ async function loadHome() {
     const catsCard = $('#home-cats-card');
     if (cats.length) {
       catsCard.classList.remove('hidden');
-      renderDonut($('#home-cats'), cats, 'Belum ada pengeluaran.');
+      if (isDesktop()) renderDonut($('#home-cats'), cats, 'Belum ada pengeluaran.');
+      else renderDonutStitch($('#home-cats'), cats);
       bindDonutLegend($('#home-cats'), cats);
     } else {
       catsCard.classList.add('hidden');
@@ -613,7 +675,7 @@ async function loadHome() {
   try {
     const page = await api('/transactions');
     if (isDesktop()) renderRecentTable($('#home-recent'), page.data.slice(0, 5));
-    else renderTxItems($('#home-recent'), page.data.slice(0, 5), 'Belum ada transaksi. Catat yang pertama lewat Catat cepat di atas.');
+    else renderRecentStitch(page.data.slice(0, 5));
     bindTxClicks($('#home-recent'));
     fillFrequentChips(page.data);
   } catch { /* abaikan */ }
@@ -628,26 +690,46 @@ function walletChipLabel(type) {
 }
 function renderHomeCarousel() {
   const hero = $('#home-wallet');
-  const cards = state.wallets.map(w => `
-    <button class="wallet-glass" data-wdetail="${w.id}" type="button">
-      <span class="wg-top"><span class="wg-ic">${walletIcon(w.type)}</span><span class="wg-chip">${walletChipLabel(w.type)}</span></span>
-      <span class="wg-name">${esc(w.name)}</span>
-      <span class="wg-sub">${esc(walletTypeLabel(w.type))}</span>
-      <span class="wg-bal">${fmtRp(w.balance)}</span>
-      <span class="wg-month" data-wmonth="${w.id}">…</span>
-    </button>`).join('');
-  hero.innerHTML = `<div class="wallet-carousel">${cards}
-      <button class="wg-add" type="button" id="home-wallet-add"><span class="wg-add-plus">＋</span> Tambah dompet<small>Catat saldo bank, e-wallet, atau tunai</small></button>
+  const dots = state.wallets.map((_, i) =>
+    `<span class="wallet-dot ${i === 0 ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant'} h-1.5 rounded-full transition-colors"></span>`).join('')
+    + '<span class="wallet-dot w-1.5 h-1.5 rounded-full bg-light-outline-variant transition-colors"></span>';
+  hero.innerHTML = `
+  <section aria-label="Daftar dompet" class="flex flex-col gap-3">
+    <div id="wallet-carousel" class="flex gap-3 px-4 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-pl-4">
+      ${state.wallets.map(w => `
+      <article class="wallet-liquid-glass w-[86%] shrink-0 snap-start rounded-xl p-5 text-light-on-surface-dark flex flex-col justify-between gap-4" data-wdetail="${w.id}" role="button" tabindex="0" aria-label="Detail dompet ${esc(w.name)}">
+        <header class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-light-primary/20 text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">${WALLET_ICONS[w.type] || 'wallet'}</span></span>
+            <div>
+              <h3 class="font-display text-title-md text-light-on-surface-dark">${esc(w.name)}</h3>
+              <p class="font-body text-body-md text-light-on-surface-dark/70">${esc(walletTypeLabel(w.type))}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white/10 text-light-on-surface-dark font-label text-label-md shrink-0">${esc(walletChipLabel(w.type))}</span>
+        </header>
+        <div class="flex flex-col gap-1">
+          <p class="font-money text-money-lg text-light-on-surface-dark tabular-nums">${fmtRp(w.balance)}</p>
+          <p class="font-body text-body-md text-light-on-surface-dark/75" data-wmonth="${w.id}">Masuk Rp0 · Keluar Rp0 bulan ini</p>
+        </div>
+      </article>`).join('')}
+      <button class="w-[86%] shrink-0 snap-start rounded-xl p-5 bg-light-surface-card border-2 border-dashed border-light-outline-variant text-light-on-surface flex flex-col items-center justify-center gap-2.5 min-h-[164px] hover:bg-light-surface-container/60" type="button" id="home-wallet-add">
+        <span class="w-11 h-11 rounded-full bg-light-surface-container text-light-on-primary-container inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">add</span></span>
+        <span class="font-display text-title-md text-light-on-surface">+ Tambah dompet</span>
+        <span class="font-body text-body-md text-light-on-surface-variant">Catat saldo bank, e-wallet, atau tunai</span>
+      </button>
     </div>
-    <div class="wc-dots">${state.wallets.map((_, i) => `<span class="${i === 0 ? 'on' : ''}"></span>`).join('')}<span></span></div>`;
+    <div class="wc-dots flex items-center justify-center gap-1.5" aria-label="Indikator halaman dompet">${dots}</div>
+  </section>`;
   hero.querySelectorAll('[data-wdetail]').forEach(el =>
     el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
   $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
-  const track = hero.querySelector('.wallet-carousel');
-  const dots = hero.querySelectorAll('.wc-dots span');
-  track.addEventListener('scroll', () => {
-    const idx = Math.min(dots.length - 1, Math.round(track.scrollLeft / (track.clientWidth * 0.8)));
-    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  const scroller = $('#wallet-carousel');
+  scroller?.addEventListener('scroll', () => {
+    const idx = Math.round(scroller.scrollLeft / (scroller.clientWidth * 0.86));
+    hero.querySelectorAll('.wallet-dot').forEach((d, i) => {
+      d.className = 'wallet-dot rounded-full transition-colors ' + (i === idx ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant');
+    });
   }, { passive: true });
   fillWalletMonths();
 }
@@ -707,6 +789,31 @@ function fillFrequentChips(txs) {
   if (label) label.textContent = 'Sering dicatat:';
 }
 
+/* Baris Transaksi Terakhir HP persis layar Stitch Beranda. */
+function renderRecentStitch(txs) {
+  const box = $('#home-recent');
+  if (!txs.length) { box.innerHTML = '<p class="muted py-3">Belum ada transaksi.</p>'; return; }
+  box.innerHTML = txs.map(t => {
+    const isIn = t.type === 'income';
+    const isTr = t.type === 'transfer';
+    const icon = isTr ? 'swap_horiz' : isIn ? 'payments' : catIcon(t.category?.name);
+    const tint = isIn ? 'bg-light-income-container text-light-income' : 'bg-light-surface-container text-light-on-surface-container';
+    const sub = `${esc(t.wallet?.name || '')} · ${dayLabel(t.date)}`;
+    const amt = isTr ? fmtRp(t.amount) : (isIn ? '+' : '−') + fmtRp(t.amount);
+    return `
+    <div class="py-3 flex items-center justify-between gap-3" data-tx="${t.id}" role="button" tabindex="0">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-full ${tint} inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">${icon}</span></span>
+        <div class="flex flex-col">
+          <span class="font-label text-label-lg text-light-on-surface">${esc(t.note || t.category?.name || 'Transaksi')}</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">${sub}</span>
+        </div>
+      </div>
+      <span class="font-money text-money-sm tabular-nums ${isIn ? 'text-light-income' : 'text-light-on-surface'}">${amt}</span>
+    </div>`;
+  }).join('');
+}
+
 async function loadHomeGoalCard() {
   const card = $('#home-goal-card');
   if (state.prefs && state.prefs.notify_goals === false) { card.classList.add('hidden'); return; }
@@ -715,7 +822,7 @@ async function loadHomeGoalCard() {
     state.goals = goals;
     if (!goals.length) { card.classList.add('hidden'); return; }
     const top = [...goals].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
-    $('#hgoal-name').textContent = 'Target ' + top.name;
+    $('#hgoal-name').textContent = top.name;
     $('#hgoal-amounts').textContent = `${fmtRp(top.saved)} / ${fmtRp(top.target_amount)}`;
     $('#hgoal-bar').style.width = (top.percent || 0) + '%';
     $('#hgoal-pct').textContent = (top.percent || 0) + '%';
@@ -742,29 +849,27 @@ async function loadHomeRekapCard() {
       api(`/transactions?from=${wk.from}&to=${wk.to}&per_page=200`),
       api(`/transactions?from=${prev.from}&to=${prev.to}&per_page=200`),
     ]);
-    const out = (rows) => rows.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount), 0);
-    const curOut = out(cur.data);
+    const sumType = (rows, type) => rows.filter(t => t.type === type).reduce((a, t) => a + Number(t.amount), 0);
+    const curOut = sumType(cur.data, 'expense');
     if (!curOut) { card.classList.add('hidden'); return; }
-    const prevOut = out(prv.data);
-    const fmtShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-    $('#rekap-card-range').textContent = `${fmtShort(wk.monday)} – ${fmtShort(wk.sunday)} ${wk.sunday.getFullYear()}`;
-    $('#rekap-card-total').textContent = '−' + fmtRp(curOut);
-    const trend = $('#rekap-card-trend');
+    const prevOut = sumType(prv.data, 'expense');
+    const pill = $('#rekap-card-trend');
+    const icon = $('#rekap-trend-icon');
+    const text = $('#rekap-trend-text');
+    const PILLCLS = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-label-md ';
     if (prevOut > 0) {
       const pct = Math.round((curOut - prevOut) / prevOut * 100);
-      trend.textContent = pct > 0 ? `▲ Pengeluaran naik ${pct}%` : pct < 0 ? `▼ Pengeluaran turun ${Math.abs(pct)}%` : 'Sama seperti minggu lalu';
-      trend.className = 'trend-chip' + (pct < 0 ? ' down' : pct === 0 ? ' flat' : '');
+      if (pct > 0) { pill.className = PILLCLS + 'bg-light-expense-container text-light-on-expense-container'; icon.textContent = 'trending_up'; text.textContent = `Pengeluaran naik ${pct}%`; }
+      else if (pct < 0) { pill.className = PILLCLS + 'bg-light-income-container text-light-on-income-container'; icon.textContent = 'trending_down'; text.textContent = `Pengeluaran turun ${Math.abs(pct)}%`; }
+      else { pill.className = PILLCLS + 'bg-light-primary-container text-light-on-primary-container'; icon.textContent = 'trending_flat'; text.textContent = 'Sama seperti minggu lalu'; }
     } else {
-      trend.textContent = 'Minggu pertama tercatat';
-      trend.className = 'trend-chip flat';
+      pill.className = PILLCLS + 'bg-light-primary-container text-light-on-primary-container';
+      icon.textContent = 'trending_flat';
+      text.textContent = 'Minggu pertama tercatat';
     }
-    const perCat = new Map();
-    cur.data.filter(t => t.type === 'expense').forEach(t => {
-      const name = t.category ? t.category.name : 'Lainnya';
-      perCat.set(name, (perCat.get(name) || 0) + Number(t.amount));
-    });
-    const topCat = [...perCat.entries()].sort((a, b) => b[1] - a[1])[0];
-    $('#rekap-card-top').textContent = topCat ? `Teratas: ${topCat[0]} ${fmtRp(topCat[1])}` : '';
+    $('#rekap-card-in').textContent = '+' + fmtRingkas(sumType(cur.data, 'income'));
+    $('#rekap-card-out').textContent = '−' + fmtRingkas(curOut);
+    $('#rekap-card-count').textContent = cur.data.length + ' catat';
     card.classList.remove('hidden');
   } catch { card.classList.add('hidden'); }
 }
@@ -2010,7 +2115,7 @@ function paintUser() {
   const de = $('#desk-email'); if (de) de.textContent = user.email;
   const since = $('#profile-since');
   if (since) since.textContent = user.created_at
-    ? 'Bergabung sejak ' + new Date(user.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? 'Bergabung sejak ' + new Date(user.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
     : '';
   const del = $('#avatar-delete');
   if (del) del.classList.toggle('hidden', !user.avatar_url);
@@ -2168,12 +2273,21 @@ async function fillProfileSummary() {
   const pfWc = $('#pf-wallets-count'); if (pfWc) pfWc.textContent = String(state.wallets.length);
   const pfW = $('#pf-wallets');
   if (pfW) pfW.innerHTML = state.wallets.length ? state.wallets.map(w => `
-    <div class="bill-row"><div><strong>${esc(w.name)}</strong><p class="muted small">${esc(walletTypeLabel(w.type))} · tercatat manual</p></div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
-    : '<p class="muted">Belum ada dompet.</p>';
+    <div class="py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface-container inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">${WALLET_ICONS[w.type] || 'wallet'}</span></span>
+        <div class="flex flex-col">
+          <span class="font-label text-label-lg text-light-on-surface">${esc(w.name)}</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Dicatat manual</span>
+        </div>
+      </div>
+      <span class="font-money text-money-md text-light-on-surface tabular-nums">${fmtRp(w.balance)}</span>
+    </div>`).join('')
+    : '<p class="muted py-2">Belum ada dompet.</p>';
   try {
     const sum = await api('/summary?month=' + monthNow());
-    $('#pf-in').textContent = fmtRp(sum.total_masuk);
-    $('#pf-out').textContent = fmtRp(sum.total_keluar);
+    $('#pf-in').textContent = '+' + fmtRp(sum.total_masuk);
+    $('#pf-out').textContent = '−' + fmtRp(sum.total_keluar);
   } catch { /* biarkan angka terakhir */ }
   try {
     const goals = await api('/goals');
@@ -2248,7 +2362,7 @@ async function loadHomeExtras() {
     // Lonceng pengingat di topbar
     const badge = $('#bell-badge');
     if (badge) {
-      badge.textContent = String(total);
+      badge.textContent = '';
       badge.classList.toggle('hidden', !total);
     }
     const badgeDesk = $('#bell-badge-desk');
@@ -2271,16 +2385,21 @@ async function loadHomeExtras() {
     const cnt = $('#bills-count');
     cnt.textContent = items.length + ' tagihan';
     cnt.classList.remove('hidden');
-    $('#home-bills').innerHTML = items.map(r => {
+    $('#home-bills').innerHTML = items.slice(0, 3).map(r => {
       const d = new Date(String(r.next_run).slice(0, 10) + 'T00:00:00');
       return `
-      <div class="bill-row">
-        <div class="bill-date"><small>${d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}</small><strong>${d.getDate()}</strong></div>
-        <div style="flex:1">
-          <strong>${esc(r.note || 'Pola berulang')}</strong>
-          <p class="muted small">${daysUntilLabel(r.next_run)} · ${esc(r.wallet?.name || '')}</p>
+      <div class="py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-md bg-light-surface-container text-light-on-primary-container flex flex-col items-center justify-center shrink-0">
+            <span class="font-label text-label-sm">${d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}</span>
+            <span class="font-display text-title-md leading-none">${d.getDate()}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-light-on-surface">${esc(r.note || 'Pola berulang')}</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">${daysUntilLabel(r.next_run)} · ${esc(r.wallet?.name || '')}</span>
+          </div>
         </div>
-        <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
+        <span class="font-money text-money-md text-light-on-surface tabular-nums">${fmtRp(r.amount)}</span>
       </div>`;
     }).join('');
     card.classList.remove('hidden');

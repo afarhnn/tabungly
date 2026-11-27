@@ -1,8 +1,9 @@
-const CACHE = 'moneylog-v18';
+const CACHE = 'moneylog-v19';
 const SHELL = [
   '/app/',
   '/app/index.html',
   '/app/styles.css',
+  '/app/tw.css',
   '/app/app.js',
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png?v=3',

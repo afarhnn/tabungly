@@ -1469,3 +1469,54 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .rail-wallet .rw-top .muted, .rail-wallet .rw-sub { color: #C9AE93 !important; }
   .rail-wallet .wm-ic { background: rgba(255, 255, 255, .12); }
 }
+
+/* ===== Stage 18: pendamping port Stitch (hanya <1024px) ===== */
+@media (max-width: 1023.98px) {
+  #view-home { margin-left: -1.1rem; margin-right: -1.1rem; }
+  #view-home > .hero-sisa, #home-quick-card, #home-bills-card, #home-rekap-card,
+  #home-goal-card, #home-cats-card, #home-recent-card {
+    background: transparent; border: none; box-shadow: none; border-radius: 0; padding: 0;
+  }
+  #view-home .stats-row, #view-home #home-flow-card { margin-left: 1.1rem; margin-right: 1.1rem; }
+  .hero-sisa .hs-bar { margin: 0; }
+  .qc-send-text { display: none; }
+  #form-quick .btn.primary { padding: 0; }
+  .bottomnav {
+    left: 1rem; right: 1rem; bottom: 1rem; transform: none;
+    width: auto; max-width: 358px; margin: 0 auto; display: block;
+  }
+  .bottomnav .nav-btn .nav-bar { visibility: hidden; }
+  .bottomnav .nav-btn.active { color: #1F1F1F; }
+  .bottomnav .nav-btn.active .nav-bar { visibility: visible; }
+  .bottomnav .nav-btn.active .nav-ic { color: #FF6B00; font-variation-settings: 'FILL' 1; }
+  .bottomnav .nav-btn.add { color: #1F1F1F; }
+  #home-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 9999px; }
+}
+
+/* ===== Stage 18b: pendamping port Profil ===== */
+@media (max-width: 1023.98px) {
+  #view-profile { margin-left: -1.1rem; margin-right: -1.1rem; }
+  #view-profile .settings-nav { display: none; }
+  #view-profile > .profile-head, #view-profile > #profile-summary,
+  #view-profile > #pf-wallets-card, #view-profile .danger-zone {
+    background: transparent; border: none; box-shadow: none; border-radius: 0; padding: 0;
+  }
+  #view-profile > #verify-card, #view-profile > #form-profile,
+  #view-profile > #form-password, #view-profile > #form-feedback {
+    margin-left: 1rem; margin-right: 1rem;
+  }
+  #profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 9999px; }
+  .menu-item { text-align: left; }
+}
+@media (min-width: 1024px) {
+  .profile-h1 { display: none; }
+}
+
+/* ===== Stage 18 fix: specificity untuk elemen Stitch ===== */
+@media (max-width: 1023.98px) {
+  .hero-sisa .hs-bar-fill { background-image: none; }
+  #form-quick .btn.primary { background: #FF6B00; color: #1F1F1F; border-color: transparent; box-shadow: none; }
+  .bottomnav .nav-btn.add { background: #FF6B00; color: #1F1F1F; }
+  #view-profile .menu-item::after { content: none; }
+  .quick-actions { display: block; }
+}
