@@ -26,7 +26,7 @@ Lingkungan uji: server dev (kode identik) + Firefox headless via WebDriver, akun
 | QA-13 | Mockup landing memakai nama orang asli ("Aan") | Diganti nama contoh generik "Rani" | `resources/views/landing.blade.php` | `publik/landing-hp.png` sesudah |
 | QA-14 | Hitungan judul Transaksi membungkus janggal | `#tx-count { white-space: nowrap }` | `public/app/styles.css` | `hp/tx.png` sesudah |
 
-Commit (branch `polish/ui-qa`): `30c2403` QA-04/05 · `9010ba5` QA-02/13 · `e2f2d9d` QA-06 · `c9f3454` QA-03/07/08/09/10/11/12/14 · `…` QA-03 lanjutan · SW dinaikkan `moneylog-v21 → v22`.
+Commit (branch `polish/ui-qa`): `30c2403` QA-04/05 · `9010ba5` QA-02/13 · `e2f2d9d` QA-06 · `c9f3454` QA-03/07/08/09/10/11/12/14 · `7035b72` QA-03 lanjutan · `888d25e` SW `moneylog-v21 → v22`.
 
 ## 3. Hasil tes
 Suite lama (dijalankan pada kode hasil perbaikan, satu per satu):
