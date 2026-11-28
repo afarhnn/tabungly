@@ -495,12 +495,12 @@ async function loadCategories() {
 }
 
 /* ================= Beranda ================= */
-const walletIcon = (t) => ({ tunai: '💵', cash: '💵', ewallet: '📱', bank: '🏛', lainnya: '👛' }[t] || '👛');
+const walletIcon = (t) => ({ tunai: 'payments', cash: 'payments', ewallet: 'account_balance_wallet', bank: 'account_balance', lainnya: 'wallet' }[t] || 'wallet');
 
 function walletMiniHtml(w) {
   return `<button class="wallet-mini" data-wdetail="${w.id}" type="button">
-    <span class="wm-ic">${walletIcon(w.type)}</span>
-    <span class="wm-meta"><strong>${esc(w.name)}</strong><span>${esc(walletTypeLabel(w.type))} · <span data-wmonth="${w.id}">…</span></span></span>
+    <span class="wm-ic material-symbols-outlined">${walletIcon(w.type)}</span>
+    <span class="wm-meta"><strong>${esc(w.name)}</strong><span>${esc(w.name).toLowerCase() === walletTypeLabel(w.type).toLowerCase() ? '' : esc(walletTypeLabel(w.type)) + ' · '}<span data-wmonth="${w.id}">…</span></span></span>
     <span class="wm-right"><strong>${fmtRp(w.balance)}</strong></span>
     <span class="wm-chev">›</span>
   </button>`;
@@ -772,7 +772,7 @@ function renderHomeWalletRail() {
   hero.innerHTML = `
     <div class="rail-wallet">
       <button class="rw-card" type="button" id="rail-wallet-open">
-        <span class="rw-top"><span class="wm-ic">${walletIcon(w.type)}</span><strong>${esc(w.name)}</strong><span class="muted small">${state.railIdx + 1} / ${total}</span></span>
+        <span class="rw-top"><span class="wm-ic material-symbols-outlined">${walletIcon(w.type)}</span><strong>${esc(w.name)}</strong><span class="muted small">${state.railIdx + 1} / ${total}</span></span>
         <span class="rw-bal">${fmtRp(w.balance)}</span>
         <span class="rw-sub muted small">Saldo tersedia · ${esc(walletTypeLabel(w.type))} · <span data-wmonth="${w.id}">…</span></span>
       </button>
@@ -910,6 +910,13 @@ function miniBarsHtml(values, cls) {
 }
 
 function sparklineHtml(values, color) {
+  const nz = values.map((v, i) => [v, i]).filter(([v]) => v > 0);
+  if (nz.length <= 1) {
+    const W = 160, H = 40, P = 3;
+    const y = H - P - 2;
+    const dot = nz.length ? `<circle cx="${(P + nz[0][1] * ((W - P * 2) / Math.max(1, values.length - 1))).toFixed(1)}" cy="${y}" r="3" fill="${color}"/>` : '';
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P},${y} ${W - P},${y}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>${dot}</svg>`;
+  }
   const max = Math.max(...values, 1);
   const W = 160, H = 40, P = 3;
   const X = i => P + i * ((W - P * 2) / Math.max(1, values.length - 1));
@@ -1023,7 +1030,7 @@ function txItemHtml(t) {
   const note = t.note || (t.category ? t.category.name : 'Transaksi');
   const meta = `${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}`;
   return `<div class="tx-item" data-tx="${t.id}">
-    <div class="tx-ava t${tintIdx(note)}">${esc(initialsOf(note))}</div>
+    <div class="tx-ava t${tintIdx(note)}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
     <div class="tx-main"><div class="note">${esc(note)}</div><div class="meta">${esc(meta)}</div></div>
     <div class="tx-amount ${t.type}">${sign}${fmtRp(t.amount)}</div>
   </div>`;
@@ -1789,7 +1796,7 @@ async function loadReport() {
     const rw = $('#report-wallets');
     if (rw) {
       rw.innerHTML = state.wallets.length ? state.wallets.map(w => `
-        <div class="bill-row clickable" data-wdetail="${w.id}"><div><strong>${esc(w.name)}</strong><p class="muted small">${esc(walletTypeLabel(w.type))}</p></div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
+        <div class="bill-row clickable" data-wdetail="${w.id}"><div><strong>${esc(w.name)}</strong>${esc(w.name).toLowerCase() === walletTypeLabel(w.type).toLowerCase() ? '' : '<p class="muted small">' + esc(walletTypeLabel(w.type)) + '</p>'}</div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
         : '<p class="muted">Belum ada dompet.</p>';
       rw.querySelectorAll('[data-wdetail]').forEach(el =>
         el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
@@ -3269,7 +3276,7 @@ function renderObWallets() {
   $('#ob-wallets').innerHTML = state.wallets.map(w => `
     <div class="ob-wallet-row" data-obw="${w.id}">
       <input type="checkbox" checked data-obw-check>
-      <span class="wm-ic">${walletIcon(w.type)}</span>
+      <span class="wm-ic material-symbols-outlined">${walletIcon(w.type)}</span>
       <div style="flex:1"><strong>${esc(w.name)}</strong><p class="muted small" style="margin:0">${esc(walletTypeLabel(w.type))}</p></div>
       <input type="text" inputmode="numeric" placeholder="Saldo awal Rp" value="${w.initial_balance ? fmtMoneyInput(w.initial_balance) : ''}" data-obw-bal>
     </div>`).join('');
