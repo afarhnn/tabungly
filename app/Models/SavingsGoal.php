@@ -16,7 +16,7 @@ class SavingsGoal extends Model
     {
         return [
             'target_amount' => 'integer',
-            'deadline' => 'date',
+            'deadline' => 'date:Y-m-d',
         ];
     }
 

@@ -16,7 +16,7 @@ class GoalDeposit extends Model
     {
         return [
             'amount' => 'integer',
-            'date' => 'date',
+            'date' => 'date:Y-m-d',
         ];
     }
 
