@@ -19,7 +19,7 @@ class RecurringTransaction extends Model
             'amount' => 'integer',
             'day_of_month' => 'integer',
             'remind_days_before' => 'integer',
-            'next_run' => 'date',
+            'next_run' => 'date:Y-m-d',
             'is_active' => 'boolean',
         ];
     }
@@ -42,8 +42,23 @@ class RecurringTransaction extends Model
     /** Tanggal jalan berikutnya setelah $from, mengikuti pola berulangnya. */
     public function advanceFrom(Carbon $from): Carbon
     {
+        if ($this->frequency === 'daily') {
+            return $from->copy()->addDay();
+        }
+
         if ($this->frequency === 'weekly') {
             return $from->copy()->addWeek();
+        }
+
+        if ($this->frequency === 'yearly') {
+            $year = $from->year + 1;
+            $day = $from->day;
+            // 29 Februari jatuh ke 28 Februari di tahun non-kabisat.
+            if ($from->month === 2 && $day === 29 && !checkdate(2, 29, $year)) {
+                $day = 28;
+            }
+
+            return $from->copy()->setDate($year, $from->month, $day);
         }
 
         $day = min($this->day_of_month ?? $from->day, 28);

@@ -604,8 +604,7 @@
       <div class="card empty hidden" id="ai-empty">
         <div class="empty-ic">✦</div>
         <p><strong>Belum ada analisis bulan ini</strong></p>
-        <p class="muted">Tekan Minta Analisis untuk mendapat ringkasan dan saran dari data Anda.</p>
-        <button class="btn primary" type="button" id="ai-empty-cta" style="max-width:260px;margin:0 auto">Minta Analisis</button>
+        <p class="muted">Tekan tombol Minta Analisis di atas untuk mendapat ringkasan dan saran dari data Anda.</p>
       </div>
       <div class="card hidden" id="ai-history-card">
         <h3>Riwayat Analisis</h3>
@@ -624,6 +623,8 @@
         <button type="button" class="active" data-nav="goals">Target</button>
         <button type="button" data-nav="recurring">Berulang</button>
       </div>
+      <div id="goals-list"></div>
+      <button class="add-row-btn" type="button" id="goal-add-btn">＋ Buat target baru</button>
       <div class="card">
         <h3 id="goal-form-title">Buat target baru</h3>
         <form id="form-goal">
@@ -636,7 +637,6 @@
           <button class="btn ghost hidden" type="button" id="goal-cancel-edit">Batal ubah</button>
         </form>
       </div>
-      <div id="goals-list"></div>
     </section>
 
     <!-- Detail target -->
@@ -669,6 +669,25 @@
         <button type="button" data-nav="goals">Target</button>
         <button type="button" class="active" data-nav="recurring">Berulang</button>
       </div>
+      <h3 class="section-title">Pola Berulang</h3>
+      <div id="rec-list"></div>
+          <button class="add-row-btn" type="button" id="rec-add-btn">＋ Buat pola baru</button>
+      <div class="rec-side">
+        <div class="card" id="rec-calendar-card">
+          <div class="panel-head">
+            <h3 id="rec-cal-title">Kalender</h3>
+            <span class="row-btns">
+              <button class="month-btn" type="button" id="rec-cal-prev" aria-label="Bulan sebelumnya">‹</button>
+              <button class="month-btn" type="button" id="rec-cal-next" aria-label="Bulan berikutnya">›</button>
+            </span>
+          </div>
+          <div id="rec-calendar"></div>
+        </div>
+        <div class="card">
+          <h3>Akan Jatuh Tempo</h3>
+          <div id="rec-upcoming"><p class="muted">Tidak ada yang mendekat.</p></div>
+        </div>
+      </div>
       <div class="card">
         <h3 id="rec-form-title">Buat pola baru</h3>
         <form id="form-recurring">
@@ -699,46 +718,11 @@
           <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
         </form>
       </div>
-      <h3 class="section-title">Pola Berulang</h3>
-      <div id="rec-list"></div>
-      <div class="rec-side">
-        <div class="card" id="rec-calendar-card">
-          <div class="panel-head">
-            <h3 id="rec-cal-title">Kalender</h3>
-            <span class="row-btns">
-              <button class="month-btn" type="button" id="rec-cal-prev" aria-label="Bulan sebelumnya">‹</button>
-              <button class="month-btn" type="button" id="rec-cal-next" aria-label="Bulan berikutnya">›</button>
-            </span>
-          </div>
-          <div id="rec-calendar"></div>
-        </div>
-        <div class="card">
-          <h3>Akan Jatuh Tempo</h3>
-          <div id="rec-upcoming"><p class="muted">Tidak ada yang mendekat.</p></div>
-        </div>
-      </div>
     </section>
 
     <!-- Kategori -->
     <section id="view-categories" class="view hidden">
       <div class="view-head"><h2>Kategori</h2></div>
-      <div class="card">
-        <h3 id="cat-form-title">Tambah kategori</h3>
-        <form id="form-category">
-          <input type="hidden" name="id">
-          <label>Nama kategori <input type="text" name="name" required maxlength="100" placeholder="Kopi"></label>
-          <label>Arah
-            <select name="type">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
-          </label>
-          <p class="error hidden"></p>
-          <button class="btn primary" type="submit" id="cat-submit">Tambah kategori</button>
-          <button class="btn ghost hidden" type="button" id="cat-cancel-edit">Batal ubah</button>
-          <p class="muted small">Ketuk chip kategori buatan sendiri untuk mengubah namanya.</p>
-        </form>
-      </div>
       <div class="cats-cols">
       <div class="card">
         <h3>Pengeluaran <span class="muted small" id="cat-count-expense"></span></h3>
@@ -759,6 +743,23 @@
       </div>
       <div class="hidden" id="cat-default"></div>
       <div class="hidden" id="cat-mine"></div>
+      <div class="card">
+        <h3 id="cat-form-title">Tambah kategori</h3>
+        <form id="form-category">
+          <input type="hidden" name="id">
+          <label>Nama kategori <input type="text" name="name" required maxlength="100" placeholder="Kopi"></label>
+          <label>Arah
+            <select name="type">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="cat-submit">Tambah kategori</button>
+          <button class="btn ghost hidden" type="button" id="cat-cancel-edit">Batal ubah</button>
+          <p class="muted small">Ketuk chip kategori buatan sendiri untuk mengubah namanya.</p>
+        </form>
+      </div>
     </section>
 
     <!-- Profil -->

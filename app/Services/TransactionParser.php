@@ -69,7 +69,11 @@ class TransactionParser
 
         $confidence = 0.5;
         if ($source === 'user_keyword') $confidence += 0.25;
-        elseif ($source === 'builtin') $confidence += 0.15;
+        elseif ($source === 'builtin') {
+            // Kata kunci bawaan yang cocok persis = kategori pasti, kecuali
+            // bila dua kategori bawaan berbeda sama-sama cocok (ambigu).
+            $confidence += count($this->builtinCategoryNames($lower, $type)) > 1 ? 0.05 : 0.30;
+        }
         else $confidence -= 0.25; // tebakan kategori "Lainnya"
         if ($directionFound) $confidence += 0.1;
         if ($unitFound) $confidence += 0.05;
@@ -199,6 +203,25 @@ class TransactionParser
             ->first();
 
         return [$fallback, 'fallback', null];
+    }
+
+    /** Semua nama kategori bawaan yang cocok dengan teks (untuk deteksi konflik). */
+    private function builtinCategoryNames(string $text, string $type): array
+    {
+        $candidates = array_merge(self::descriptorWords($text), $this->phrases($text));
+        foreach (preg_split('/[^a-z0-9]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $rawWord) {
+            $stem = preg_replace('/\d+$/', '', $rawWord);
+            if ($stem !== $rawWord && mb_strlen($stem) >= 3) {
+                $candidates[] = $stem;
+            }
+        }
+        $names = [];
+        foreach ($candidates as $word) {
+            $name = self::CATEGORY_MAP[$word] ?? null;
+            if ($name) $names[$name] = true;
+        }
+
+        return array_keys($names);
     }
 
     private function phrases(string $text): array

@@ -43,6 +43,11 @@
   input, textarea { width:100%; padding:.75rem 1rem; border:1.5px solid var(--line); border-radius:12px; font:inherit; background:#fff; margin-bottom:.7rem; }
   input:focus, textarea:focus { outline:2px solid rgba(191,72,0,.35); border-color:var(--orange); }
   .hp { display:none !important; }
+  @media (max-width: 720px) {
+    header.site nav { gap:.85rem; }
+    header.site nav a.nav-sec { display:none; }
+    header.site .btn { padding:.6rem 1rem; }
+  }
 </style>
 </head>
 <body>
@@ -51,9 +56,9 @@
     <a href="/"><img src="/app/icons/logo.svg" alt="Logo MoneyLog"></a>
     <a class="brand" href="/">Money<span>Log</span></a>
     <nav>
-      <a href="/#fitur">Fitur</a>
-      <a href="/#cara-kerja">Cara Kerja</a>
-      <a href="/bantuan">Bantuan</a>
+      <a class="nav-sec" href="/#fitur">Fitur</a>
+      <a class="nav-sec" href="/#cara-kerja">Cara Kerja</a>
+      <a class="nav-sec" href="/bantuan">Bantuan</a>
       <a href="/app/">Masuk</a>
       <a class="btn orange" href="/app/">Mulai Gratis</a>
     </nav>
