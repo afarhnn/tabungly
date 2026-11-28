@@ -53,6 +53,7 @@
           <p class="auth-row-right"><a href="#" data-nav="forgot">Lupa kata sandi?</a></p>
           <p class="error hidden"></p>
           <button class="btn primary" type="submit">Masuk</button>
+          <button class="btn ghost hidden" type="button" id="login-resend">Kirim ulang tautan verifikasi</button>
         </form>
         <form id="form-2fa" class="hidden">
           <h3 style="margin-top:0">Verifikasi dua langkah</h3>
@@ -99,6 +100,14 @@
           <button class="btn ghost" type="button" id="forgot-resend">Kirim ulang tautan</button>
         </div>
         <p class="auth-alt">Ingat kata sandi Anda? <a href="#" data-nav="login">Masuk</a></p>
+      </section>
+
+      <section id="view-verify" class="card auth-card hidden">
+        <div class="empty-ic">✉</div>
+        <h2>Cek email kamu</h2>
+        <p class="auth-sub muted">Kami sudah mengirim tautan verifikasi ke <strong id="verify-email">email Anda</strong>. Klik tautan itu untuk mengaktifkan akunmu, lalu masuk. Periksa juga folder spam bila belum terlihat.</p>
+        <button class="btn primary" type="button" data-nav="login">Kembali ke Masuk</button>
+        <button class="btn ghost" type="button" id="verify-resend">Kirim ulang tautan</button>
       </section>
 
       <section id="view-reset" class="card auth-card hidden">

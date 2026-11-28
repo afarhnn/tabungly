@@ -21,7 +21,11 @@ class AuthController extends Controller
         // Honeypot anti-bot: kolom "website" disembunyikan dari manusia.
         // Bila terisi, pura-pura berhasil tanpa membuat akun apa pun.
         if ($request->filled('website')) {
-            return response()->json(['message' => 'Pendaftaran diterima.'], 201);
+            return response()->json([
+                'message' => 'Pendaftaran diterima.',
+                'verification_required' => true,
+                'email' => $request->input('email'),
+            ], 201);
         }
 
         $data = $request->validate([
@@ -37,14 +41,14 @@ class AuthController extends Controller
             Wallet::create(['user_id' => $user->id, 'name' => $name, 'type' => $type]);
         }
 
-        // Kirim email verifikasi (tidak menghalangi pemakaian aplikasi).
+        // Verifikasi ketat: kirim tautan verifikasi, token TIDAK diterbitkan.
+        // Akun baru bisa masuk setelah emailnya terverifikasi.
         $user->notify(new VerifyEmailId);
 
-        $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
-
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            'message' => 'Pendaftaran berhasil. Kami sudah mengirim tautan verifikasi ke email Anda — klik tautan itu untuk mengaktifkan akun, lalu masuk.',
+            'verification_required' => true,
+            'email' => $user->email,
         ], 201);
     }
 
@@ -60,6 +64,15 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $data['email'])->first();
+
+        // Verifikasi ketat: email yang belum terverifikasi belum boleh masuk.
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Email Anda belum terverifikasi. Klik tautan verifikasi yang kami kirim ke email Anda, lalu masuk lagi.',
+                'code' => 'email_unverified',
+                'email' => $user->email,
+            ], 403);
+        }
 
         // Bila 2FA aktif: jangan terbitkan token dulu — minta kode langkah kedua.
         if ($user->hasTwoFactorEnabled()) {
@@ -146,6 +159,23 @@ class AuthController extends Controller
         $user->notify(new VerifyEmailId);
 
         return response()->json(['message' => 'Tautan verifikasi baru sudah dikirim ke email Anda.']);
+    }
+
+    /** Kirim ulang tautan verifikasi tanpa login (dari layar masuk / cek email). */
+    public function resendVerificationPublic(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        if ($user && ! $user->hasVerifiedEmail()) {
+            $user->notify(new VerifyEmailId);
+        }
+
+        // Pesan yang sama walau email tidak terdaftar / sudah terverifikasi.
+        return response()->json([
+            'message' => 'Jika email terdaftar dan belum terverifikasi, tautan verifikasi baru sudah dikirim.',
+        ]);
     }
 
     public function forgotPassword(Request $request): JsonResponse

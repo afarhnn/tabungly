@@ -24,6 +24,7 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
+Route::post('/email/resend-public', [AuthController::class, 'resendVerificationPublic'])->middleware('throttle:3,1');
 Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1');
 Route::post('/feedback-public', [FeedbackController::class, 'storePublic'])->middleware('throttle:3,1');
 

@@ -105,7 +105,10 @@ async function api(path, options = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-    throw new Error(firstError || data.message || 'Terjadi kesalahan (' + res.status + ').');
+    const err = new Error(firstError || data.message || 'Terjadi kesalahan (' + res.status + ').');
+    err.data = data;
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
@@ -200,7 +203,7 @@ function formSuccess(form, msg) {
 }
 
 /* ================= Navigasi ================= */
-const authViews = ['login', 'register', 'forgot', 'reset'];
+const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
 const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
 const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan' };
@@ -358,7 +361,14 @@ $('#form-login').addEventListener('submit', async (e) => {
     state.token = data.token;
     localStorage.setItem('moneylog_token', data.token);
     enterApp(data.user);
-  } catch (err) { formError(form, err.message); setBusy(form, false); }
+  } catch (err) {
+    formError(form, err.message);
+    setBusy(form, false);
+    if (err.data && err.data.code === 'email_unverified') {
+      const btn = $('#login-resend');
+      if (btn) { btn.classList.remove('hidden'); btn.dataset.email = form.email.value; }
+    }
+  }
 });
 
 $('#form-2fa').addEventListener('submit', async (e) => {
@@ -394,6 +404,14 @@ $('#form-register').addEventListener('submit', async (e) => {
   try {
     const body = { ...Object.fromEntries(new FormData(form)), device_name: deviceName() };
     const data = await api('/register', { method: 'POST', body });
+    if (data.verification_required) {
+      // Verifikasi ketat: akun aktif setelah tautan di email diklik.
+      $('#verify-email').textContent = data.email || body.email;
+      form.reset();
+      setBusy(form, false);
+      showAuth('verify');
+      return;
+    }
     state.token = data.token;
     localStorage.setItem('moneylog_token', data.token);
     state.justRegistered = true;
@@ -420,6 +438,16 @@ $('#form-forgot').addEventListener('submit', async (e) => {
   } catch (err) { formError(form, err.message); }
   finally { setBusy(form, false); }
 });
+
+async function resendVerifyPublic(email) {
+  if (!email) return;
+  try {
+    await api('/email/resend-public', { method: 'POST', body: { email } });
+    toast('Tautan verifikasi dikirim ulang ke ' + email + '.');
+  } catch (err) { toast(err.message); }
+}
+$('#login-resend')?.addEventListener('click', (e) => resendVerifyPublic(e.currentTarget.dataset.email));
+$('#verify-resend')?.addEventListener('click', () => resendVerifyPublic($('#verify-email')?.textContent));
 
 $('#forgot-resend')?.addEventListener('click', async () => {
   const email = $('#forgot-done-email')?.textContent || '';
