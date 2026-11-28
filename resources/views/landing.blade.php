@@ -79,7 +79,7 @@
     </div>
   </div>
   <div class="phone" aria-hidden="true">
-    <div class="notch"><span>Selamat siang, Aan</span><span class="aman">Aman</span></div>
+    <div class="notch"><span>Selamat siang, Rani</span><span class="aman">Aman</span></div>
     <div class="mini-card">
       <div class="mc-top"><span>Bank · Tabungan</span><span class="mc-tag">DOMPET</span></div>
       <div class="mc-bal">Rp3.250.000</div>
