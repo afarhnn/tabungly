@@ -1538,7 +1538,8 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .tx-filter-row select, .tx-filter-row input { min-width: 0; width: 100%; }
   .tx-filter-row .tx-daterange { grid-column: 1 / -1; }
   #tx-count { white-space: nowrap; }
-  .report-stats .big-num { font-size: clamp(.92rem, 4.4vw, 1.25rem); }
+  .report-stats .card { padding: .8rem .65rem; }
+  .report-stats .big-num { font-size: .82rem; letter-spacing: -.01em; white-space: nowrap; }
   .bottomnav .nav-btn.add { background: #FF6B00; color: #1F1F1F; }
   #view-profile .menu-item::after { content: none; }
   .quick-actions { display: block; }
