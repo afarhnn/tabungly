@@ -1668,6 +1668,16 @@ function resetCategoryForm() {
   $('#cat-cancel-edit').classList.add('hidden');
 }
 /* Tombol "＋ Tambah kategori" per bagian (desain web): arah terisi awal. */
+$('#goal-add-btn')?.addEventListener('click', () => {
+  const form = $('#form-goal');
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  form.name.focus();
+});
+$('#rec-add-btn')?.addEventListener('click', () => {
+  const form = $('#form-recurring');
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  form.note.focus();
+});
 $$('#view-categories [data-add-cat]').forEach(btn => btn.addEventListener('click', () => {
   resetCategoryForm();
   const form = $('#form-category');
