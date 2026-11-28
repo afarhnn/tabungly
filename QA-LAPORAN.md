@@ -1,12 +1,12 @@
 # QA — Laporan Akhir MoneyLog (Tahap 1–4)
 
-Tanggal: 28 Nov 2026 · Branch: `polish/ui-qa` (dari main `96abbe1`) · **Belum digabung ke main, belum dideploy** — menunggu keputusan Sir.
+Tanggal: 28 Nov 2026 · Branch: `polish/ui-qa` (dari main `96abbe1`) · **PEMBARUAN RILIS (28 Nov 2026 sore): semua sisa temuan backend selesai dikerjakan, branch digabung ke main dan dideploy ke produksi — lihat `DEPLOY-LAPORAN.md`. Temuan tersisa: hanya QA-15 (sengaja tidak diubah).**
 Lingkungan uji: server dev (kode identik) + Firefox headless via WebDriver, akun QA khusus. Bukan Playwright/Chromium — harness WebDriver yang sudah terbukti di proyek ini dipakai sebagai pengganti setara; konsekuensinya Lighthouse tidak dijalankan (lihat bagian 4).
 
 ## 1. Ringkasan
 - Temuan: **18** — Kritis 0 · Tinggi 4 · Sedang 7 · Rendah 7.
 - Diperbaiki di frontend: **13** (QA-02 s.d. QA-15 kecuali QA-01 & QA-15-info).
-- Tersisa **5**, semuanya butuh backend: QA-01, QA-16, QA-17, QA-18 (+ QA-15 catatan info).
+- Tersisa **5**, semuanya butuh backend: QA-01, QA-16, QA-17, QA-18 (+ QA-15 catatan info). **→ Keempatnya SELESAI pada rilis QA sore harinya (cast tanggal Y-m-d, frekuensi daily/yearly + migrasi CHECK, skor parser bawaan ≥0,85, lang/id + locale id); bukti tes di DEPLOY-LAPORAN.md. Hasil gerbang akhir: apitest 45/45, apitest16b 8/8, e2e 127/127, qa_gap 31/31, qa_gap2 8/8, qa_fix_tests 34/34, uji tanggal 3 zona waktu lulus, audit akhir 43 layar 0 galat JS & 0 overflow.**
 - Konsol: **0 galat JS** di semua layar sebelum dan sesudah. Overflow horizontal: 0 di semua layar sesudah perbaikan (sebelumnya: landing HP 30px, kartu Laporan melebar 104px di dalam wadahnya).
 
 ## 2. Tabel perbaikan
@@ -42,7 +42,7 @@ Cakupan checklist yang tidak diuji otomatis dan alasannya: geser (swipe) antar t
 ## 4. Lighthouse
 Tidak dijalankan: lingkungan uji tidak memiliki Chromium/Playwright (harness proyek = Firefox + WebDriver). Pengganti yang terukur: waktu muat dingin `/app` di server dev lokal < 1 detik hingga interaktif pada sesi audit; 0 galat konsol; tidak ada gambar berukuran besar (aset = SVG + ikon font). Skor Lighthouse resmi tetap disarankan dijalankan sekali dari Chrome di laptop Sir sebelum rilis publik berikutnya — dicatat sebagai langkah lanjutan, bukan klaim.
 
-## 5. Butuh backend
+## 5. Butuh backend — SELESAI pada rilis QA (lihat DEPLOY-LAPORAN.md)
 1. **QA-01 (Tinggi) — Serialisasi tanggal.** Kolom tanggal (`transactions.date`, `goals.deadline`, `recurrings.next_run`, setoran) diserialkan sebagai instan UTC (`2026-11-27T17:00:00.000000Z` untuk tanggal 28 Nov) sehingga hari kalender bergeser di perangkat berzona selain Asia/Jakarta. Usulan: cast `'date' => 'date:Y-m-d'` (atau accessor `format('Y-m-d')`) pada model Transaction, SavingsGoal, GoalDeposit, RecurringTransaction — tanggal kalender bukan instan.
 2. **QA-16 (Tinggi) — Keyakinan Catat Cepat.** Kata kunci bawaan yang cocok persis ("ojol"→Transportasi, "kopi", "pulsa") mentok di keyakinan 0,70–0,75 < ambang simpan otomatis 0,8, sehingga frasa contoh di desain sendiri selalu berakhir sebagai draf. Usulan: kecocokan kata kunci bawaan (nominal + kategori pasti) diberi skor ≥0,85, atau ambang simpan otomatis diturunkan menjadi 0,7 khusus sumber `builtin`.
 3. **QA-18 (Tinggi) — Frekuensi berulang.** UI menawarkan Harian/Mingguan/Bulanan/Tahunan, API hanya menerima `weekly`/`monthly` (`RecurringController::validated`) dan model hanya memajukan dua itu. Usulan: terima `daily` (+1 hari) dan `yearly` (+1 tahun, hormati `day_of_month`) di validasi + `advance()`, atau — bila memang tidak didukung — hapus dua opsi itu dari formulir (keputusan produk; jangan biarkan seperti sekarang).
