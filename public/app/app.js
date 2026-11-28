@@ -2086,7 +2086,6 @@ function renderAi(data) {
 
 $('#btn-analyze').addEventListener('click', () => runAnalyze(false));
 $('#btn-reanalyze').addEventListener('click', () => runAnalyze(true));
-$('#ai-empty-cta')?.addEventListener('click', () => runAnalyze(false));
 $('#ai-month').addEventListener('change', loadSavedInsight);
 
 /* ================= Profil ================= */

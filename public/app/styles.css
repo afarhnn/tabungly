@@ -30,6 +30,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .muted { color: var(--muted); }
 .small { font-size: .82rem; }
 .error { color: var(--red); font-size: .9rem; }
@@ -1516,6 +1517,9 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (max-width: 1023.98px) {
   .hero-sisa .hs-bar-fill { background-image: none; }
   #form-quick .btn.primary { background: #FF6B00; color: #1F1F1F; border-color: transparent; box-shadow: none; }
+  /* QA-04: tombol aksi utama selalu oranye merek (token desain), bukan hitam. */
+  .btn.primary { background: #FF6B00; color: #1F1F1F; border-color: transparent; }
+  .btn.primary:active { background: #E05D00; }
   .bottomnav .nav-btn.add { background: #FF6B00; color: #1F1F1F; }
   #view-profile .menu-item::after { content: none; }
   .quick-actions { display: block; }
