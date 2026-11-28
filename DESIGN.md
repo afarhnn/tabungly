@@ -211,3 +211,7 @@ mengikuti desain (Beranda gap 24px, Profil 20px), hitungan tagihan
 kembali teks label polos, ikon navbar 20px, padding chip dipulihkan
 (reset Stitch diturunkan specificitasnya), backdrop redup aktif di HP.
 Service worker: `moneylog-v20`.
+
+## Stage 19 — Verifikasi email ketat (28 Nov 2026, commit 7196227, SW v21)
+
+Daftar → layar "Cek email kamu" (pola visual yang sama dengan panel lupa kata sandi: ikon amplop, alamat email tebal, tombol Kembali ke Masuk + Kirim ulang tautan). Login yang tertolak karena email belum terverifikasi menampilkan pesan kesalahan standar + tombol ghost "Kirim ulang tautan verifikasi" di bawah tombol Masuk. Tidak ada elemen visual baru di luar pola auth yang sudah ada.
