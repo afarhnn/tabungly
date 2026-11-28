@@ -75,7 +75,7 @@ class RecurringController extends Controller
             'type' => [$sometimes, Rule::in(['income', 'expense'])],
             'amount' => [$sometimes, 'integer', 'min:1'],
             'note' => ['nullable', 'string', 'max:255'],
-            'frequency' => [$sometimes, Rule::in(['weekly', 'monthly'])],
+            'frequency' => [$sometimes, Rule::in(['daily', 'weekly', 'monthly', 'yearly'])],
             'day_of_month' => ['nullable', 'integer', 'min:1', 'max:28'],
             'next_run' => [$sometimes, 'date'],
             'remind_days_before' => ['sometimes', 'integer', 'min:0', 'max:30'],
