@@ -46,6 +46,107 @@
     </aside>
     <div class="auth-main">
       <section id="view-login" class="card auth-card">
+      <div class="auth-web">
+<div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Half: Ink-Dark Brand Panel -->
+    <section aria-label="Tentang Tabungly" class="bg-on-surface text-card p-8 lg:p-12 flex flex-col justify-between gap-10">
+      <div class="flex items-center gap-3">
+        <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-headline-lg tracking-tight">
+          <span class="text-card" data-design-text-token="headline-lg">Tabung</span><span class="text-accent" data-brand="1">ly</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-8 max-w-md">
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-display-lg text-card text-balance" data-design-text-token="display-lg">
+            Catat uang semudah kirim chat
+          </h1>
+          <p class="font-body text-body-md text-primary-soft text-pretty" data-design-text-token="body-md">
+            Ketik seperti mengirim pesan singkat, Tabungly langsung merapikan kategori, dompet, dan arus kas bulananmu.
+          </p>
+        </div>
+
+        <!-- Glass Wallet Card Illustration -->
+        <div class="backdrop-blur-md bg-card/10 border border-border/25 rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">account_balance_wallet</span>
+              <span class="font-label text-label-lg text-card" data-design-text-token="label-lg">Dompet Utama · BCA</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-card/15 font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Aman</span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-body text-body-sm text-primary-soft" data-design-text-token="body-sm">Saldo tercatat</span>
+            <p class="font-headline text-display-lg text-card tabular-nums" data-design-text-token="display-lg">Rp3.250.000</p>
+          </div>
+
+          <div class="rounded-md bg-on-surface/60 border border-border/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-soft" data-design-text-token="mono-sm">“kopi susu 25rb”</span>
+            <span class="font-label text-label-sm text-primary-soft tabular-nums" data-design-text-token="label-sm">→ -Rp25.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Short Bullets -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-primary-soft">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Gratis selamanya</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tanpa koneksi bank</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Datamu tetap privat</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Half: Cream Form -->
+    <main class="bg-surface p-8 lg:p-12 flex items-center justify-center">
+      <div class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-8 flex flex-col gap-6">
+        <div class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Masuk ke Tabungly</h2>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Lanjutkan catatan keuangan harianmu.</p>
+        </div>
+
+        <form class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="login-email" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Email</label>
+            <input id="login-email" type="email" value="aan@moneylog.id" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="login-password" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Kata Sandi</label>
+              <a href="#lupa-sandi" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Lupa kata sandi?</a>
+            </div>
+            <div class="relative flex items-center">
+              <input id="login-password" type="password" value="rahasia123" placeholder="Masukkan kata sandi" class="w-full pl-3.5 pr-11 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+              <button type="button" aria-label="Tampilkan kata sandi" class="absolute right-2.5 w-8 h-8 rounded-sm flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="w-full py-3 px-4 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </button>
+        </form>
+
+        <p class="text-center font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Belum punya akun? <a href="#daftar" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Daftar</a>
+        </p>
+      </div>
+    </main>
+
+  </div>
+      </div>
         <h2>Masuk ke Tabungly</h2>
         <p class="auth-sub muted">Lanjutkan catatan keuangan harianmu.</p>
         <form id="form-login">
@@ -68,6 +169,110 @@
       </section>
 
       <section id="view-register" class="card auth-card hidden">
+      <div class="auth-web">
+<div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Half: Ink-Dark Brand Panel -->
+    <section aria-label="Tentang Tabungly" class="bg-on-surface text-card p-8 lg:p-12 flex flex-col justify-between gap-10">
+      <div class="flex items-center gap-3">
+        <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-headline-lg tracking-tight">
+          <span class="text-card" data-design-text-token="headline-lg">Tabung</span><span class="text-accent" data-brand="1">ly</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-8 max-w-md">
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-display-lg text-card text-balance" data-design-text-token="display-lg">
+            Catat uang semudah kirim chat
+          </h1>
+          <p class="font-body text-body-md text-primary-soft text-pretty" data-design-text-token="body-md">
+            Ketik seperti mengirim pesan singkat, Tabungly langsung merapikan kategori, dompet, dan arus kas bulananmu.
+          </p>
+        </div>
+
+        <!-- Glass Wallet Card Illustration -->
+        <div class="backdrop-blur-md bg-card/10 border border-border/25 rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">account_balance_wallet</span>
+              <span class="font-label text-label-lg text-card" data-design-text-token="label-lg">Dompet Utama · BCA</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-card/15 font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Aman</span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-body text-body-sm text-primary-soft" data-design-text-token="body-sm">Saldo tercatat</span>
+            <p class="font-headline text-display-lg text-card tabular-nums" data-design-text-token="display-lg">Rp3.250.000</p>
+          </div>
+
+          <div class="rounded-md bg-on-surface/60 border border-border/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-soft" data-design-text-token="mono-sm">“kopi susu 25rb”</span>
+            <span class="font-label text-label-sm text-primary-soft tabular-nums" data-design-text-token="label-sm">→ -Rp25.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Short Bullets -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-primary-soft">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Gratis selamanya</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tanpa koneksi bank</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Datamu tetap privat</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Half: Cream Form -->
+    <main class="bg-surface p-8 lg:p-12 flex items-center justify-center">
+      <div class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-8 flex flex-col gap-6">
+        <div class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Buat Akun Tabungly</h2>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Mulai rapikan arus kasmu dalam hitungan detik.</p>
+        </div>
+
+        <form class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="daftar-nama" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Nama Lengkap</label>
+            <input id="daftar-nama" type="text" placeholder="Contoh: Aan Pratama" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="daftar-email" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Email</label>
+            <input id="daftar-email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="daftar-password" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Kata Sandi</label>
+            <div class="relative flex items-center">
+              <input id="daftar-password" type="password" placeholder="Minimal 8 karakter" class="w-full pl-3.5 pr-11 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+              <button type="button" aria-label="Tampilkan kata sandi" class="absolute right-2.5 w-8 h-8 rounded-sm flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.</p>
+          </div>
+
+          <button type="button" class="w-full py-3 px-4 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Daftar gratis</span>
+          </button>
+        </form>
+
+        <p class="text-center font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Sudah punya akun? <a href="#masuk" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Masuk</a>
+        </p>
+      </div>
+    </main>
+
+  </div>
+      </div>
         <h2>Buat Akun Tabungly</h2>
         <p class="auth-sub muted">Mulai rapikan arus kasmu dalam hitungan detik.</p>
         <form id="form-register">
@@ -84,6 +289,97 @@
       </section>
 
       <section id="view-forgot" class="card auth-card hidden">
+      <div class="auth-web">
+<div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Half: Ink-Dark Brand Panel -->
+    <section aria-label="Tentang Tabungly" class="bg-on-surface text-card p-8 lg:p-12 flex flex-col justify-between gap-10">
+      <div class="flex items-center gap-3">
+        <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-headline-lg tracking-tight">
+          <span class="text-card" data-design-text-token="headline-lg">Tabung</span><span class="text-accent" data-brand="1">ly</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-8 max-w-md">
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-display-lg text-card text-balance" data-design-text-token="display-lg">
+            Catat uang semudah kirim chat
+          </h1>
+          <p class="font-body text-body-md text-primary-soft text-pretty" data-design-text-token="body-md">
+            Ketik seperti mengirim pesan singkat, Tabungly langsung merapikan kategori, dompet, dan arus kas bulananmu.
+          </p>
+        </div>
+
+        <!-- Glass Wallet Card Illustration -->
+        <div class="backdrop-blur-md bg-card/10 border border-border/25 rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">account_balance_wallet</span>
+              <span class="font-label text-label-lg text-card" data-design-text-token="label-lg">Dompet Utama · BCA</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-card/15 font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Aman</span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-body text-body-sm text-primary-soft" data-design-text-token="body-sm">Saldo tercatat</span>
+            <p class="font-headline text-display-lg text-card tabular-nums" data-design-text-token="display-lg">Rp3.250.000</p>
+          </div>
+
+          <div class="rounded-md bg-on-surface/60 border border-border/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-soft" data-design-text-token="mono-sm">“kopi susu 25rb”</span>
+            <span class="font-label text-label-sm text-primary-soft tabular-nums" data-design-text-token="label-sm">→ -Rp25.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Short Bullets -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-primary-soft">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Gratis selamanya</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tanpa koneksi bank</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Datamu tetap privat</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Half: Cream Form -->
+    <main class="bg-surface p-8 lg:p-12 flex items-center justify-center">
+      <div class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-8 flex flex-col gap-6">
+        <a href="#masuk" class="inline-flex items-center gap-1.5 font-label text-label-lg text-on-surface-muted hover:text-on-surface w-fit">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Kembali ke Masuk</span>
+        </a>
+
+        <div class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Lupa kata sandi?</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Masukkan alamat email yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandimu.
+          </p>
+        </div>
+
+        <form class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="reset-email" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Email</label>
+            <input id="reset-email" type="email" value="aan@moneylog.id" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+
+          <button type="button" class="w-full py-3 px-4 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Kirim tautan</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+  </div>
+      </div>
         <p class="auth-back"><a href="#" data-nav="login">← Kembali ke Masuk</a></p>
         <h2>Lupa kata sandi?</h2>
         <p class="auth-sub muted">Masukkan alamat email yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandimu.</p>
@@ -104,6 +400,94 @@
       </section>
 
       <section id="view-verify" class="card auth-card hidden">
+      <div class="auth-web">
+<div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Half: Ink-Dark Brand Panel -->
+    <section aria-label="Tentang Tabungly" class="bg-on-surface text-card p-8 lg:p-12 flex flex-col justify-between gap-10">
+      <div class="flex items-center gap-3">
+        <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-headline-lg tracking-tight">
+          <span class="text-card" data-design-text-token="headline-lg">Tabung</span><span class="text-accent" data-brand="1">ly</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-8 max-w-md">
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-display-lg text-card text-balance" data-design-text-token="display-lg">
+            Catat uang semudah kirim chat
+          </h1>
+          <p class="font-body text-body-md text-primary-soft text-pretty" data-design-text-token="body-md">
+            Ketik seperti mengirim pesan singkat, Tabungly langsung merapikan kategori, dompet, dan arus kas bulananmu.
+          </p>
+        </div>
+
+        <!-- Glass Wallet Card Illustration -->
+        <div class="backdrop-blur-md bg-card/10 border border-border/25 rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">account_balance_wallet</span>
+              <span class="font-label text-label-lg text-card" data-design-text-token="label-lg">Dompet Utama · BCA</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-card/15 font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Aman</span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="font-body text-body-sm text-primary-soft" data-design-text-token="body-sm">Saldo tercatat</span>
+            <p class="font-headline text-display-lg text-card tabular-nums" data-design-text-token="display-lg">Rp3.250.000</p>
+          </div>
+
+          <div class="rounded-md bg-on-surface/60 border border-border/20 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="font-mono text-mono-sm text-primary-soft" data-design-text-token="mono-sm">“kopi susu 25rb”</span>
+            <span class="font-label text-label-sm text-primary-soft tabular-nums" data-design-text-token="label-sm">→ -Rp25.000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Short Bullets -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-primary-soft">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Gratis selamanya</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tanpa koneksi bank</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Datamu tetap privat</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Half: Cream Success State -->
+    <main class="bg-surface p-8 lg:p-12 flex items-center justify-center">
+      <div class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-8 flex flex-col items-center text-center gap-6">
+        <div class="w-16 h-16 rounded-full bg-success-soft text-success flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">mark_email_read</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Cek email kamu</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Tautan atur ulang kata sandi sudah dikirim ke <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">aan@moneylog.id</span>. Periksa kotak masuk atau folder spam.
+          </p>
+        </div>
+
+        <div class="w-full flex flex-col gap-3">
+          <button type="button" class="w-full py-3 px-4 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Kembali ke Masuk</span>
+          </button>
+          <button type="button" class="w-full py-2.5 px-4 rounded-md bg-surface-soft border border-border font-label text-label-lg text-on-surface hover:bg-primary-soft">
+            <span data-design-text-token="label-lg">Kirim ulang tautan</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+      </div>
         <div class="empty-ic">✉</div>
         <h2>Cek email kamu</h2>
         <p class="auth-sub muted">Kami sudah mengirim tautan verifikasi ke <strong id="verify-email">email Anda</strong>. Klik tautan itu untuk mengaktifkan akunmu, lalu masuk. Periksa juga folder spam bila belum terlihat.</p>
@@ -4377,6 +4761,99 @@
 
   <!-- Command bar Ctrl+K (Stage 15) -->
   <div id="cmdk" class="cmdk-overlay hidden" role="dialog" aria-label="Cari atau catat">
+<div class="cmdk-web w-full items-start justify-center px-4">
+      <div role="dialog" aria-modal="true" aria-label="Bilah Perintah Catat Cepat" class="w-full max-w-xl bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 shadow-xl overflow-hidden">
+
+        <!-- Search-like Command Input -->
+        <div class="p-4 border-b border-border flex flex-col gap-3">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-primary absolute left-3.5 pointer-events-none" aria-hidden="true">bolt</span>
+            <input id="cmd-input" type="text" value="kopi 18rb" aria-label="Ketik transaksi atau perintah" class="w-full pl-11 pr-16 py-3 rounded-lg bg-surface-soft border border-primary text-title-md font-body text-on-surface focus:bg-card focus:ring-2 focus:ring-primary/30 outline-none">
+            <span class="absolute right-3 px-2 py-0.5 rounded-sm bg-card border border-border font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Ctrl K</span>
+          </div>
+
+          <!-- Live Parse Chips (each clickable to change) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="chip-type" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-soft text-error font-label text-label-sm border border-error/20 hover:opacity-85 transition-opacity">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_upward</span>
+              <span data-design-text-token="label-sm">Keluar</span>
+            </button>
+            <button type="button" id="chip-amount" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm border border-border hover:bg-accent/30 transition-colors tabular-nums">
+              <span data-design-text-token="label-sm">Rp18.000</span>
+            </button>
+            <button type="button" id="chip-category" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-soft text-on-surface font-label text-label-sm border border-border hover:bg-primary-soft transition-colors">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">restaurant</span>
+              <span data-design-text-token="label-sm">Makan &amp; Minum</span>
+            </button>
+            <button type="button" id="chip-wallet" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-soft text-on-surface font-label text-label-sm border border-border hover:bg-primary-soft transition-colors">
+              <span class="material-symbols-outlined text-[14px] text-on-surface-muted" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-sm">Tunai</span>
+            </button>
+          </div>
+
+          <!-- Keyboard Hint -->
+          <div class="flex items-center justify-between text-body-sm text-on-surface-muted">
+            <span data-design-text-token="body-sm">Enter untuk simpan · Esc untuk batal</span>
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Siap disimpan</span>
+          </div>
+        </div>
+
+        <!-- Lists: Sering dicatat & Aksi cepat -->
+        <div class="p-3 flex flex-col gap-3 max-h-[420px]">
+          <!-- Sering dicatat -->
+          <div class="flex flex-col gap-1">
+            <p class="px-2.5 py-1 font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Sering dicatat</p>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">local_cafe</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Kopi Susu</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">Rp18.000 · Tunai</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">lunch_dining</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nasi Padang</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">Rp25.000 · GoPay</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">two_wheeler</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Ojek Online</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">Rp15.000 · GoPay</span>
+            </button>
+          </div>
+
+          <!-- Aksi cepat -->
+          <div class="flex flex-col gap-1 pt-2 border-t border-border">
+            <p class="px-2.5 py-1 font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Aksi cepat</p>
+            <button type="button" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">swap_horiz</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Pindah Saldo</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">G P</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">flag</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Buat Target</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">G T</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-surface-soft transition-colors text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">bar_chart</span>
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Buka Laporan</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">G L</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="cmdk-box">
       <div class="cmdk-input-row">
         <span class="cmdk-bolt">⚡</span>

@@ -6270,3 +6270,202 @@ function initProfWeb() {
     catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
   });
 }
+
+/* ===== Auth Web (salinan Stitch): sambungan formulir ===== */
+function authWebInputs(viewId) {
+  const sec = document.getElementById(viewId);
+  const web = sec?.querySelector('.auth-web');
+  if (!web) return { web: null, inputs: [] };
+  return { web, inputs: [...web.querySelectorAll('input')] };
+}
+function bindAuthWeb() {
+  if (!isDesktop()) return;
+  /* Masuk */
+  {
+    const { web, inputs } = authWebInputs('view-login');
+    if (web) {
+      const email = inputs.find(i => i.type === 'email');
+      const pass = inputs.find(i => i.type === 'password');
+      const submit = [...web.querySelectorAll('button')].find(b => b.textContent.trim() === 'Masuk');
+      const go = () => {
+        const f = $('#form-login');
+        if (!f) return;
+        f.elements.email.value = email?.value || '';
+        f.elements.password.value = pass?.value || '';
+        f.requestSubmit();
+      };
+      if (submit) submit.addEventListener('click', (e) => { e.preventDefault(); go(); });
+      [email, pass].forEach(i => i && i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }));
+      const eye = [...web.querySelectorAll('button')].find(b => /visibility/.test(b.querySelector('.material-symbols-outlined')?.textContent || ''));
+      if (eye && pass) eye.addEventListener('click', () => { pass.type = pass.type === 'password' ? 'text' : 'password'; });
+      [...web.querySelectorAll('a, button')].forEach(b => {
+        if (/Lupa kata sandi/.test(b.textContent)) b.addEventListener('click', (e) => { e.preventDefault(); showAuth('forgot'); });
+        if (b.textContent.trim() === 'Daftar') b.addEventListener('click', (e) => { e.preventDefault(); showAuth('register'); });
+      });
+    }
+  }
+  /* Daftar */
+  {
+    const { web, inputs } = authWebInputs('view-register');
+    if (web) {
+      const name = inputs.find(i => i.type === 'text');
+      const email = inputs.find(i => i.type === 'email');
+      const passes = inputs.filter(i => i.type === 'password');
+      const submit = [...web.querySelectorAll('button')].find(b => /Daftar/.test(b.textContent));
+      const go = () => {
+        const f = $('#form-register');
+        if (!f) return;
+        f.elements.name.value = name?.value || '';
+        f.elements.email.value = email?.value || '';
+        f.elements.password.value = passes[0]?.value || '';
+        if (f.elements.password_confirmation) f.elements.password_confirmation.value = passes[1]?.value || passes[0]?.value || '';
+        f.requestSubmit();
+      };
+      if (submit) submit.addEventListener('click', (e) => { e.preventDefault(); go(); });
+      inputs.forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } }));
+      [...web.querySelectorAll('a, button')].forEach(b => {
+        if (b.textContent.trim() === 'Masuk') b.addEventListener('click', (e) => { e.preventDefault(); showAuth('login'); });
+      });
+    }
+  }
+  /* Lupa kata sandi */
+  {
+    const { web, inputs } = authWebInputs('view-forgot');
+    if (web) {
+      const email = inputs.find(i => i.type === 'email');
+      const submit = [...web.querySelectorAll('button')].find(b => /Kirim tautan/.test(b.textContent));
+      const go = () => {
+        const f = $('#form-forgot');
+        if (!f) return;
+        f.elements.email.value = email?.value || '';
+        f.requestSubmit();
+      };
+      if (submit) submit.addEventListener('click', (e) => { e.preventDefault(); go(); });
+      if (email) email.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      [...web.querySelectorAll('a, button')].forEach(b => {
+        if (/Kembali|Masuk/.test(b.textContent) && b !== submit) b.addEventListener('click', (e) => { e.preventDefault(); showAuth('login'); });
+      });
+    }
+  }
+  /* Cek email */
+  {
+    const { web } = authWebInputs('view-verify');
+    if (web) {
+      const resend = [...web.querySelectorAll('button')].find(b => /Kirim ulang/.test(b.textContent));
+      if (resend) resend.addEventListener('click', () => $('#verify-resend')?.click());
+      const back = [...web.querySelectorAll('button')].find(b => /Kembali ke Masuk/.test(b.textContent));
+      if (back) back.addEventListener('click', () => showAuth('login'));
+      const sync = () => {
+        const src = $('#verify-email')?.textContent;
+        const dst = [...web.querySelectorAll('strong, span, p')].find(el => /@/.test(el.textContent) && el.children.length === 0);
+        if (src && dst && !/email Anda/.test(src)) dst.textContent = src;
+      };
+      new MutationObserver(sync).observe($('#verify-email'), { childList: true, characterData: true, subtree: true });
+      sync();
+    }
+  }
+  /* 2FA: tampilkan formulir kode lama sebagai kartu melayang di web */
+  const tf = $('#form-2fa');
+  if (tf) new MutationObserver(() => {
+    tf.classList.toggle('web-show', !tf.classList.contains('hidden') && isDesktop());
+  }).observe(tf, { attributes: true, attributeFilter: ['class'] });
+}
+
+/* ===== Cmdk Web (salinan Stitch): sambungan ke logika cmdk yang ada ===== */
+let cmdkWebInit = false;
+function initCmdkWeb() {
+  if (cmdkWebInit) return;
+  cmdkWebInit = true;
+  const web = document.querySelector('.cmdk-web');
+  const old = $('#cmdk-input');
+  if (!web || !old) return;
+  const input = web.querySelector('input');
+  if (input) {
+    input.addEventListener('input', () => {
+      old.value = input.value;
+      old.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        old.value = input.value;
+        old.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      }
+      if (e.key === 'Escape') { e.preventDefault(); closeCmdk(); }
+      if (!input.value && e.key.toLowerCase() === 'g') { old.value = ''; old.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true, cancelable: true })); }
+      if (!input.value && ['p', 't', 'l'].includes(e.key.toLowerCase())) { old.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, bubbles: true, cancelable: true })); }
+    });
+  }
+  const draftObs = new MutationObserver(() => paintCmdkWebChips(web));
+  const draftEl = $('#cmdk-draft');
+  if (draftEl) draftObs.observe(draftEl, { childList: true, attributes: true, attributeFilter: ['class'] });
+  const freqObs = new MutationObserver(() => paintCmdkWebFreq(web));
+  const freqEl = $('#cmdk-freq');
+  if (freqEl) freqObs.observe(freqEl, { childList: true });
+  [...web.querySelectorAll('button, a')].forEach(b => {
+    const t = b.textContent;
+    if (/Pindah Saldo/.test(t)) b.addEventListener('click', () => cmdkAction('transfer'));
+    if (/Buat Target/.test(t)) b.addEventListener('click', () => cmdkAction('goal'));
+    if (/Buka Laporan/.test(t)) b.addEventListener('click', () => cmdkAction('report'));
+  });
+  const cmdkEl = $('#cmdk');
+  if (cmdkEl) new MutationObserver(() => {
+    if (!cmdkEl.classList.contains('hidden') && isDesktop()) {
+      if (input) { input.value = old.value || ''; setTimeout(() => input.focus(), 30); }
+      paintCmdkWebFreq(web);
+    }
+  }).observe(cmdkEl, { attributes: true, attributeFilter: ['class'] });
+}
+function paintCmdkWebChips(web) {
+  const d = state.cmdkDraft;
+  const statusEl = [...web.querySelectorAll('span')].find(el => /Siap disimpan|Kurang yakin/.test(el.textContent));
+  if (!d) { if (statusEl) statusEl.textContent = 'Siap disimpan'; return; }
+  const amtProbe = [...web.querySelectorAll('button')].find(b => [...b.querySelectorAll('span')].some(x => x.children.length === 0 && /^Rp[\d.]+$/.test(x.textContent.trim())));
+  const rowBtns = amtProbe ? [...amtProbe.parentElement.querySelectorAll(':scope > button')] : [];
+  const [typeChip, amtChip, catChip, walChip] = rowBtns;
+  const cat = state.categories.find(c => c.id === d.category_id);
+  const wal = state.wallets.find(w => w.id === d.wallet_id);
+  const setText = (chip, val) => {
+    if (!chip || val === undefined || val === null) return;
+    const leaf = [...chip.querySelectorAll('span')].filter(x => x.children.length === 0 && !x.classList.contains('material-symbols-outlined')).pop() || chip;
+    leaf.textContent = val;
+  };
+  setText(typeChip, d.type === 'income' ? 'Masuk' : 'Keluar');
+  setText(amtChip, fmtRp(d.amount));
+  setText(catChip, cat ? cat.name : 'Lainnya');
+  setText(walChip, wal ? wal.name : '');
+  if (statusEl) statusEl.textContent = Number(d.confidence) >= 0.8 ? 'Siap disimpan' : 'Kurang yakin — cek lagi ya';
+}
+function paintCmdkWebFreq(web) {
+  const head = [...web.querySelectorAll('p')].find(p => p.textContent.trim().toLowerCase() === 'sering dicatat');
+  if (!head || !state.cmdkFreq) return;
+  const section = head.parentElement;
+  if (!section.dataset.tpl) {
+    const row = [...section.children].find(c => c.tagName === 'BUTTON');
+    section.dataset.tpl = row ? row.outerHTML : '';
+  }
+  if (!section.dataset.tpl) return;
+  [...section.querySelectorAll(':scope > button')].forEach(b => b.remove());
+  state.cmdkFreq.forEach(txt => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = section.dataset.tpl;
+    const row = tmp.firstElementChild;
+    if (!row) return;
+    const m = txt.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)(jt|rb)$/);
+    const nameEl = [...row.querySelectorAll('span')].find(x => x.children.length === 0 && !x.classList.contains('material-symbols-outlined') && !/Rp/.test(x.textContent));
+    const amtEl = [...row.querySelectorAll('span')].filter(x => /Rp/.test(x.textContent)).pop();
+    if (m) {
+      if (nameEl) nameEl.textContent = m[1].replace(/\b\w/g, ch => ch.toUpperCase());
+      const val = parseFloat(m[2].replace(',', '.')) * (m[3] === 'jt' ? 1000000 : 1000);
+      if (amtEl) amtEl.textContent = fmtRp(Math.round(val));
+    } else if (nameEl) nameEl.textContent = txt;
+    row.addEventListener('click', () => {
+      const input = web.querySelector('input');
+      const old = $('#cmdk-input');
+      if (input && old) { input.value = txt; old.value = txt; old.dispatchEvent(new Event('input', { bubbles: true })); input.focus(); }
+    });
+    section.appendChild(row);
+  });
+}
+document.addEventListener('DOMContentLoaded', () => { bindAuthWeb(); initCmdkWeb(); });
+if (document.readyState !== 'loading') { bindAuthWeb(); initCmdkWeb(); }

@@ -2332,3 +2332,45 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .profile-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
   .profile-web select { width: auto; }
 }
+
+/* Auth + Cmdk web (salinan Stitch) */
+.auth-web, .cmdk-web { display: none; }
+@media (min-width: 1024px) {
+  .auth-web { display: block; }
+  #view-login, #view-register, #view-forgot, #view-verify, #view-reset { max-width: none; margin: 0; padding: 0; }
+  #view-login > *:not(.auth-web), #view-register > *:not(.auth-web), #view-forgot > *:not(.auth-web), #view-verify > *:not(.auth-web) { display: none !important; }
+  .cmdk-web { display: flex; }
+  #cmdk .cmdk-box { display: none; }
+  .auth-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
+  /* Toast gaya desain web: pil gelap kanan atas + ikon cek + aksi */
+  #toast {
+    top: 84px; bottom: auto; right: 28px; left: auto; transform: none;
+    background: #0A3D33; border-radius: 9999px; padding: 12px 20px 12px 14px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 16px 40px -12px rgba(10, 61, 51, .5);
+  }
+  #toast::before {
+    content: 'check_circle'; font-family: 'Material Symbols Outlined'; font-size: 22px;
+    color: #34A853; background: rgba(52, 168, 83, .18); border-radius: 9999px; padding: 3px;
+  }
+  #toast .toast-action { color: #34A853; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+}
+@media (min-width: 1024px) {
+  .auth-main { max-width: none !important; width: 100%; padding: 0 !important; margin: 0 !important; }
+  #view-login, #view-register, #view-forgot, #view-verify, #view-reset {
+    width: 100% !important; max-width: none !important; background: transparent !important;
+    box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+  }
+}
+@media (min-width: 1024px) {
+  .auth-visual { display: none !important; }
+  .auth-shell { display: block !important; width: 100%; }
+  .auth-wrap:not(.hidden) { display: block !important; padding: 0 !important; }
+}
+@media (min-width: 1024px) {
+  #form-2fa.web-show {
+    display: block !important; position: fixed; z-index: 97; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); width: min(440px, 92vw);
+    background: #fff; border: 1px solid #D8E3DF; border-radius: 24px; padding: 28px;
+    box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
+  }
+}
