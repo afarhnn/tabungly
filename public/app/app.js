@@ -751,6 +751,8 @@ function walletChipLabel(type) {
   return { tunai: 'Dompet', ewallet: 'Privat', bank: 'Manual' }[type] || 'Manual';
 }
 function renderHomeCarousel() {
+  const wm = document.getElementById('wallet-month');
+  if (wm) wm.textContent = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   const hero = $('#home-wallet');
   const dots = state.wallets.map((_, i) =>
     `<span class="wallet-dot ${i === 0 ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant'} h-1.5 rounded-full transition-colors"></span>`).join('')
@@ -788,7 +790,8 @@ function renderHomeCarousel() {
   $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
   const scroller = $('#wallet-carousel');
   scroller?.addEventListener('scroll', () => {
-    const step = (scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth) + 20;
+    const wcCards = scroller.querySelectorAll('.wc-card');
+    const step = wcCards.length > 1 ? (wcCards[1].offsetLeft - wcCards[0].offsetLeft) : ((wcCards[0]?.offsetWidth || scroller.clientWidth) + 20);
     const idx = Math.round(scroller.scrollLeft / step);
     hero.querySelectorAll('.wallet-dot').forEach((d, i) => {
       d.className = 'wallet-dot rounded-full transition-colors ' + (i === idx ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant');
