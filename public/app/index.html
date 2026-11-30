@@ -1192,17 +1192,22 @@
 
       
 
-      <div class="fitur-head">
+      <div class="fitur-card">
+        <div class="fitur-head">
           <h3>Fitur Aplikasi</h3>
           <button type="button" id="fitur-all" data-qa="all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
         </div>
-        <div class="quick-actions stitch px-4">
-        <div class="grid grid-cols-5 gap-1.5 items-start">
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Masuk</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Keluar</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Lainnya</span></button>
+        <div class="quick-actions">
+          <div class="fitur-grid">
+            <button class="fitur-tile" type="button" data-qa="income"><span class="fitur-ic"><span class="material-symbols-outlined">south_west</span></span><span class="fitur-label">Masuk</span></button>
+            <button class="fitur-tile" type="button" data-qa="expense"><span class="fitur-ic"><span class="material-symbols-outlined">north_east</span></span><span class="fitur-label">Keluar</span></button>
+            <button class="fitur-tile" type="button" data-nav="recurring"><span class="fitur-ic"><span class="material-symbols-outlined">autorenew</span></span><span class="fitur-label">Berulang</span></button>
+            <button class="fitur-tile" type="button" data-nav="goals"><span class="fitur-ic"><span class="material-symbols-outlined">flag</span></span><span class="fitur-label">Target</span></button>
+            <button class="fitur-tile" type="button" data-nav="tx"><span class="fitur-ic"><span class="material-symbols-outlined">receipt_long</span></span><span class="fitur-label">Transaksi</span></button>
+            <button class="fitur-tile" type="button" data-qa="report"><span class="fitur-ic"><span class="material-symbols-outlined">bar_chart</span></span><span class="fitur-label">Laporan</span></button>
+            <button class="fitur-tile" type="button" data-qa="ai"><span class="fitur-ic"><span class="material-symbols-outlined">auto_awesome</span></span><span class="fitur-label">Analisis AI</span></button>
+            <button class="fitur-tile" type="button" data-qa="all"><span class="fitur-ic"><span class="material-symbols-outlined">grid_view</span></span><span class="fitur-label">Lainnya</span></button>
+          </div>
         </div>
       </div>
         <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">

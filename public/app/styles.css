@@ -2543,3 +2543,31 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (max-width: 1023.98px) {
   .home-hero #home-wallet > section { row-gap: 0; }
 }
+
+/* Fitur Aplikasi persis acuan My Tel-U (permintaan Sir, 30 Nov 2026): kartu putih + ubin kotak berbingkai 4 kolom */
+@media (max-width: 1023.98px) {
+  .fitur-card {
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 24px;
+    padding: 18px 16px 16px; margin: 0 16px;
+    box-shadow: 0 12px 28px -14px rgba(11, 36, 32, .12);
+  }
+  .fitur-card .fitur-head { padding: 0 0 14px; }
+  .fitur-card .quick-actions { padding: 0; }
+  .fitur-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+  .fitur-tile {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: none; border: 0; padding: 0; cursor: pointer; min-width: 0;
+    font-family: var(--sans);
+  }
+  .fitur-ic {
+    width: 100%; aspect-ratio: 1.12; max-height: 66px;
+    background: #FFFFFF; border: 1px solid #E3EAE6; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: #0F5D4E; box-shadow: 0 3px 10px -4px rgba(11, 36, 32, .08);
+  }
+  .fitur-ic .material-symbols-outlined { font-size: 27px; }
+  .fitur-tile:active .fitur-ic { background: #F1F5F3; }
+  .fitur-label { font-size: 12px; font-weight: 600; color: #0F172A; text-align: center; line-height: 1.25; }
+  /* Kartu geser mengintip kartu berikutnya seperti acuan */
+  .home-hero #wallet-carousel .wc-card { flex-basis: 86%; }
+}
