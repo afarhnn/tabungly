@@ -2769,3 +2769,37 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     min-height: 48px; padding: 0 12px; width: 100%;
   }
 }
+
+/* Revisi web Sir (30 Nov 2026): topbar melebar penuh mengikuti layar, kaca cair mengalir ala iOS
+   di kartu web + latar ambient bergerak pelan, tab Target/Berulang web dihapus (fitur mandiri),
+   panel Profil tertanam (Preferensi/Notifikasi/AI/Bantuan sekelompok Data akun) */
+@media (min-width: 1024px) {
+  body { background: linear-gradient(160deg, #F7FBF8 0%, #EAF5EE 55%, #E0F1E6 100%); background-attachment: fixed; }
+  .desk-head {
+    max-width: none;
+    background: rgba(255, 255, 255, .62);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+  }
+  .sidebar {
+    background: rgba(255, 255, 255, .6);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+  [class*="bg-card/75"][class*="rounded-lg"],
+  [class*="bg-card/80"][class*="rounded-lg"],
+  [class*="bg-card/70"][class*="rounded-lg"] {
+    background-color: rgba(255, 255, 255, .55) !important;
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border-color: rgba(255, 255, 255, .85) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(15, 93, 78, .04), 0 20px 40px -18px rgba(15, 93, 78, .28) !important;
+  }
+  .web-bg > div { animation: webDrift 26s ease-in-out infinite alternate; }
+  .web-bg > div:nth-child(2) { animation-duration: 32s; animation-delay: -8s; }
+  .web-bg > div:nth-child(3) { animation-duration: 38s; animation-delay: -16s; }
+  @keyframes webDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 30px) scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .web-bg > div { animation: none; } }
+  [role="tablist"][aria-label="Tab Target dan Berulang"] { display: none !important; }
+  .web-embedded { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+}

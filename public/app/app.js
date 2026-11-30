@@ -254,6 +254,10 @@ function showApp(view) {
   // Stage 15: di desktop, formulir/detail tampil sebagai panel melayang
   // di atas tampilan asalnya (underlay tetap terlihat).
   const desk = isDesktop();
+  if (desk) {
+    const pm = { 'settings-preferences': 'preferensi', 'settings-notifications': 'notifikasi', 'settings-ai': 'ai', feedback: 'bantuan' };
+    if (pm[view]) { state.pendingProfPanel = pm[view]; view = 'profile'; }
+  }
   const panelOn = desk || view === 'tx-form';
   if (panelOn && PANEL_VIEWS.includes(view) && state.view && !PANEL_VIEWS.includes(state.view)) {
     state.deskUnder = state.view;
@@ -5996,6 +6000,7 @@ async function paintProfileWeb() {
   const root = document.querySelector('.profile-web');
   if (!root || !state.user) return;
   initProfWeb();
+  if (state.pendingProfPanel) { setProfPanel(state.pendingProfPanel); state.pendingProfPanel = null; }
   const u = state.user;
   const slot = root.querySelector('[data-avatar-slot]');
   if (slot) { slot.classList.add('web-avatar'); setAvatar(slot, u); slot.style.width = '96px'; slot.style.height = '96px'; slot.style.fontSize = '32px'; slot.style.margin = '0 auto'; }
@@ -6223,6 +6228,28 @@ function initProfWeb() {
       </div>
     </section>`;
     col.appendChild(privPanel);
+    if (isDesktop()) {
+      const embed = (key, title, srcEl) => {
+        if (!srcEl) return;
+        const p = document.createElement('div');
+        p.dataset.profPanel = key;
+        p.style.display = 'none';
+        const sec = document.createElement('section');
+        sec.className = 'bg-card/80 backdrop-blur-xl border border-border rounded-lg p-6 flex flex-col gap-5';
+        const h = document.createElement('h2');
+        h.className = 'font-headline text-headline-md text-on-surface';
+        h.textContent = title;
+        sec.appendChild(h);
+        srcEl.classList.add('web-embedded');
+        sec.appendChild(srcEl);
+        p.appendChild(sec);
+        col.appendChild(p);
+      };
+      embed('preferensi', 'Preferensi', document.querySelector('#view-settings-preferences .card'));
+      embed('notifikasi', 'Notifikasi', document.querySelector('#view-settings-notifications .card'));
+      embed('ai', 'Pengaturan AI', document.querySelector('#view-settings-ai .card'));
+      embed('bantuan', 'Bantuan', document.querySelector('#form-feedback'));
+    }
     dataPanel.querySelector('#web-prof-save').addEventListener('click', async () => {
       const name = dataPanel.querySelector('#web-prof-name').value.trim();
       const email = dataPanel.querySelector('#web-prof-email').value.trim();
@@ -6252,10 +6279,10 @@ function initProfWeb() {
         }
         else if (t === 'Keamanan') setProfPanel('security');
         else if (t === 'Data & Privasi') setProfPanel('privasi');
-        else if (t === 'Preferensi') showApp('settings-preferences');
-        else if (t === 'Notifikasi') showApp('settings-notifications');
-        else if (t === 'Pengaturan AI') showApp('settings-ai');
-        else if (t === 'Bantuan') showApp('feedback');
+        else if (t === 'Preferensi') setProfPanel('preferensi');
+        else if (t === 'Notifikasi') setProfPanel('notifikasi');
+        else if (t === 'Pengaturan AI') setProfPanel('ai');
+        else if (t === 'Bantuan') setProfPanel('bantuan');
       });
     });
   }
