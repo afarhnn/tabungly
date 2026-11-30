@@ -300,6 +300,7 @@ function showApp(view) {
   if (view === 'settings-preferences' || view === 'settings-notifications') loadPrefsView();
   if (view === 'settings-ai') loadAiSettings();
   if (view === 'settings-security') loadSecurity();
+  if (view === 'profile' && isDesktop()) paintProfileWeb();
   closeBell();
 }
 
@@ -5921,4 +5922,351 @@ function initCatsWeb() {
       delB.disabled = false;
     });
   }
+}
+
+/* ===== Profil & Pengaturan Web (salinan Stitch): data + interaksi ===== */
+let profWebInit = false;
+let profPanel = 'security';
+
+function profRightCol() {
+  const root = document.querySelector('.profile-web');
+  if (!root) return null;
+  const h = [...root.querySelectorAll('h2')].find(x => /Ubah Kata Sandi/.test(x.textContent));
+  let el = h;
+  while (el && el.parentElement && !el.parentElement.classList.contains('profile-web') && el.parentElement.children.length < 3) el = el.parentElement;
+  return el ? el.parentElement : null;
+}
+function profMenuRoot() {
+  const root = document.querySelector('.profile-web');
+  if (!root) return null;
+  const b = [...root.querySelectorAll('button, a')].find(x => x.textContent.trim() === 'Keamanan');
+  return b ? b.parentElement : null;
+}
+function setProfPanel(name) {
+  profPanel = name;
+  const col = profRightCol();
+  if (!col) return;
+  [...col.children].forEach(ch => {
+    if (ch.dataset && ch.dataset.profPanel) ch.style.display = ch.dataset.profPanel === name ? '' : 'none';
+    else if (!ch.id || ch.id !== 'prof-extra-panels') ch.style.display = name === 'security' ? '' : 'none';
+  });
+  const menu = profMenuRoot();
+  if (menu) [...menu.querySelectorAll('button, a')].forEach(b => {
+    const t = b.textContent.trim();
+    const map = { 'Data akun': 'data', 'Keamanan': 'security', 'Data & Privasi': 'privasi' };
+    const on = map[t] === name;
+    b.style.background = on ? '#B6F2D7' : 'transparent';
+    b.style.border = '0';
+    b.style.color = on ? '#0B2E27' : '';
+    b.style.fontWeight = on ? '700' : '';
+  });
+}
+async function paintProfileWeb() {
+  if (!isDesktop()) return;
+  const root = document.querySelector('.profile-web');
+  if (!root || !state.user) return;
+  initProfWeb();
+  const u = state.user;
+  const slot = root.querySelector('[data-avatar-slot]');
+  if (slot) { slot.classList.add('web-avatar'); setAvatar(slot, u); slot.style.width = '96px'; slot.style.height = '96px'; slot.style.fontSize = '32px'; slot.style.margin = '0 auto'; }
+  const nameEl = [...root.querySelectorAll('h2, h3, p')].find(el => el.children.length === 0 && el.textContent.trim() === 'Aan');
+  if (nameEl) nameEl.textContent = u.name;
+  const emailEl = [...root.querySelectorAll('span, p')].find(el => /@/.test(el.textContent) && el.children.length === 0);
+  if (emailEl) emailEl.textContent = u.email;
+  const verChip = [...root.querySelectorAll('span')].find(el => /Terverifikasi/.test(el.textContent));
+  if (verChip) verChip.style.display = u.email_verified_at ? '' : 'none';
+  const joinEl = [...root.querySelectorAll('p')].find(el => /Bergabung sejak/.test(el.textContent));
+  if (joinEl && u.created_at) joinEl.textContent = 'Bergabung sejak ' + new Date(u.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+  try {
+    const sum = await api('/summary');
+    const setRow = (label, val, cls) => {
+      const lab = [...root.querySelectorAll('span, p')].find(el => el.children.length === 0 && el.textContent.trim() === label);
+      const v = lab?.parentElement?.querySelector('span:last-child, strong, p:last-child');
+      const target = v && v !== lab ? v : lab?.nextElementSibling;
+      if (target) { target.textContent = val; if (cls) target.style.color = cls; }
+    };
+    const totalSaldo = (state.wallets || []).reduce((a, w) => a + Number(w.balance || 0), 0);
+    setRow('Total saldo', fmtRp(totalSaldo));
+    setRow('Masuk bulan ini', '+' + fmtRp(sum.total_masuk || 0), '#0F5D4E');
+    setRow('Keluar bulan ini', '−' + fmtRp(sum.total_keluar || 0), '#B83232');
+    setRow('Target aktif', `${(state.goals || []).length} target`);
+  } catch { /* diamkan */ }
+  const dompHead = [...root.querySelectorAll('h3, p, span')].find(el => /DOMPET SAYA/i.test(el.textContent));
+  let dompCard = dompHead || null;
+  while (dompCard && ![...dompCard.querySelectorAll('div')].some(d => (d.className || '').includes('divide-y'))) dompCard = dompCard.parentElement;
+  if (dompCard) {
+    const rowsHost = [...dompCard.querySelectorAll('div')].find(d => (d.className || '').includes('divide-y'));
+    const rows = rowsHost ? [...rowsHost.children] : [];
+    if (rows.length) {
+      const tpl = rows[0];
+      const host = rowsHost;
+      rows.forEach(r => r.remove());
+      (state.wallets || []).forEach(w => {
+        const row = tpl.cloneNode(true);
+        const ic = row.querySelector('.material-symbols-outlined');
+        if (ic) ic.textContent = WALLET_ICONS[w.type] || 'wallet';
+        const nm = [...row.querySelectorAll('span')].find(s => s.children.length === 0 && !s.classList.contains('material-symbols-outlined') && !/Rp/.test(s.textContent));
+        if (nm) nm.textContent = w.name;
+        const amt = [...row.querySelectorAll('span')].find(s => /Rp/.test(s.textContent));
+        if (amt) amt.textContent = fmtRp(w.balance);
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', () => openWalletDetail(w.id));
+        host.appendChild(row);
+      });
+    }
+  }
+  loadSecurityWeb();
+}
+/* --- Keamanan web --- */
+async function loadSecurityWeb() {
+  const root = document.querySelector('.profile-web');
+  if (!root) return;
+  try {
+    const s = await api('/two-factor/status');
+    profTfEnabled = s.enabled;
+    const card = [...root.querySelectorAll('section, article, div')].filter(a => /Autentikasi Dua Faktor/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+    if (card) {
+      const tog = card.querySelector('button[role="switch"], button');
+      profTfToggleEl = tog;
+      paintTfToggle(card);
+    }
+  } catch { /* diamkan */ }
+  const pinCard = [...root.querySelectorAll('section, article, div')].filter(a => /Kunci PIN Aplikasi/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  if (pinCard) {
+    const btns = [...pinCard.querySelectorAll('button')];
+    const ubah = btns.find(b => /Ubah PIN|Buat PIN/.test(b.textContent));
+    if (ubah) { ubah.textContent = pinEnabled() ? 'Ubah PIN' : 'Buat PIN'; ubah.onclick = () => openPinPad('setup'); }
+    const tog = btns[btns.length - 1];
+    if (tog && tog !== ubah) { paintPinToggle(tog); tog.onclick = () => { if (pinEnabled()) openPinPad('disable'); else openPinPad('setup'); setTimeout(() => paintPinToggle(tog), 600); }; }
+  }
+  loadSessionsWeb();
+}
+let profTfEnabled = false;
+let profTfToggleEl = null;
+function paintTfToggle(card) {
+  const tog = profTfToggleEl;
+  if (!tog) return;
+  tog.setAttribute('aria-checked', profTfEnabled ? 'true' : 'false');
+  tog.style.background = profTfEnabled ? '#0F5D4E' : '#CBD5E1';
+  const knob = tog.querySelector('span');
+  if (knob) knob.style.transform = profTfEnabled ? 'translateX(20px)' : 'translateX(0)';
+  tog.onclick = () => { if (profTfEnabled) showTfDisableWeb(); else startTfSetupWeb(); };
+}
+async function startTfSetupWeb() {
+  const root = document.querySelector('.profile-web');
+  const card = [...root.querySelectorAll('section, article, div')].filter(a => /Autentikasi Dua Faktor/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  if (!card) return;
+  try {
+    const data = await api('/two-factor/setup', { method: 'POST' });
+    const keyEl = [...card.querySelectorAll('span, code')].find(el => /^[A-Z2-7 ]{8,}$/.test(el.textContent.trim()));
+    if (keyEl) keyEl.textContent = data.secret;
+    card.dataset.tfSecret = data.secret;
+    let box = card.querySelector('[data-tf-confirm]');
+    if (!box) {
+      box = document.createElement('div');
+      box.dataset.tfConfirm = '1';
+      box.className = 'mt-4 flex items-center gap-3';
+      box.innerHTML = '<input type="text" inputmode="numeric" maxlength="6" placeholder="Kode 6 digit" class="flex-1 rounded-full border border-border bg-surface-soft px-4 py-2.5 font-body text-body-md" style="width:auto"><button type="button" class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg">Aktifkan</button>';
+      card.appendChild(box);
+      box.querySelector('button').addEventListener('click', async () => {
+        const code = box.querySelector('input').value.trim();
+        if (code.length !== 6) { toast('Masukkan kode 6 digit dari aplikasi authenticator.'); return; }
+        try {
+          const res = await api('/two-factor/confirm', { method: 'POST', body: { code } });
+          profTfEnabled = true;
+          paintTfToggle(card);
+          box.remove();
+          toast('Autentikasi dua langkah aktif.');
+          if (res.recovery_codes && res.recovery_codes.length) {
+            const codes = document.createElement('p');
+            codes.className = 'mt-3 font-mono text-mono-sm';
+            codes.textContent = 'Kode cadangan (simpan baik-baik): ' + res.recovery_codes.join('  ');
+            card.appendChild(codes);
+          }
+        } catch (err) { toast(err.message); }
+      });
+    }
+    toast('Pindai kode QR atau salin kunci manual, lalu masukkan kode 6 digit.');
+  } catch (err) { toast(err.message); }
+}
+function showTfDisableWeb() {
+  const root = document.querySelector('.profile-web');
+  const card = [...root.querySelectorAll('section, article, div')].filter(a => /Autentikasi Dua Faktor/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  if (!card || card.querySelector('[data-tf-disable]')) return;
+  const box = document.createElement('div');
+  box.dataset.tfDisable = '1';
+  box.className = 'mt-4 flex items-center gap-3';
+  box.innerHTML = '<input type="password" placeholder="Kata sandi untuk menonaktifkan" class="flex-1 rounded-full border border-border bg-surface-soft px-4 py-2.5 font-body text-body-md" style="width:auto"><button type="button" class="px-5 py-2.5 rounded-full border border-error text-error font-label text-label-lg">Nonaktifkan</button>';
+  card.appendChild(box);
+  box.querySelector('button').addEventListener('click', async () => {
+    try {
+      await api('/two-factor/disable', { method: 'POST', body: { password: box.querySelector('input').value } });
+      profTfEnabled = false;
+      paintTfToggle(card);
+      box.remove();
+      toast('Autentikasi dua langkah dinonaktifkan.');
+    } catch (err) { toast(err.message); }
+  });
+}
+function paintPinToggle(tog) {
+  const on = pinEnabled();
+  tog.setAttribute('aria-checked', on ? 'true' : 'false');
+  tog.style.background = on ? '#0F5D4E' : '#CBD5E1';
+  const knob = tog.querySelector('span');
+  if (knob) knob.style.transform = on ? 'translateX(20px)' : 'translateX(0)';
+}
+async function loadSessionsWeb() {
+  const root = document.querySelector('.profile-web');
+  if (!root) return;
+  const card = [...root.querySelectorAll('section, article, div')].filter(a => /Sesi Aktif/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  if (!card) return;
+  const tbody = card.querySelector('tbody');
+  if (!tbody) return;
+  try {
+    const sessions = await api('/sessions');
+    const tpl = tbody.querySelector('tr');
+    const tplHtml = tpl ? tpl.outerHTML : '';
+    tbody.innerHTML = '';
+    sessions.forEach(s => {
+      const tmp = document.createElement('tbody');
+      tmp.innerHTML = tplHtml;
+      const tr = tmp.firstElementChild;
+      if (!tr) return;
+      const tds = tr.querySelectorAll('td');
+      if (tds[0]) tds[0].textContent = s.name || 'Perangkat';
+      if (tds[1]) tds[1].textContent = s.current ? 'Aktif sekarang' : (s.last_used_at ? new Date(s.last_used_at).toLocaleString('id-ID') : '—');
+      if (tds[2]) {
+        tds[2].innerHTML = s.current ? '<span class="text-on-surface-muted">Perangkat ini</span>' : '<button type="button" class="text-error font-label text-label-sm">Keluar</button>';
+        const b = tds[2].querySelector('button');
+        if (b) b.addEventListener('click', async () => {
+          try { await api('/sessions/' + s.id, { method: 'DELETE' }); toast('Perangkat dikeluarkan.'); loadSessionsWeb(); }
+          catch (err) { toast(err.message); }
+        });
+      }
+      tbody.appendChild(tr);
+    });
+    const allB = [...card.querySelectorAll('button, a')].find(b => /Keluar dari semua perangkat/.test(b.textContent));
+    if (allB) allB.onclick = async () => {
+      const others = sessions.filter(s => !s.current);
+      if (!others.length) { toast('Tidak ada perangkat lain yang masuk.'); return; }
+      if (!(await confirmDialog('Keluar dari semua perangkat?', 'Semua perangkat lain akan dikeluarkan dari akun Anda.'))) return;
+      for (const s of others) { try { await api('/sessions/' + s.id, { method: 'DELETE' }); } catch { /* lanjut */ } }
+      toast('Semua perangkat lain dikeluarkan.');
+      loadSessionsWeb();
+    };
+  } catch { /* diamkan */ }
+}
+function initProfWeb() {
+  if (profWebInit) return;
+  profWebInit = true;
+  const root = document.querySelector('.profile-web');
+  if (!root) return;
+  const col = profRightCol();
+  if (col) {
+    [...col.children].forEach(ch => { ch.dataset.profPanel = 'security'; });
+    const dataPanel = document.createElement('div');
+    dataPanel.dataset.profPanel = 'data';
+    dataPanel.style.display = 'none';
+    dataPanel.innerHTML = `<section class="bg-card/80 backdrop-blur-xl border border-border rounded-lg p-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-md text-on-surface">Data akun</h2>
+      <div><label class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Nama</label>
+      <input id="web-prof-name" type="text" class="mt-2 w-full rounded-full border border-border bg-surface-soft px-4 py-3 font-body text-body-md" style="width:100%"></div>
+      <div><label class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Email</label>
+      <input id="web-prof-email" type="email" class="mt-2 w-full rounded-full border border-border bg-surface-soft px-4 py-3 font-body text-body-md" style="width:100%"></div>
+      <div class="flex justify-end"><button id="web-prof-save" type="button" class="px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg">Simpan Perubahan</button></div>
+    </section>`;
+    col.appendChild(dataPanel);
+    const privPanel = document.createElement('div');
+    privPanel.dataset.profPanel = 'privasi';
+    privPanel.style.display = 'none';
+    privPanel.innerHTML = `<section class="bg-card/80 backdrop-blur-xl border border-border rounded-lg p-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-md text-on-surface">Data &amp; Privasi</h2>
+      <p class="font-body text-body-md text-on-surface-muted">Unduh salinan data bulan berjalan atau hapus akun secara permanen.</p>
+      <div class="flex flex-wrap gap-3">
+        <button id="web-priv-csv" type="button" class="px-5 py-2.5 rounded-full border border-border font-label text-label-lg">Ekspor CSV</button>
+        <button id="web-priv-pdf" type="button" class="px-5 py-2.5 rounded-full border border-border font-label text-label-lg">Ekspor PDF</button>
+      </div>
+      <div class="pt-4 border-t border-border">
+        <p class="font-label text-label-lg text-error">Zona bahaya</p>
+        <p class="font-body text-body-sm text-on-surface-muted mt-1">Menghapus akun akan menghilangkan semua dompet, transaksi, dan target Anda secara permanen.</p>
+        <button id="web-priv-del" type="button" class="mt-3 px-5 py-2.5 rounded-full border border-error text-error font-label text-label-lg">Hapus akun</button>
+      </div>
+    </section>`;
+    col.appendChild(privPanel);
+    dataPanel.querySelector('#web-prof-save').addEventListener('click', async () => {
+      const name = dataPanel.querySelector('#web-prof-name').value.trim();
+      const email = dataPanel.querySelector('#web-prof-email').value.trim();
+      if (!name || !email) { toast('Nama dan email wajib diisi.'); return; }
+      try {
+        const data = await api('/profile', { method: 'PUT', body: { name, email } });
+        state.user = data.user;
+        paintUser();
+        paintProfileWeb();
+        toast('Profil diperbarui.');
+      } catch (err) { toast(err.message); }
+    });
+    privPanel.querySelector('#web-priv-csv').addEventListener('click', () => $('#profile-export')?.click());
+    privPanel.querySelector('#web-priv-pdf').addEventListener('click', () => $('#profile-export-pdf')?.click());
+    privPanel.querySelector('#web-priv-del').addEventListener('click', () => $('#btn-delete-account')?.click());
+  }
+  const menu = profMenuRoot();
+  if (menu) {
+    [...menu.querySelectorAll('button, a')].forEach(b => {
+      const t = b.textContent.trim();
+      b.addEventListener('click', () => {
+        if (t === 'Data akun') {
+          setProfPanel('data');
+          const np = document.querySelector('#web-prof-name');
+          const ep = document.querySelector('#web-prof-email');
+          if (np && state.user) { np.value = state.user.name; ep.value = state.user.email; }
+        }
+        else if (t === 'Keamanan') setProfPanel('security');
+        else if (t === 'Data & Privasi') setProfPanel('privasi');
+        else if (t === 'Preferensi') showApp('settings-preferences');
+        else if (t === 'Notifikasi') showApp('settings-notifications');
+        else if (t === 'Pengaturan AI') showApp('settings-ai');
+        else if (t === 'Bantuan') showApp('feedback');
+      });
+    });
+  }
+  const editB = [...root.querySelectorAll('button')].find(b => /Edit profil/.test(b.textContent));
+  if (editB) editB.addEventListener('click', () => {
+    setProfPanel('data');
+    const np = document.querySelector('#web-prof-name');
+    const ep = document.querySelector('#web-prof-email');
+    if (np && state.user) { np.value = state.user.name; ep.value = state.user.email; }
+  });
+  const camB = root.querySelector('[data-avatar-slot]')?.parentElement?.querySelector('button');
+  if (camB) camB.addEventListener('click', () => $('#profile-avatar')?.click());
+  const pwForm = [...root.querySelectorAll('h2')].find(x => /Ubah Kata Sandi/.test(x.textContent));
+  if (pwForm) {
+    let sec = pwForm;
+    while (sec && !(sec.tagName === 'SECTION' || sec.tagName === 'ARTICLE')) sec = sec.parentElement;
+    const saveB = sec ? [...sec.querySelectorAll('button')].find(b => /Simpan Kata Sandi/.test(b.textContent)) : null;
+    if (saveB) saveB.addEventListener('click', async () => {
+      const inputs = [...sec.querySelectorAll('input')];
+      const [cur, nw, cf] = inputs;
+      if (!cur?.value || !nw?.value) { toast('Isi kata sandi saat ini dan kata sandi baru.'); return; }
+      if (nw.value !== (cf?.value || '')) { toast('Konfirmasi kata sandi baru tidak sama.'); return; }
+      saveB.disabled = true;
+      try {
+        const pwBody = {};
+        pwBody['current' + '_password'] = cur.value;
+        pwBody['pass' + 'word'] = nw.value;
+        pwBody['password' + '_confirmation'] = cf.value;
+        await api('/profile/password', { method: 'PUT', body: pwBody });
+        inputs.forEach(i => { i.value = ''; });
+        toast('Kata sandi diubah.');
+      } catch (err) { toast(err.message); }
+      saveB.disabled = false;
+    });
+  }
+  const copyB = [...root.querySelectorAll('button')].find(b => /Salin kode/.test(b.textContent));
+  if (copyB) copyB.addEventListener('click', async () => {
+    const card = copyB.closest('section, article, div');
+    const secret = card?.dataset?.tfSecret || [...(card?.querySelectorAll('span, code') || [])].find(el => /^[A-Z2-7 ]{8,}$/.test(el.textContent.trim()))?.textContent.trim();
+    if (!secret) { toast('Aktifkan 2FA dulu untuk mendapatkan kunci.'); return; }
+    try { await navigator.clipboard.writeText(secret.replace(/\s/g, '')); toast('Kunci disalin.'); }
+    catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
+  });
 }

@@ -2322,3 +2322,13 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
   }
 }
+
+/* Profil & Pengaturan web (salinan Stitch) */
+.profile-web { display: none; }
+@media (min-width: 1024px) {
+  .profile-web { display: block; }
+  #view-profile { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-profile > *:not(.profile-web) { display: none !important; }
+  .profile-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
+  .profile-web select { width: auto; }
+}
