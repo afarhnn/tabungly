@@ -1898,6 +1898,7 @@ async function loadReport() {
         ? `<div class="ab-tag">DARI ANALISIS AI</div><h3>Wawasan bulan ini</h3><p>${esc(ringkasan)}</p>`
         : `<div class="ab-tag">ANALISIS AI</div><h3>Wawasan bulan ini</h3><p>Belum ada analisis untuk bulan ini. Ketuk untuk meminta analisis AI atas angka Anda.</p>`;
     } catch { /* abaikan */ }
+    if (isDesktop()) renderReportWeb(sum, cmp, month);
   } catch (err) {
     $('#report-compare').textContent = err.message;
   }
@@ -5068,4 +5069,213 @@ function openWalletWebModal() {
       toast('Dompet tersimpan.');
     } catch (err) { toast(err.message); }
   };
+}
+
+/* ===== Laporan Web (salinan Stitch): data + interaksi ===== */
+const rQ = (sel) => document.querySelector('.report-web ' + sel);
+const rQAll = (sel) => [...document.querySelectorAll('.report-web ' + sel)];
+const REPORT_DONUT_COLORS = ['#0F5D4E', '#34A853', '#0A3D33', '#94A3B8', '#7FB69E'];
+let reportWebInit = false;
+let webSplitState = null;
+let reportHoverFn = null;
+
+function reportDelta(cmp, keys) {
+  const p = cmp?.perbandingan || {};
+  for (const k of keys) if (p[k]) return p[k];
+  return null;
+}
+function reportChipHtml(d, goodWhenUp, prevName) {
+  if (!d || d.persen === null || d.persen === undefined) return '<span class="text-on-surface-muted">baru bulan ini</span>';
+  const up = d.selisih >= 0;
+  const good = goodWhenUp ? up : !up;
+  const cls = d.selisih === 0 ? 'bg-surface-soft text-on-surface-muted' : (good ? 'bg-success-soft text-success' : 'bg-error-soft text-error');
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-label-sm ${cls}">${up ? '↗' : '↘'} ${up ? '+' : '−'}${String(Math.abs(d.persen)).replace('.', ',')}% vs ${prevName}</span>`;
+}
+
+async function renderReportWeb(sum, cmp, month) {
+  const root = document.querySelector('.report-web');
+  if (!root) return;
+  initReportWeb();
+  const prevDate = new Date(month + '-02T00:00:00'); prevDate.setMonth(prevDate.getMonth() - 1);
+  const prevName = prevDate.toLocaleDateString('id-ID', { month: 'short' }).replace('.', '');
+  const monthLabel = [...root.querySelectorAll('span, div')].find(el => el.children.length === 0 && /20\d\d$/.test(el.textContent.trim()) && el.closest('div')?.querySelector('button'));
+  if (monthLabel) monthLabel.textContent = new Date(month + '-02T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  /* Tiga kartu statistik */
+  const statDefs = [
+    { label: 'MASUK', val: sum.total_masuk, sign: '+', d: reportDelta(cmp, ['total_masuk', 'masuk']), good: true },
+    { label: 'KELUAR', val: sum.total_keluar, sign: '−', d: reportDelta(cmp, ['total_keluar', 'keluar']), good: false },
+    { label: 'SISA', val: sum.sisa, sign: '', d: reportDelta(cmp, ['sisa']), good: true },
+  ];
+  statDefs.forEach(def => {
+    const card = rQAll('article').find(a => (a.querySelector('span')?.textContent.trim().toLowerCase() === def.label.toLowerCase()));
+    if (!card) return;
+    const valEl = [...card.querySelectorAll('p')].find(p => /^Rp/.test(p.textContent.trim()));
+    if (valEl) valEl.textContent = fmtRp(def.val);
+    const chipBox = [...card.querySelectorAll('div')].pop();
+    if (chipBox) chipBox.innerHTML = reportChipHtml(def.d, def.good, prevName);
+  });
+  /* Grafik mingguan */
+  try {
+    const from = sum.periode ? sum.periode.dari : month + '-01';
+    const to = sum.periode ? sum.periode.sampai : month + '-31';
+    const page = await api(`/transactions?from=${from}&to=${to}&per_page=200`);
+    const weeks = [0, 1, 2, 3].map(() => ({ masuk: 0, keluar: 0 }));
+    page.data.forEach(t => {
+      if (t.transfer_group) return;
+      const day = Number(String(t.date).slice(8, 10));
+      const w = Math.min(3, Math.floor((day - 1) / 7));
+      if (t.type === 'income') weeks[w].masuk += Number(t.amount); else weeks[w].keluar += Number(t.amount);
+    });
+    paintReportChart(weeks);
+  } catch { /* abaikan */ }
+  /* Donat kategori */
+  const cats = (sum.pengeluaran_per_kategori || []).map(c => ({ name: c.kategori, total: Number(c.total) }));
+  paintReportDonut(cats, Number(sum.total_keluar || 0));
+  /* Total per dompet */
+  const walCard = rQAll('article, section').find(a => /Total per Dompet/.test(a.querySelector('h2, h3')?.textContent || ''));
+  if (walCard) {
+    const box = [...walCard.querySelectorAll('div')].find(d => /BCA|GoPay|Tunai/.test(d.textContent) && d.querySelector('div'));
+    const rowsHost = box?.parentElement;
+    if (rowsHost) {
+      const sorted = [...state.wallets].sort((a, b) => Number(b.balance) - Number(a.balance));
+      const max = Math.max(1, ...sorted.map(w => Number(w.balance || 0)));
+      rowsHost.innerHTML = '<h2 class="font-headline text-headline-md text-on-surface">Total per Dompet</h2>' + sorted.map((w, i) => `
+        <button type="button" data-report-wallet="${w.id}" class="w-full flex flex-col gap-1.5 py-1 text-left">
+          <span class="flex items-center justify-between"><span class="font-label text-label-lg text-on-surface">${esc(w.name)}</span><span class="font-label text-label-lg text-on-surface tabular-nums">${fmtRp(w.balance || 0)}</span></span>
+          <span class="block h-2.5 rounded-full bg-surface-soft overflow-hidden"><span class="block h-full rounded-full" style="width:${Math.max(3, Math.round(Number(w.balance || 0) / max * 100))}%;background:${REPORT_DONUT_COLORS[i % REPORT_DONUT_COLORS.length]}"></span></span>
+        </button>`).join('');
+      rowsHost.querySelectorAll('[data-report-wallet]').forEach(b => b.addEventListener('click', () => openWalletDetail(Number(b.dataset.reportWallet))));
+    }
+  }
+  /* Tabel perbandingan */
+  const cmpCard = rQAll('article, section').find(a => /Dibanding Bulan Lalu/.test(a.querySelector('h2, h3')?.textContent || ''));
+  if (cmpCard) {
+    const tbody = cmpCard.querySelector('tbody');
+    if (tbody) {
+      const rows = [
+        { label: 'Masuk', d: reportDelta(cmp, ['total_masuk', 'masuk']), good: true },
+        { label: 'Keluar', d: reportDelta(cmp, ['total_keluar', 'keluar']), good: false },
+        { label: 'Sisa', d: reportDelta(cmp, ['sisa']), good: true },
+      ];
+      tbody.innerHTML = rows.map(r => {
+        if (!r.d) return `<tr class="h-12 border-b border-border"><td class="font-label text-label-lg text-on-surface">${r.label}</td><td class="text-right text-on-surface-muted" colspan="2">baru</td></tr>`;
+        const up = r.d.selisih >= 0;
+        const good = r.good ? up : !up;
+        const cls = r.d.selisih === 0 ? 'text-on-surface-muted' : (good ? 'text-success' : 'text-error');
+        const pct = r.d.persen === null ? 'baru' : `${up ? '+' : '−'}${String(Math.abs(r.d.persen)).replace('.', ',')}%`;
+        return `<tr class="h-12 border-b border-border"><td class="font-label text-label-lg text-on-surface">${r.label}</td><td class="text-right font-label tabular-nums ${cls}">${up ? '+' : '−'}${fmtRp(Math.abs(r.d.selisih))}</td><td class="text-right font-label tabular-nums ${cls}">${pct}</td></tr>`;
+      }).join('');
+    }
+  }
+}
+
+function paintReportChart(weeks) {
+  const svg = rQ('article svg[viewBox="0 0 600 190"]');
+  if (!svg) return;
+  const maxV = Math.max(1, ...weeks.flatMap(w => [w.masuk, w.keluar]));
+  let scale = 1;
+  for (const cand of [1, 2, 2.5, 5, 10]) { const v = cand * Math.pow(10, Math.floor(Math.log10(maxV))); if (v >= maxV) { scale = v; break; } scale = 10 * Math.pow(10, Math.floor(Math.log10(maxV))); }
+  const X = (i) => 96 + i * 148;
+  const Y = (v) => 152 - (v / scale) * 132;
+  const line = (key) => weeks.map((w, i) => `${i ? 'L' : 'M'}${X(i)},${Y(w[key]).toFixed(1)}`).join(' ');
+  const fmtAxis = (v) => { if (v >= 1e6) { const x = Math.round(v / 1e5) / 10; return String(x).replace('.', ',') + ' jt'; } if (v >= 1e3) return Math.round(v / 1e3) + ' rb'; return String(Math.round(v)); };
+  const grid = [0, 1, 2, 3].map(k => { const v = scale * k / 3; const y = Y(v); return `<line x1="60" y1="${y}" x2="570" y2="${y}" stroke="#D8E3DF" stroke-width="1"/><text x="52" y="${y + 4}" text-anchor="end" fill="#475569" font-family="Instrument Sans, sans-serif" font-size="11">${k === 0 ? '0' : fmtAxis(v)}</text>`; }).join('');
+  svg.innerHTML = grid
+    + `<path id="web-laporan-area" d="${line('masuk')} L${X(3)},152 L${X(0)},152 Z" fill="rgba(15,93,78,0.08)" stroke="none"></path>`
+    + `<path d="${line('masuk')}" fill="none" stroke="#0F5D4E" stroke-width="2.5" stroke-linecap="round"></path>`
+    + `<path d="${line('keluar')}" fill="none" stroke="#34A853" stroke-width="2.5" stroke-linecap="round"></path>`
+    + `<line id="report-crosshair" x1="${X(3)}" y1="20" x2="${X(3)}" y2="152" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4"></line>`
+    + `<circle id="report-dot-in" cx="${X(3)}" cy="${Y(weeks[3].masuk)}" r="4.5" fill="#FFFFFF" stroke="#0F5D4E" stroke-width="2.5"></circle>`
+    + `<circle id="report-dot-out" cx="${X(3)}" cy="${Y(weeks[3].keluar)}" r="4.5" fill="#FFFFFF" stroke="#34A853" stroke-width="2.5"></circle>`
+    + '<g fill="#475569" font-family="Instrument Sans, sans-serif" font-size="12" text-anchor="middle">' + weeks.map((w, i) => `<text x="${X(i)}" y="176">Minggu ${i + 1}</text>`).join('') + '</g>'
+    + weeks.map((w, i) => `<rect data-report-hit="${i}" x="${X(i) - 60}" y="10" width="120" height="150" fill="transparent"></rect>`).join('');
+  const article = svg.closest('article');
+  const tip = article ? [...article.querySelectorAll('div')].find(d => /Minggu \d/.test(d.textContent) && /Masuk/.test(d.textContent) && d.classList.contains('absolute')) : null;
+  const hover = (i) => {
+    const ch = svg.querySelector('#report-crosshair'), di = svg.querySelector('#report-dot-in'), dout = svg.querySelector('#report-dot-out');
+    if (ch) { ch.setAttribute('x1', X(i)); ch.setAttribute('x2', X(i)); }
+    if (di) { di.setAttribute('cx', X(i)); di.setAttribute('cy', Y(weeks[i].masuk)); }
+    if (dout) { dout.setAttribute('cx', X(i)); dout.setAttribute('cy', Y(weeks[i].keluar)); }
+    if (tip) {
+      tip.innerHTML = `<p class="font-label text-label-sm text-on-surface-muted">Minggu ${i + 1}</p><p class="font-body text-body-sm flex justify-between gap-4"><span>Masuk</span><strong class="text-primary tabular-nums">${fmtRp(weeks[i].masuk)}</strong></p><p class="font-body text-body-sm flex justify-between gap-4"><span>Keluar</span><strong class="text-error tabular-nums">${fmtRp(weeks[i].keluar)}</strong></p>`;
+      tip.style.left = Math.min(72, Math.max(2, X(i) / 600 * 100 - 8)) + '%';
+      tip.style.right = 'auto';
+    }
+  };
+  svg.querySelectorAll('[data-report-hit]').forEach(r => r.addEventListener('mouseenter', () => hover(Number(r.dataset.reportHit))));
+  hover(3);
+}
+
+function paintReportDonut(cats, totalOut) {
+  const svg = rQ('svg[viewBox="0 0 144 144"]');
+  if (!svg) return;
+  const top = cats.slice(0, 4);
+  const restVal = cats.slice(4).reduce((a, c) => a + c.total, 0);
+  if (restVal > 0) top.push({ name: 'Lainnya', total: restVal });
+  const C = 327;
+  let off = 0;
+  const segs = top.map((c, i) => {
+    const frac = totalOut > 0 ? c.total / totalOut : 0;
+    const len = Math.max(0, frac * C - 2);
+    const el = `<circle cx="72" cy="72" r="52" fill="none" stroke="${REPORT_DONUT_COLORS[i % REPORT_DONUT_COLORS.length]}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${(C - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 72 72)"></circle>`;
+    off += frac * C;
+    return el;
+  }).join('');
+  svg.innerHTML = `<circle cx="72" cy="72" r="52" fill="none" stroke="#F1F5F3" stroke-width="16"></circle>` + segs
+    + `<text x="72" y="69" text-anchor="middle" fill="#475569" font-family="Instrument Sans, sans-serif" font-size="11">Keluar</text>`
+    + `<text x="72" y="86" text-anchor="middle" fill="#0B2E27" font-family="Mulish, sans-serif" font-weight="700" font-size="14">${fmtCompactRp(totalOut)}</text>`;
+  const legendBox = svg.closest('article')?.querySelector('div.flex.flex-col.gap-1\\.5, div.flex.flex-col');
+  if (legendBox) {
+    legendBox.innerHTML = top.map((c, i) => {
+      const pct = totalOut > 0 ? Math.round(c.total / totalOut * 100) : 0;
+      return `<button type="button" data-report-cat="${esc(c.name)}" class="flex items-center justify-between px-2 py-1 rounded-sm hover:bg-surface-soft text-body-sm transition-colors"><span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${REPORT_DONUT_COLORS[i % REPORT_DONUT_COLORS.length]}"></span>${esc(c.name)}</span><span class="font-label text-label-sm text-on-surface tabular-nums">${fmtRp(c.total)} (${pct}%)</span></button>`;
+    }).join('') || '<p class="font-body text-body-sm text-on-surface-muted px-2">Belum ada pengeluaran bulan ini.</p>';
+    legendBox.querySelectorAll('[data-report-cat]').forEach(b => b.addEventListener('click', () => {
+      const c = state.categories.find(x => x.name === b.dataset.reportCat);
+      if (c) { state.txCategory = { id: c.id, name: c.name }; showApp('tx'); }
+    }));
+  }
+}
+
+function initReportWeb() {
+  if (reportWebInit) return;
+  reportWebInit = true;
+  const root = document.querySelector('.report-web');
+  if (!root) return;
+  const monthPill = [...root.querySelectorAll('button')].find(b => b.querySelector('.material-symbols-outlined')?.textContent === 'chevron_left');
+  const prevB = [...root.querySelectorAll('button')].find(b => /chevron_left|keyboard_arrow_left|arrow_back/.test(b.querySelector('.material-symbols-outlined')?.textContent || '') || b.textContent.trim() === '‹');
+  const nextB = [...root.querySelectorAll('button')].find(b => /chevron_right|keyboard_arrow_right|arrow_forward/.test(b.querySelector('.material-symbols-outlined')?.textContent || '') || b.textContent.trim() === '›');
+  if (prevB) prevB.addEventListener('click', () => shiftReportMonth(-1));
+  if (nextB) nextB.addEventListener('click', () => shiftReportMonth(1));
+  const csvB = [...root.querySelectorAll('button')].find(b => /Unduh CSV/.test(b.textContent));
+  const pdfB = [...root.querySelectorAll('button')].find(b => /Unduh PDF/.test(b.textContent));
+  if (csvB) csvB.addEventListener('click', () => $('#report-export')?.click());
+  if (pdfB) pdfB.addEventListener('click', () => $('#report-export-pdf')?.click());
+  const copyB = [...root.querySelectorAll('button')].find(b => /Salin hasil/.test(b.textContent));
+  if (copyB) copyB.addEventListener('click', async () => {
+    if (!webSplitState) { toast('Hitung dulu pembagiannya.'); return; }
+    const text = 'Split bill Tabungly — total ' + fmtRp(webSplitState.total) + '\n' + webSplitState.rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Hasil disalin — tinggal tempel ke chat.'); }
+    catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
+  });
+  const aiLink = [...root.querySelectorAll('a, button')].find(b => /Minta Analisis AI/.test(b.textContent));
+  if (aiLink) aiLink.addEventListener('click', () => { const m = $('#report-month').value; const ai = $('#ai-month'); if (m && ai) ai.value = m; showApp('ai'); });
+  /* Split bill web */
+  $('#web-split-form')?.addEventListener('submit', (e) => e.preventDefault());
+  const goB = [...root.querySelectorAll('button')].find(b => /Hitung/.test(b.textContent));
+  if (goB) goB.type = 'button';
+  if (goB) goB.addEventListener('click', () => {
+    const total = Number(String($('#web-split-total')?.value || '').replace(/[^\d]/g, ''));
+    const names = ($('#web-split-names')?.value || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+    const sumBox = $('#web-split-summary'), listBox = $('#web-split-list');
+    if (!listBox) return;
+    if (!total || total < 1) { listBox.innerHTML = '<p class="font-body text-body-sm text-error">Isi total tagihan dulu.</p>'; return; }
+    if (names.length < 2) { listBox.innerHTML = '<p class="font-body text-body-sm text-error">Tulis minimal 2 nama (pisahkan dengan koma atau baris baru).</p>'; return; }
+    const base = Math.floor(total / names.length);
+    let sisa = total - base * names.length;
+    const rows = names.map(n => { const extra = sisa > 0 ? 1 : 0; if (sisa > 0) sisa--; return { n, v: base + extra }; });
+    if (sumBox) sumBox.textContent = `${names.length} orang · ${fmtRp(rows[0].v)} / orang`;
+    webSplitState = { total, rows };
+    listBox.innerHTML = rows.map(r => `<li class="py-2 flex items-center justify-between"><span class="font-label text-label-lg text-on-surface">${esc(r.n)}</span><strong class="font-label text-label-lg text-on-surface tabular-nums">${fmtRp(r.v)}</strong></li>`).join('');
+  });
 }

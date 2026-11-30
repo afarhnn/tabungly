@@ -2259,3 +2259,21 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .wallets-web.panel-open .wc-foot { display: none !important; }
   .wallet-modal:not(.hidden) { display: flex; }
 }
+
+/* Laporan web (salinan Stitch) */
+.report-web { display: none; }
+@media (min-width: 1024px) {
+  .report-web { display: block; }
+  #view-report { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-report > *:not(.report-web) { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+  .report-web button:not([class*="border"]) { border: 0; }
+}
+@media (min-width: 1024px) {
+  .report-web button:not([class*="bg-"]) { background: transparent; }
+}
+@media (min-width: 1024px) {
+  .report-web [data-report-cat], .report-web [data-report-wallet] { background: transparent; }
+}
