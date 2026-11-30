@@ -44,7 +44,7 @@ const initialsOf = (name) => {
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return (words[0][0] + words[1][0]).toUpperCase();
 };
-const tintIdx = (v) => { let h = 0; for (const ch of String(v)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h % 5; };
+
 const walletTypeLabel = (t) => ({ cash: 'Uang Tunai', tunai: 'Uang Tunai', ewallet: 'E-Wallet', bank: 'Rekening Bank', lainnya: 'Lainnya' }[t] || t);
 function bindTxClicks(container) {
   container.querySelectorAll('.tx-item').forEach(el =>
@@ -945,11 +945,6 @@ async function loadHomeRekapCard() {
   } catch { card.classList.add('hidden'); }
 }
 
-function miniBarsHtml(values, cls) {
-  const max = Math.max(...values, 1);
-  return values.map(v =>
-    `<div class="mini-col"><div class="mini-bar ${cls}" style="height:${Math.max(6, Math.round(v / max * 100))}%" title="${fmtRp(v)}"></div></div>`).join('');
-}
 
 function sparklineHtml(values, color) {
   const nz = values.map((v, i) => [v, i]).filter(([v]) => v > 0);
@@ -1054,18 +1049,6 @@ async function fillHomeStats(sum, month) {
   } catch { /* abaikan */ }
 }
 
-function renderBars(container, rows, emptyText) {
-  if (!rows || !rows.length) {
-    container.innerHTML = `<p class="muted">${emptyText}</p>`;
-    return;
-  }
-  const max = Math.max(...rows.map(r => r.total));
-  container.innerHTML = rows.map(r => `
-    <div class="bar-row">
-      <div class="bar-head"><span>${r.kategori}</span><strong>${fmtRp(r.total)}</strong></div>
-      <div class="bar"><div style="width:${Math.max(4, Math.round(r.total / max * 100))}%"></div></div>
-    </div>`).join('');
-}
 
 function txItemHtml(t) {
   const sign = t.type === 'income' ? '+' : '−';
@@ -1077,9 +1060,6 @@ function txItemHtml(t) {
     <div class="tx-main"><div class="note">${esc(note)}</div><div class="meta">${esc(meta)}</div></div>
     <div class="tx-amount ${t.type}">${sign}${fmtRp(t.amount)}</div>
   </div>`;
-}
-function renderTxItems(container, items, emptyText) {
-  container.innerHTML = items.length ? items.map(txItemHtml).join('') : `<p class="muted">${emptyText}</p>`;
 }
 
 /* ================= Daftar transaksi ================= */
@@ -4943,8 +4923,8 @@ function initTxWeb() {
 initTxWeb();
 
 /* ===== Dompet Web (salinan Stitch): data + interaksi ===== */
-const wQ = (sel) => document.querySelector('.wallets-web ' + sel);
-const wQAll = (sel) => [...document.querySelectorAll('.wallets-web ' + sel)];
+
+
 const WALLET_BAR_COLORS = ['#0F5D4E', '#34A853', '#0A3D33', '#7FB69E', '#94A3B8', '#B6F2D7'];
 let webPanelWallet = null;
 
@@ -5123,7 +5103,6 @@ const rQAll = (sel) => [...document.querySelectorAll('.report-web ' + sel)];
 const REPORT_DONUT_COLORS = ['#0F5D4E', '#34A853', '#0A3D33', '#94A3B8', '#7FB69E'];
 let reportWebInit = false;
 let webSplitState = null;
-let reportHoverFn = null;
 
 function reportDelta(cmp, keys) {
   const p = cmp?.perbandingan || {};
