@@ -6579,3 +6579,17 @@ $('#btn-bell-top')?.addEventListener('click', () => $('#btn-bell')?.click());
     });
   }, { passive: true });
 })();
+
+/* ===== Topbar ringkas: avatar profil ===== */
+$('#tb-avatar')?.addEventListener('click', () => showApp('profile'));
+(() => {
+  const src = $('#home-avatar');
+  const dst = $('#tb-avatar');
+  if (!src || !dst) return;
+  const sync = () => {
+    dst.textContent = src.textContent;
+    dst.style.backgroundImage = src.style.backgroundImage || '';
+  };
+  sync();
+  new MutationObserver(sync).observe(src, { attributes: true, childList: true, characterData: true, subtree: true });
+})();

@@ -2462,3 +2462,30 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   }
   .home-hero { padding-bottom: 38px; }
 }
+
+/* Topbar ringkas v2 + tombol keluar semua perangkat (permintaan Sir, 30 Nov 2026) */
+#sessions-revoke-others {
+  display: block; width: 100%; margin-top: 14px; padding: 13px 16px;
+  border: 1.5px solid #B3261E; border-radius: 14px;
+  background: #FEF2F2; color: #B3261E;
+  font-family: var(--sans); font-weight: 700; font-size: 14px; cursor: pointer;
+}
+#sessions-revoke-others:active { background: #FEE2E2; }
+@media (max-width: 1023.98px) {
+  #home-topbar { pointer-events: none; }
+  #home-topbar.on { pointer-events: auto; }
+  #home-topbar .tb-name { display: none; }
+  #tb-avatar {
+    width: 38px; height: 38px; border-radius: 999px; flex: none;
+    border: 1.5px solid rgba(255, 255, 255, .65);
+    background: #B6F2D7 center / cover no-repeat; color: #0F5D4E;
+    font-family: var(--display); font-weight: 800; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden; padding: 0;
+  }
+}
+
+/* Topbar ringkas: logo menempel kiri, lonceng + avatar terdorong ke kanan */
+@media (max-width: 1023.98px) {
+  #home-topbar img { margin-right: auto; }
+}

@@ -1144,11 +1144,7 @@
 
         </div>
       </div>
-      <div id="home-topbar" aria-hidden="true">
-        <img src="/app/icons/logo.svg" alt="">
-        <span class="tb-name">Tabungly</span>
-        <button type="button" id="btn-bell-top" aria-label="Notifikasi"><span class="material-symbols-outlined">notifications</span><span id="bell-badge-top" class="hidden"></span></button>
-      </div>
+      
       <div class="home-hero">
         <div class="home-head stitch px-4 pt-5 pb-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -1233,7 +1229,7 @@
 
       <div class="fitur-head">
           <h3>Fitur Aplikasi</h3>
-          <button type="button" id="fitur-all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
+          <button type="button" id="fitur-all" data-qa="all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
         </div>
         <div class="quick-actions stitch px-4">
         <div class="grid grid-cols-5 gap-1.5 items-start">
@@ -1339,6 +1335,12 @@
     
       </div>
       </section>
+      <div id="home-topbar" aria-hidden="true">
+        <img src="/app/icons/logo.svg" alt="">
+        
+        <button type="button" id="btn-bell-top" aria-label="Notifikasi"><span class="material-symbols-outlined">notifications</span><span id="bell-badge-top" class="hidden"></span></button>
+        <button type="button" id="tb-avatar" aria-label="Buka profil"></button>
+      </div>
 
     <!-- Daftar transaksi -->
     <section id="view-tx" class="view hidden">
