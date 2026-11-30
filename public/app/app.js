@@ -270,6 +270,7 @@ function showApp(view) {
   document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
+  placeNavBubble();
   $$('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   const crumb = $('#crumb-view');
   if (crumb) crumb.textContent = VIEW_TITLES[view] || 'Beranda';
@@ -770,7 +771,7 @@ function renderHomeCarousel() {
   $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
   const scroller = $('#wallet-carousel');
   scroller?.addEventListener('scroll', () => {
-    const step = scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth;
+    const step = (scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth) + 12;
     const idx = Math.round(scroller.scrollLeft / step);
     hero.querySelectorAll('.wallet-dot').forEach((d, i) => {
       d.className = 'wallet-dot rounded-full transition-colors ' + (i === idx ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant');
@@ -2436,26 +2437,68 @@ $('#sheet-close')?.addEventListener('click', closeSheet);
 $('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'sheet-overlay') closeSheet(); });
 
 (() => {
-  /* Geser untuk pindah halaman hanya berlaku di navbar bawah (permintaan Sir):
-     menggeser isi halaman tidak lagi berpindah halaman. */
+  /* Seret gelembung kaca navbar (permintaan Sir): tekan item aktif lalu geser —
+     gelembung kacanya mengikuti jari, lepas di tetangga untuk berpindah. */
   const order = ['home', 'wallets', 'tx', 'profile'];
-  const nav = $('.bottomnav');
-  if (!nav) return;
-  let sx = 0, sy = 0;
-  nav.addEventListener('touchstart', (e) => {
-    const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY;
-  }, { passive: true });
-  nav.addEventListener('touchend', (e) => {
-    const t = e.changedTouches[0];
-    const dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) < 56 || Math.abs(dy) > 40) return;
+  const pill = $('.floating-nav-glass');
+  if (!pill) return;
+  let drag = null, suppressClick = false;
+  pill.addEventListener('pointerdown', (e) => {
     const cur = order.indexOf(state.view);
     if (cur < 0) return;
-    const nxt = dx < 0 ? cur + 1 : cur - 1;
-    if (nxt < 0 || nxt >= order.length) return;
-    showApp(order[nxt]);
-  }, { passive: true });
+    drag = { x0: e.clientX, cur, moved: false };
+  });
+  pill.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const bubble = $('#nav-bubble');
+    const btn = pill.querySelector(`[data-nav="${order[drag.cur]}"]`);
+    if (!bubble || !btn) return;
+    const dx = e.clientX - drag.x0;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const min = -btn.offsetLeft + 6;
+    const max = pill.clientWidth - btn.offsetLeft - btn.offsetWidth - 6;
+    bubble.style.transition = 'none';
+    bubble.style.transform = `translateX(${Math.max(min, Math.min(max, dx))}px)`;
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const bubble = $('#nav-bubble');
+    const btn = pill.querySelector(`[data-nav="${order[drag.cur]}"]`);
+    const dx = e.clientX - drag.x0;
+    const wasDrag = drag.moved;
+    drag = null;
+    if (bubble) { bubble.style.transition = ''; bubble.style.transform = ''; }
+    if (!wasDrag || !btn) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 50);
+    const btns = pill.querySelectorAll('.nav-btn');
+    const pitch = btns.length > 1 ? btns[1].offsetLeft - btns[0].offsetLeft : btn.offsetWidth;
+    const step = Math.round(dx / pitch);
+    const nxt = Math.max(0, Math.min(order.length - 1, order.indexOf(state.view) + step));
+    if (nxt !== order.indexOf(state.view)) showApp(order[nxt]);
+    else placeNavBubble();
+  };
+  pill.addEventListener('pointerup', endDrag);
+  pill.addEventListener('pointercancel', () => { drag = null; const b = $('#nav-bubble'); if (b) { b.style.transition = ''; b.style.transform = ''; } });
+  pill.addEventListener('click', (e) => {
+    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
+  }, true);
 })();
+
+/* Posisikan gelembung kaca di bawah item navbar yang aktif */
+function placeNavBubble() {
+  const bubble = $('#nav-bubble');
+  const pill = $('.floating-nav-glass');
+  if (!bubble || !pill) return;
+  const btn = pill.querySelector(`[data-nav="${state.view}"]`);
+  if (!btn) { bubble.style.opacity = '0'; return; }
+  bubble.style.opacity = '1';
+  bubble.style.left = btn.offsetLeft + 'px';
+  bubble.style.width = btn.offsetWidth + 'px';
+}
+window.addEventListener('resize', () => placeNavBubble());
+if (document.fonts?.ready) document.fonts.ready.then(() => placeNavBubble());
 
 /* ================= Beranda: tagihan mendatang + verifikasi ================= */
 function daysUntilLabel(iso) {
