@@ -381,10 +381,19 @@
           <button class="btn primary small-btn" data-nav="tx-form">＋ Catat</button>
         </div>
       </div>
-      <div class="card tx-filters">
-        <input type="search" id="tx-search" placeholder="Cari catatan transaksi…">
-        <div class="tx-filter-row">
+      <div class="card tx-filters stitch-filters">
+        <input type="search" id="tx-search" placeholder="Cari catatan, misal: nasi padang">
+        <div class="tx-filter-row tx-main-row">
           <select id="tx-filter-wallet" aria-label="Filter dompet"></select>
+          <select id="tx-sort" aria-label="Urutan">
+            <option value="newest">Tanggal terbaru</option>
+            <option value="oldest">Tanggal terlama</option>
+            <option value="biggest">Nominal terbesar</option>
+            <option value="smallest">Nominal terkecil</option>
+          </select>
+        </div>
+        <button type="button" id="tx-more-toggle" class="tx-more-toggle">Filter lainnya<span class="material-symbols-outlined text-[18px]">expand_more</span></button>
+        <div class="tx-filter-row tx-secondary">
           <select id="tx-filter-category" aria-label="Filter kategori">
             <option value="">Semua kategori</option>
           </select>
@@ -392,12 +401,6 @@
             <option value="">Semua jenis</option>
             <option value="income">Pemasukan</option>
             <option value="expense">Pengeluaran</option>
-          </select>
-          <select id="tx-sort" aria-label="Urutan">
-            <option value="newest">Tanggal terbaru</option>
-            <option value="oldest">Tanggal terlama</option>
-            <option value="biggest">Nominal terbesar</option>
-            <option value="smallest">Nominal terkecil</option>
           </select>
           <input type="month" id="tx-filter-month" aria-label="Filter bulan">
           <span class="tx-daterange">
@@ -470,7 +473,7 @@
           </div>
           <div class="stitch bg-light-surface-card border border-light-outline-variant rounded-xl py-3 px-4 flex flex-col items-center justify-center gap-0.5">
             <span class="font-label text-label-sm text-light-on-surface-variant">Nominal transaksi</span>
-            <span class="amount-display"><span class="rp-prefix">Rp</span><input type="text" name="amount" required inputmode="numeric" placeholder="0" autocomplete="off"></span>
+            <span class="amount-display"><span class="rp-prefix">Rp</span><input type="text" name="amount" size="1" required inputmode="numeric" placeholder="0" autocomplete="off"></span>
           </div>
           <span class="stitch block font-label text-label-md text-light-on-surface">Kategori</span>
           <div class="cat-chips stitch flex flex-wrap gap-1.5" id="tx-cats"></div>
@@ -502,32 +505,34 @@
         <p class="muted small" id="wallet-compo-legend"></p>
       </div>
       <div id="wallet-list"></div>
-      <button class="add-row-btn" type="button" id="btn-wallet-add-2">＋ Tambah dompet</button>
+      <button class="add-row-btn" type="button" id="btn-wallet-add-2"><span class="add-circle"><span class="material-symbols-outlined">add</span></span><span class="add-row-label">Tambah dompet</span></button>
       <p class="muted small center-note">Saldo dihitung dari saldo awal + semua transaksi.</p>
     </section>
 
     <!-- Detail dompet -->
     <section id="view-wallet-detail" class="view hidden">
-      <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="wallets">← Dompet</button>
+      <div class="view-head wd-head">
+        <button class="btn ghost small-btn wd-back" type="button" data-nav="wallets" aria-label="Kembali ke daftar dompet">← <span class="wd-back-label">Dompet</span></button>
         <h2 id="wd-name">Dompet</h2>
         <button class="btn ghost small-btn" type="button" id="wd-edit">Ubah</button>
       </div>
       <div class="wallet-hero glass wd-hero">
-        <div class="wh-top"><span id="wd-hero-name">—</span><span class="wh-tag" id="wd-hero-type">—</span></div>
+        <div class="wh-top"><span class="wh-ic material-symbols-outlined" id="wd-hero-icon">wallet</span><span id="wd-hero-name">—</span><span class="wh-tag" id="wd-hero-type">—</span></div>
         <div class="wh-bal" id="wd-balance">Rp0</div>
-        <p class="wh-month">Saldo = saldo awal + masuk − keluar</p>
+        <div class="wh-stats">
+          <div><p>Masuk bulan ini</p><strong class="in" id="wd-in">Rp0</strong></div>
+          <div><p>Keluar bulan ini</p><strong class="out" id="wd-out">Rp0</strong></div>
+        </div>
       </div>
-      <div class="wd-stats">
-        <div class="card"><p class="muted small">Masuk bulan ini</p><strong class="in" id="wd-in">Rp0</strong></div>
-        <div class="card"><p class="muted small">Keluar bulan ini</p><strong id="wd-out">Rp0</strong></div>
-        <div class="card"><p class="muted small">Saldo awal</p><strong id="wd-initial">Rp0</strong></div>
+      <div class="card wd-awal">
+        <div class="wd-awal-row"><strong>Saldo awal</strong><strong id="wd-initial">Rp0</strong></div>
+        <p class="muted small">Saldo = saldo awal + masuk − keluar</p>
       </div>
-      <button class="btn primary" type="button" id="wd-transfer">⇅ Pindah Saldo</button>
-      <div class="card">
+      <div class="wd-riwayat">
         <h3>Riwayat</h3>
         <div id="wd-history"><p class="muted">Belum ada riwayat.</p></div>
       </div>
+      <button class="btn primary" type="button" id="wd-transfer">⇅ Pindah Saldo</button>
       <div class="card danger-zone">
         <button class="btn danger" type="button" id="wd-delete">Hapus dompet</button>
         <p class="muted small" id="wd-delete-note">Dompet yang punya transaksi tidak bisa dihapus.</p>
@@ -1256,14 +1261,14 @@
       </div>
       <form id="form-wallet">
         <input type="hidden" name="id">
-        <label>Nama dompet <input type="text" name="name" required maxlength="100" placeholder="Dana"></label>
+        <label>Nama dompet <input type="text" name="name" required maxlength="100" placeholder="misal: ShopeePay"></label>
         <p class="error hidden" id="wallet-name-error">Nama dompet wajib diisi.</p>
         <label>Jenis</label>
-        <div class="cat-chips" id="wallet-type-chips">
-          <button type="button" class="cat-chip" data-wtype="tunai">💵 Tunai</button>
-          <button type="button" class="cat-chip" data-wtype="ewallet">📱 E-Wallet</button>
-          <button type="button" class="cat-chip" data-wtype="bank">🏦 Bank</button>
-          <button type="button" class="cat-chip" data-wtype="lainnya">👛 Lainnya</button>
+        <div class="cat-chips wtype-grid" id="wallet-type-chips">
+          <button type="button" class="cat-chip wtype-chip" data-wtype="tunai"><span class="material-symbols-outlined text-[20px]">payments</span>Tunai<span class="chip-check material-symbols-outlined text-[18px]">check</span></button>
+          <button type="button" class="cat-chip wtype-chip" data-wtype="ewallet"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>E-Wallet<span class="chip-check material-symbols-outlined text-[18px]">check</span></button>
+          <button type="button" class="cat-chip wtype-chip" data-wtype="bank"><span class="material-symbols-outlined text-[20px]">account_balance</span>Bank<span class="chip-check material-symbols-outlined text-[18px]">check</span></button>
+          <button type="button" class="cat-chip wtype-chip" data-wtype="lainnya"><span class="material-symbols-outlined text-[20px]">wallet</span>Lainnya<span class="chip-check material-symbols-outlined text-[18px]">check</span></button>
         </div>
         <select name="type" class="visually-hidden" aria-hidden="true" tabindex="-1">
           <option value="tunai">Tunai</option>
@@ -1271,8 +1276,8 @@
           <option value="bank">Bank</option>
           <option value="lainnya">Lainnya</option>
         </select>
-        <label>Saldo awal (Rp) <input type="text" name="initial_balance" value="0" inputmode="numeric" autocomplete="off"></label>
-        <p class="muted small">Saldo yang Anda punya sekarang di dompet ini.</p>
+        <label>Saldo awal <input type="text" name="initial_balance" value="0" inputmode="numeric" autocomplete="off"></label>
+        <p class="muted small">Saldo yang kamu punya sekarang di dompet ini.</p>
         <p class="error hidden"></p>
         <button class="btn primary" type="submit">Simpan</button>
         <button class="btn danger hidden" type="button" id="wallet-delete">Hapus dompet</button>
@@ -1314,12 +1319,12 @@
         <button class="sheet-x" type="button" data-close-sheet="transfer-sheet" aria-label="Tutup">✕</button>
       </div>
       <form id="form-transfer">
-        <label>Dari <select name="from_wallet_id" id="tr-from" required></select></label>
-        <button class="btn ghost tr-swap" type="button" id="tr-swap">⇅ Tukar arah</button>
-        <label>Ke <select name="to_wallet_id" id="tr-to" required></select></label>
-        <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
-        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Top up e-wallet"></label>
-        <p class="muted small">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran.</p>
+        <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-from-ic">account_balance</span><span class="tr-fields"><span class="tr-lab">Dari</span><select name="from_wallet_id" id="tr-from" required></select></span></label>
+        <button class="btn ghost tr-swap" type="button" id="tr-swap" aria-label="Tukar arah"><span class="material-symbols-outlined">swap_vert</span><span class="tr-swap-label">Tukar arah</span></button>
+        <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-to-ic">account_balance_wallet</span><span class="tr-fields"><span class="tr-lab">Ke</span><select name="to_wallet_id" id="tr-to" required></select></span></label>
+        <label class="tr-amount"><span class="tr-lab2">Nominal</span><span class="tr-amt-box"><span class="rp">Rp</span><input type="number" name="amount" required min="1" step="any" placeholder="100.000"></span></label>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="misal: Top up GoPay mingguan"></label>
+        <p class="tr-info">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran.</p>
         <p class="error hidden"></p>
         <button class="btn primary" type="submit">Pindahkan</button>
         <button class="btn ghost" type="button" data-close-sheet="transfer-sheet">Batal</button>

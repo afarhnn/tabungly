@@ -191,6 +191,8 @@ function moneyify(input) {
   input.addEventListener('input', () => {
     const d = input.value.replace(/\D/g, '');
     input.value = d ? Number(d).toLocaleString('id-ID') : '';
+    input.size = Math.max(1, input.value.length || 1);
+    input.style.width = 'calc(' + Math.max(1, input.value.length || 1) + 'ch + 4px)';
   });
 }
 const fmtMoneyInput = (n) => (Number(n) ? Number(n).toLocaleString('id-ID') : '');
@@ -503,6 +505,18 @@ function walletMiniHtml(w) {
     <span class="wm-meta"><strong>${esc(w.name)}</strong><span>${esc(w.name).toLowerCase() === walletTypeLabel(w.type).toLowerCase() ? '' : esc(walletTypeLabel(w.type)) + ' · '}<span data-wmonth="${w.id}">…</span></span></span>
     <span class="wm-right"><strong>${fmtRp(w.balance)}</strong></span>
     <span class="wm-chev">›</span>
+  </button>`;
+}
+
+/* Kartu dompet gelas gelap (daftar Dompet HP, desain Stitch v1). */
+const WALLET_TYPE_SHORT = { tunai: 'Tunai', cash: 'Tunai', ewallet: 'E-Wallet', bank: 'Bank' };
+function walletCardHtml(w) {
+  const chip = WALLET_TYPE_SHORT[w.type] || walletTypeLabel(w.type);
+  return `<button class="wallet-hero-card wallet-liquid-glass" data-wdetail="${w.id}" type="button">
+    <span class="wh-top"><strong>${esc(w.name)}</strong><span class="wh-chip">${esc(chip)}</span></span>
+    <span class="wh-bal">${fmtRp(w.balance)}</span>
+    <span class="wh-sub" data-wmonth="${w.id}">…</span>
+    <span class="wh-chev material-symbols-outlined">chevron_right</span>
   </button>`;
 }
 
@@ -1028,9 +1042,10 @@ function renderBars(container, rows, emptyText) {
 function txItemHtml(t) {
   const sign = t.type === 'income' ? '+' : '−';
   const note = t.note || (t.category ? t.category.name : 'Transaksi');
-  const meta = `${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}`;
+  const jam = t.created_at ? new Date(t.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') : '';
+  const meta = `${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
   return `<div class="tx-item" data-tx="${t.id}">
-    <div class="tx-ava t${tintIdx(note)}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
+    <div class="tx-ava ${t.type === 'income' ? 't-in' : 't-out'}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
     <div class="tx-main"><div class="note">${esc(note)}</div><div class="meta">${esc(meta)}</div></div>
     <div class="tx-amount ${t.type}">${sign}${fmtRp(t.amount)}</div>
   </div>`;
@@ -1095,13 +1110,13 @@ async function loadTx() {
       $('#tx-pager')?.classList.add('hidden');
       $('#tx-bulk')?.classList.add('hidden');
       if (q) {
-        container.innerHTML = `<div class="card empty"><div class="empty-ic">🔍</div><p><strong>Tidak ada yang cocok dengan '${esc(q)}'</strong></p><p class="muted">Coba kata kunci lain, atau hapus pencarian.</p><button class="btn primary" type="button" id="tx-empty-clear" style="max-width:260px;margin:0 auto">Hapus pencarian</button></div>`;
+        container.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">search_off</span></div><p><strong>Tidak ada yang cocok dengan '${esc(q)}'</strong></p><button class="link-btn" type="button" id="tx-empty-clear">Hapus pencarian</button></div>`;
         $('#tx-empty-clear').addEventListener('click', () => { $('#tx-search').value = ''; loadTx(); });
       } else if (anyFilter) {
-        container.innerHTML = `<div class="card empty"><div class="empty-ic">☰</div><p><strong>Belum ada transaksi</strong></p><p class="muted">Tidak ada transaksi yang cocok dengan filter saat ini.</p><div class="row-btns" style="justify-content:center"><button class="btn ghost" type="button" id="tx-empty-reset">Reset Filter</button><button class="btn primary" type="button" data-nav="tx-form">＋ Catat Sekarang</button></div></div>`;
+        container.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">filter_alt_off</span></div><p><strong>Belum ada transaksi</strong></p><p class="muted">Tidak ada transaksi yang cocok dengan filter saat ini.</p><div class="row-btns" style="justify-content:center"><button class="btn ghost" type="button" id="tx-empty-reset">Reset Filter</button><button class="btn primary" type="button" data-nav="tx-form">＋ Catat Sekarang</button></div></div>`;
         $('#tx-empty-reset').addEventListener('click', () => $('#tx-clear-filters')?.click());
       } else {
-        container.innerHTML = '<div class="card empty"><div class="empty-ic">☰</div><p><strong>Belum ada transaksi</strong></p><p class="muted">Coba ketik transaksi pertama Anda di Catat Cepat pada Beranda.</p><button class="btn primary" data-nav="tx-form" style="max-width:260px;margin:0 auto">Catat sekarang</button></div>';
+        container.innerHTML = '<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">receipt_long</span></div><p><strong>Belum ada transaksi</strong></p><p class="muted">Coba ketik transaksi pertamamu di Catat Cepat pada Beranda.</p><button class="btn primary" data-nav="tx-form" style="max-width:260px;margin:0 auto">Catat sekarang</button></div>';
       }
       return;
     }
@@ -1136,7 +1151,7 @@ function fmtDayLabel(iso) {
   const base = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
   if (diff === 0) return 'Hari ini · ' + base;
   if (diff === 1) return 'Kemarin · ' + base;
-  return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
 }
 
 /* Daftar transaksi dikelompokkan per hari dengan total harian (desain baru). */
@@ -1153,7 +1168,7 @@ function renderTxGrouped(container, items, emptyText) {
   });
   container.innerHTML = [...groups.entries()].map(([d, rows]) => {
     const total = rows.reduce((a, t) => a + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
-    return `<div class="day-group-head"><strong>${fmtDayLabel(d)}</strong><span>${total >= 0 ? '+' : '−'}${fmtRp(Math.abs(total))}</span></div>
+    return `<div class="day-group-head"><strong>${fmtDayLabel(d)}</strong><span class="${total >= 0 ? 'pos' : 'neg'}">${total >= 0 ? '+' : '−'}${fmtRp(Math.abs(total))}</span></div>
     <div class="day-group">${rows.map(txItemHtml).join('')}</div>`;
   }).join('');
   bindTxClicks(container);
@@ -1172,6 +1187,7 @@ $('#tx-clear-filters')?.addEventListener('click', () => {
   loadTx();
 });
 let searchTimer;
+$('#tx-more-toggle')?.addEventListener('click', () => $('.tx-filters')?.classList.toggle('filters-open'));
 $('#tx-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadTx, 350); });
 $('#tx-filter-type').addEventListener('change', loadTx);
 $('#tx-filter-wallet').addEventListener('change', loadTx);
@@ -1402,11 +1418,11 @@ function renderWallets() {
   }
   const list = $('#wallet-list');
   if (!state.wallets.length) {
-    list.innerHTML = '<div class="card empty"><div class="empty-ic">👛</div><p><strong>Belum ada dompet</strong></p><p class="muted">Tambahkan dompet tunai, e-wallet, atau rekening bank supaya saldo Anda gampang dipantau.</p><button class="btn primary" type="button" id="wallets-first" style="max-width:280px;margin:0 auto">Buat dompet pertama</button></div>';
+    list.innerHTML = '<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">account_balance_wallet</span></div><p><strong>Belum ada dompet</strong></p><p class="muted">Tambahkan dompet tunai, e-wallet, atau rekening bank supaya saldomu gampang dipantau.</p><button class="btn primary" type="button" id="wallets-first" style="max-width:280px;margin:0 auto">+ Buat dompet pertama</button></div>';
     $('#wallets-first').addEventListener('click', () => openWalletSheet(null));
     return;
   }
-  list.innerHTML = state.wallets.map(walletMiniHtml).join('');
+  list.innerHTML = state.wallets.map(isDesktop() ? walletMiniHtml : walletCardHtml).join('');
   list.querySelectorAll('[data-wdetail]').forEach(el =>
     el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
   fillWalletMonths();
@@ -1481,7 +1497,7 @@ $('#form-wallet').addEventListener('submit', async (e) => {
 $('#wallet-delete').addEventListener('click', async () => {
   const form = $('#form-wallet');
   if (!form.id.value) return;
-  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompet Anda.'))) return;
+  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompetmu.'))) return;
   try {
     await api('/wallets/' + form.id.value, { method: 'DELETE' });
     closeWalletSheet();
@@ -1504,7 +1520,8 @@ async function fillWalletDetail() {
   if (!w) { showApp('wallets'); return; }
   $('#wd-name').textContent = w.name;
   $('#wd-hero-name').textContent = w.name;
-  $('#wd-hero-type').textContent = walletTypeLabel(w.type);
+  $('#wd-hero-type').textContent = WALLET_TYPE_SHORT[w.type] || walletTypeLabel(w.type);
+  const wdIcon = $('#wd-hero-icon'); if (wdIcon) wdIcon.textContent = walletIcon(w.type);
   $('#wd-balance').textContent = fmtRp(w.balance);
   $('#wd-initial').textContent = fmtRp(w.initial_balance);
   const month = monthNow();
@@ -1529,7 +1546,7 @@ $('#wd-transfer')?.addEventListener('click', () => openTransfer(state.walletDeta
 $('#wd-delete')?.addEventListener('click', async () => {
   const w = state.wallets.find(x => x.id === state.walletDetailId);
   if (!w) return;
-  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompet Anda.'))) return;
+  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompetmu.'))) return;
   try {
     await api('/wallets/' + w.id, { method: 'DELETE' });
     state.walletDetailId = null;
@@ -1553,14 +1570,24 @@ function openTransfer(fromId) {
   $('#tr-from').value = from;
   $('#tr-to').value = to;
   formError(form, '');
+  syncTransferIcons();
   $('#transfer-sheet').classList.remove('hidden');
 }
 function closeTransfer() { $('#transfer-sheet').classList.add('hidden'); }
 
+function syncTransferIcons() {
+  const f = state.wallets.find(w => String(w.id) === String($('#tr-from')?.value));
+  const t = state.wallets.find(w => String(w.id) === String($('#tr-to')?.value));
+  if (f) $('#tr-from-ic').textContent = walletIcon(f.type);
+  if (t) $('#tr-to-ic').textContent = walletIcon(t.type);
+}
+$('#tr-from')?.addEventListener('change', syncTransferIcons);
+$('#tr-to')?.addEventListener('change', syncTransferIcons);
 $('#tr-swap')?.addEventListener('click', () => {
   const a = $('#tr-from').value;
   $('#tr-from').value = $('#tr-to').value;
   $('#tr-to').value = a;
+  syncTransferIcons();
 });
 
 $('#form-transfer')?.addEventListener('submit', async (e) => {
@@ -1888,14 +1915,16 @@ function renderQuickDraft(draft) {
   const walletName = () => (state.wallets.find(w => w.id === cur.wallet_id) || {}).name || cur.wallet_name || '—';
   const lowConf = Number(cur.confidence) < 0.8;
   box.innerHTML = `
-    <div class="parse-chips">
-      <span class="parse-chip static">${cur.type === 'income' ? 'Masuk' : 'Keluar'}</span>
-      <button class="parse-chip" type="button" id="quick-chip-amount" title="Ketuk untuk ubah di formulir">${fmtRp(cur.amount)}</button>
-      <button class="parse-chip" type="button" id="quick-chip-cat" title="Ketuk untuk ganti kategori">${esc(catName())} ▾</button>
-      <button class="parse-chip" type="button" id="quick-chip-wallet" title="Ketuk untuk ganti dompet">${esc(walletName())} ▾</button>
+    <div class="parse-box">
       ${lowConf
-        ? '<p class="parse-note">Kurang yakin dengan kategori — cek lagi ya. Ketuk chip kategori untuk mengganti.</p>'
-        : `<p class="parse-ok">✦ Terbaca otomatis · ketuk chip untuk ubah${cur.source === 'user_keyword' ? ' · dipelajari dari koreksi Anda' : ''}</p>`}
+        ? '<p class="parse-note"><span class="material-symbols-outlined text-[18px]">help</span> Kurang yakin dengan kategori — cek lagi ya</p>'
+        : `<p class="parse-ok">✦ Terbaca otomatis · ketuk chip untuk ubah${cur.source === 'user_keyword' ? ' · dipelajari dari koreksimu' : ''}</p>`}
+      <div class="parse-chips">
+        <span class="parse-chip static ${cur.type}">${cur.type === 'income' ? 'Masuk' : 'Keluar'}</span>
+        <button class="parse-chip" type="button" id="quick-chip-amount" title="Ketuk untuk ubah di formulir">${fmtRp(cur.amount)}</button>
+        <button class="parse-chip${lowConf ? ' lowconf' : ''}" type="button" id="quick-chip-cat" title="Ketuk untuk ganti kategori">${esc(catName())}${lowConf ? '?' : ''} ▾</button>
+        <button class="parse-chip" type="button" id="quick-chip-wallet" title="Ketuk untuk ganti dompet">${esc(walletName())} ▾</button>
+      </div>
     </div>
     <div class="row-btns" style="margin-top:.7rem">
       <button class="btn primary" type="button" id="quick-confirm">Simpan</button>
