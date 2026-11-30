@@ -2816,3 +2816,34 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #cmdk-open input { height: 40px; }
   #cmdk-open > span:last-child { top: 50%; transform: translateY(-50%); }
 }
+
+/* Background Beranda menyatu (1 Des 2026, brief Sir): SATU lapisan gradient global tetap
+   di belakang layar; hero, view, dan topbar transparan/kaca — tidak ada lapisan kedua.
+   Sheet Cream menimpa dengan sudut 40px, selalu menutup sampai bawah layar. */
+@media (max-width: 1023.98px) {
+  .app-bg {
+    display: none;
+    position: fixed; inset: 0; height: 100lvh; z-index: -1;
+    background: linear-gradient(180deg, #0F5D4E 0%, #0A3D33 100%);
+  }
+  body.on-home .app-bg { display: block; }
+  body.on-home #app { background: transparent; }
+  body.on-home { background: #0A3D33; }
+  body.on-home .content { padding-bottom: 0; }
+  #view-home { background: transparent; }
+  .home-hero { background: transparent; box-shadow: none; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  #home-topbar {
+    background: rgba(10, 45, 37, .88);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: 0 14px 28px -14px rgba(10, 61, 51, .45);
+  }
+  .home-sheet {
+    background: #FAFAF8;
+    border: 0;
+    border-radius: 40px 40px 0 0;
+    min-height: 100dvh;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px) + 24px);
+    box-shadow: 0 -8px 32px rgba(10, 61, 51, .14);
+  }
+}
