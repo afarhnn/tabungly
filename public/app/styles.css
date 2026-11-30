@@ -2847,3 +2847,9 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     box-shadow: 0 -8px 32px rgba(10, 61, 51, .14);
   }
 }
+
+/* Profil HP (1 Des 2026, perintah Sir): kartu Total saldo dan Dompet Saya dihapus dari
+   Profil mobile — pemborosan ruang; bagian di bawahnya langsung naik. Desktop tidak berubah. */
+@media (max-width: 1023.98px) {
+  #profile-summary, #pf-wallets-card { display: none !important; }
+}
