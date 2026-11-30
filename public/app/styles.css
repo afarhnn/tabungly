@@ -2374,3 +2374,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
   }
 }
+
+/* Modal Catat web (salinan Stitch) */
+.txform-web { display: none; }
+@media (min-width: 1024px) {
+  .txform-web { display: none; }
+  #view-tx-form .txform-web { display: flex; }
+  #view-tx-form { background: transparent !important; box-shadow: none !important; }
+  #view-tx-form > *:not(.txform-web) { display: none !important; }
+  .txform-web select { width: auto; }
+}
+@media (max-width: 1023.5px) {
+  #view-tx-form .txform-web { display: none !important; }
+}

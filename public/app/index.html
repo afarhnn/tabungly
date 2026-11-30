@@ -1777,6 +1777,99 @@
 
     <!-- Formulir transaksi -->
     <section id="view-tx-form" class="view hidden">
+<div class="txform-web fixed inset-0 z-30 bg-on-surface/45 backdrop-blur-sm items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-catat-title" class="w-full max-w-lg bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-6 shadow-xl flex flex-col gap-5">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-3">
+          <h1 id="modal-catat-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Catat Transaksi</h1>
+          <button type="button" aria-label="Tutup modal" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-soft border border-border text-on-surface-muted hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <!-- Segmented Control: Keluar | Masuk | Pindah -->
+        <div role="tablist" aria-label="Jenis transaksi" class="grid grid-cols-3 p-1 rounded-md bg-surface-soft border border-border gap-1">
+          <button type="button" role="tab" aria-selected="true" class="seg-btn py-2 rounded-sm bg-card border border-border text-on-surface font-label text-label-lg transition-colors">
+            <span data-design-text-token="label-lg">Keluar</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="seg-btn py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-lg transition-colors">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="seg-btn py-2 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-lg transition-colors">
+            <span data-design-text-token="label-lg">Pindah</span>
+          </button>
+        </div>
+
+        <!-- Amount Input -->
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Nominal</span>
+          <div class="relative flex items-center">
+            <span class="font-headline text-headline-md text-on-surface-muted absolute left-4 pointer-events-none" data-design-text-token="headline-md">Rp</span>
+            <input type="text" inputmode="numeric" value="25.000" class="w-full pl-12 pr-4 py-3 rounded-md bg-surface-soft border border-border font-headline text-headline-lg text-on-surface tabular-nums focus:bg-card focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          </div>
+        </label>
+
+        <!-- Category Chips -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Kategori</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Makan &amp; Minum</span>
+            </button>
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Transportasi</span>
+            </button>
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Tagihan</span>
+            </button>
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Belanja</span>
+            </button>
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Kesehatan</span>
+            </button>
+            <button type="button" class="cat-chip px-3 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors">
+              <span data-design-text-token="label-sm">Lainnya</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Wallet Select & Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Dompet</span>
+            <select class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+              <option value="tunai">Tunai (Rp4.800.000)</option>
+              <option value="gopay">GoPay (Rp2.450.000)</option>
+              <option value="bca">BCA (Rp11.200.000)</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Tanggal</span>
+            <input type="date" value="2026-11-27" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+          </label>
+        </div>
+
+        <!-- Note -->
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Catatan</span>
+          <input type="text" value="Nasi padang makan siang" placeholder="Tambahkan keterangan singkat…" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+        </label>
+
+        <!-- Footer Actions: Ghost Batal + Orange Simpan -->
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-border">
+          <button type="button" class="px-5 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors">
+            <span data-design-text-token="label-lg">Batal</span>
+          </button>
+          <button type="button" class="px-6 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-lg">Simpan</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
       <div class="card stitch-sheet">
         <div class="sheet-handle" aria-hidden="true"><span></span></div>
         <div class="stitch flex items-center justify-between">

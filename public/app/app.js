@@ -296,6 +296,7 @@ function showApp(view) {
   if (view === 'ai') initAi();
   if (view === 'profile') { initProfile(); paintVerifyCard(); fillProfileSummary(); }
   if (view === 'tx-form' && !state.editingTx) resetTxForm();
+  if (view === 'tx-form' && isDesktop()) { bindTxFormWeb(); setTimeout(paintTxFormWeb, 30); }
   if (view === 'rekap') loadRekap();
   if (view === 'settings-preferences' || view === 'settings-notifications') loadPrefsView();
   if (view === 'settings-ai') loadAiSettings();
@@ -6469,3 +6470,88 @@ function paintCmdkWebFreq(web) {
 }
 document.addEventListener('DOMContentLoaded', () => { bindAuthWeb(); initCmdkWeb(); });
 if (document.readyState !== 'loading') { bindAuthWeb(); initCmdkWeb(); }
+
+/* ===== Modal Catat Web (salinan Stitch): cermin formulir lama ===== */
+let txWebCat = null;
+function paintTxFormWeb() {
+  const modal = document.querySelector('.txform-web');
+  const form = $('#form-tx');
+  if (!modal || !form) return;
+  const segBtns = [...modal.querySelectorAll('button')].filter(b => ['Keluar', 'Masuk', 'Pindah'].includes(b.textContent.trim()));
+  segBtns.forEach(b => {
+    const active = (b.textContent.trim() === 'Keluar' && state.txType === 'expense') || (b.textContent.trim() === 'Masuk' && state.txType === 'income');
+    b.style.background = active ? '#FFFFFF' : 'transparent';
+    b.style.boxShadow = active ? '0 1px 4px rgba(11,46,39,.12)' : 'none';
+    b.style.border = active ? '1px solid #D8E3DF' : '1px solid transparent';
+  });
+  const amount = modal.querySelector('input[type="text"], input:not([type])');
+  if (amount && document.activeElement !== amount) amount.value = form.amount.value ? 'Rp ' + Number(String(form.amount.value).replace(/\D/g, '')).toLocaleString('id-ID') : '';
+  /* Chip kategori */
+  const chipsHost = [...modal.querySelectorAll('div')].filter(d => [...d.children].some(c => c.tagName === 'BUTTON' && state.categories.some(k => k.name === c.textContent.trim()))).sort((a, b) => a.children.length - b.children.length)[0];
+  if (chipsHost) {
+    if (!chipsHost.dataset.tpl) {
+      const tpl = [...chipsHost.children].find(c => c.tagName === 'BUTTON');
+      chipsHost.dataset.tpl = tpl ? tpl.outerHTML : '';
+      chipsHost.dataset.tplActive = tpl ? tpl.outerHTML : '';
+    }
+    [...chipsHost.children].forEach(c => c.remove());
+    const cats = state.categories.filter(c => c.type === state.txType && !c.hidden);
+    if (txWebCat === null || !cats.some(c => c.id === txWebCat)) txWebCat = Number(form.category_id.value) || cats[0]?.id || null;
+    cats.slice(0, 8).forEach(c => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = chipsHost.dataset.tpl;
+      const chip = tmp.firstElementChild;
+      if (!chip) return;
+      chip.textContent = c.name;
+      if (c.id === txWebCat) { chip.style.background = '#B6F2D7'; chip.style.borderColor = '#0F5D4E'; chip.style.color = '#0B2E27'; } else { chip.style.background = '#FFFFFF'; chip.style.borderColor = '#D8E3DF'; chip.style.color = '#475569'; }
+      chip.addEventListener('click', () => { txWebCat = c.id; paintTxFormWeb(); });
+      chipsHost.appendChild(chip);
+    });
+  }
+  const walletSel = modal.querySelector('select');
+  if (walletSel) {
+    walletSel.innerHTML = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${fmtRp(w.balance)})</option>`).join('');
+    walletSel.value = form.wallet_id.value || state.wallets[0]?.id || '';
+  }
+  const dateIn = modal.querySelector('input[type="date"]');
+  if (dateIn && form.date.value) dateIn.value = form.date.value;
+  const noteIn = [...modal.querySelectorAll('input')].filter(i => i.type === 'text').pop();
+  if (noteIn && noteIn !== amount && document.activeElement !== noteIn) noteIn.value = form.note.value || '';
+}
+function bindTxFormWeb() {
+  const modal = document.querySelector('.txform-web');
+  const form = $('#form-tx');
+  if (!modal || !form || modal.dataset.bound) return;
+  modal.dataset.bound = '1';
+  [...modal.querySelectorAll('button')].filter(b => ['Keluar', 'Masuk', 'Pindah'].includes(b.textContent.trim())).forEach(b => {
+    b.addEventListener('click', () => {
+      const t = b.textContent.trim();
+      if (t === 'Pindah') { $('#tx-seg-transfer')?.click(); return; }
+      txWebCat = null;
+      setTxType(t === 'Keluar' ? 'expense' : 'income');
+      paintTxFormWeb();
+    });
+  });
+  const close = [...modal.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || '') === 'Tutup modal');
+  if (close) close.addEventListener('click', () => showApp(state.view && state.view !== 'tx-form' ? state.view : 'home'));
+  const batal = [...modal.querySelectorAll('button')].find(b => b.textContent.trim() === 'Batal');
+  if (batal) batal.addEventListener('click', () => showApp('home'));
+  const simpan = [...modal.querySelectorAll('button')].find(b => b.textContent.trim() === 'Simpan');
+  if (simpan) simpan.addEventListener('click', () => {
+    const amount = modal.querySelector('input[type="text"], input:not([type])');
+    const walletSel = modal.querySelector('select');
+    const dateIn = modal.querySelector('input[type="date"]');
+    const noteIn = [...modal.querySelectorAll('input')].filter(i => i.type === 'text').pop();
+    if (amount) form.amount.value = String(amount.value).replace(/\D/g, '');
+    if (txWebCat) form.category_id.value = txWebCat;
+    if (walletSel) form.wallet_id.value = walletSel.value;
+    if (dateIn) form.date.value = dateIn.value;
+    if (noteIn && noteIn !== amount) form.note.value = noteIn.value;
+    form.requestSubmit();
+  });
+  const amount = modal.querySelector('input[type="text"], input:not([type])');
+  if (amount) amount.addEventListener('input', () => {
+    const digits = amount.value.replace(/\D/g, '');
+    amount.value = digits ? 'Rp ' + Number(digits).toLocaleString('id-ID') : '';
+  });
+}
