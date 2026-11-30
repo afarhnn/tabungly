@@ -2277,3 +2277,14 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (min-width: 1024px) {
   .report-web [data-report-cat], .report-web [data-report-wallet] { background: transparent; }
 }
+
+/* Analisis AI web (salinan Stitch) */
+.ai-web { display: none; }
+@media (min-width: 1024px) {
+  .ai-web { display: block; }
+  #view-ai { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-ai > *:not(.ai-web) { display: none !important; }
+}
+@media (min-width: 1024px) {
+  .ai-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
+}

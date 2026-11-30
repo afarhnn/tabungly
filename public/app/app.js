@@ -2112,6 +2112,7 @@ $('#ai-empty-btn')?.addEventListener('click', () => $('#btn-analyze').click());
 $('#ai-next').addEventListener('click', () => shiftAiMonth(1));
 
 async function loadSavedInsight() {
+  if (isDesktop()) aiWebShow('loading');
   const status = $('#ai-status');
   $('#btn-reanalyze').classList.add('hidden');
   status.textContent = 'Memeriksa analisis tersimpan…';
@@ -2125,9 +2126,11 @@ async function loadSavedInsight() {
       status.textContent = '';
       $('#ai-result').innerHTML = '';
       $('#ai-empty').classList.remove('hidden');
+      if (isDesktop()) aiWebShow('empty');
     }
   } catch (err) {
     status.textContent = err.message;
+    if (isDesktop()) aiWebShow(webAiHasData ? 'filled' : 'empty');
   }
 }
 
@@ -2135,6 +2138,7 @@ async function runAnalyze(force) {
   const status = $('#ai-status');
   const btn = $('#btn-analyze');
   btn.disabled = true;
+  if (isDesktop()) aiWebShow('loading');
   status.textContent = 'Sedang menganalisis — model AI gratis bisa memakan waktu sampai setengah menit.';
   $('#ai-result').innerHTML = '<div class="card loading-card"><span class="spinner"></span> AI sedang membaca angkamu…</div>';
   try {
@@ -2145,6 +2149,7 @@ async function runAnalyze(force) {
   } catch (err) {
     $('#ai-result').innerHTML = '';
     status.textContent = err.message;
+    if (isDesktop()) aiWebShow(webAiHasData ? 'filled' : 'empty');
   } finally {
     btn.disabled = false;
   }
@@ -2152,6 +2157,7 @@ async function runAnalyze(force) {
 
 function renderAi(data) {
   $('#ai-empty')?.classList.add('hidden');
+  if (isDesktop()) paintAiWeb(data);
   const ins = data.insight || {};
   const when = data.generated_at ? new Date(data.generated_at).toLocaleString('id-ID') : '';
   const listCard = (title, icon, cls, items, calmText, extra) => (items && items.length)
@@ -3935,7 +3941,7 @@ async function loadAiHistory() {
     const data = await api('/ai/months');
     const months = data.months || [];
     card.classList.toggle('hidden', !months.length);
-    if (!months.length) return;
+    if (!months.length) { paintAiWebHistory(months); return; }
     const cur = $('#ai-month').value || monthNow();
     $('#ai-history').innerHTML = months.map(m => {
       const label = new Date(m + '-02T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
@@ -3946,6 +3952,7 @@ async function loadAiHistory() {
       loadSavedInsight();
       loadAiHistory();
     }));
+    paintAiWebHistory(months);
   } catch { card.classList.add('hidden'); }
 }
 
@@ -5277,5 +5284,112 @@ function initReportWeb() {
     if (sumBox) sumBox.textContent = `${names.length} orang · ${fmtRp(rows[0].v)} / orang`;
     webSplitState = { total, rows };
     listBox.innerHTML = rows.map(r => `<li class="py-2 flex items-center justify-between"><span class="font-label text-label-lg text-on-surface">${esc(r.n)}</span><strong class="font-label text-label-lg text-on-surface tabular-nums">${fmtRp(r.v)}</strong></li>`).join('');
+  });
+}
+
+/* ===== Analisis AI Web (salinan Stitch): 3 keadaan + data ===== */
+let webAiHasData = false;
+let aiWebInit = false;
+
+function aiWebShow(state) {
+  document.querySelector('.ai-web-filled')?.classList.toggle('hidden', state !== 'filled');
+  document.querySelector('.ai-web-empty')?.classList.toggle('hidden', state !== 'empty');
+  document.querySelector('.ai-web-loading')?.classList.toggle('hidden', state !== 'loading');
+  initAiWeb();
+  paintAiWebMonth();
+}
+function paintAiWebMonth() {
+  const mv = $('#ai-month')?.value || calMonthNow();
+  const label = new Date(mv + '-02T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  document.querySelectorAll('.ai-web .ai-web-state').forEach(state => {
+    const prevB = [...state.querySelectorAll('button')].find(b => b.textContent.trim() === '‹' || /chevron_left/.test(b.querySelector('.material-symbols-outlined')?.textContent || ''));
+    if (!prevB) return;
+    let box = prevB.parentElement;
+    for (let i = 0; i < 3 && box; i++) {
+      const leaf = [...box.querySelectorAll('span, div')].find(el => el.children.length === 0 && /^(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) 20\d\d$/.test(el.textContent.trim()));
+      if (leaf) { leaf.textContent = label; return; }
+      box = box.parentElement;
+    }
+  });
+}
+function aiSectionBody(title) {
+  const scope = document.querySelector('.ai-web-filled');
+  if (!scope) return null;
+  const art = [...scope.querySelectorAll('article')].find(a => a.querySelector('h3, h2')?.textContent.trim() === title);
+  return art || null;
+}
+function fillAiSection(title, items, calmText) {
+  const art = aiSectionBody(title);
+  if (!art) return;
+  const bodyP = art.querySelector('p');
+  if (!bodyP) return;
+  const texts = (items && items.length) ? items : [calmText];
+  bodyP.textContent = texts[0] || '';
+  let anchor = bodyP;
+  texts.slice(1).forEach(t => {
+    const p = bodyP.cloneNode(true);
+    p.textContent = t;
+    anchor.after(p);
+    anchor = p;
+  });
+  let sib = bodyP.nextElementSibling;
+  while (sib && sib.tagName === 'P' && !texts.includes(sib.textContent)) { const nxt = sib.nextElementSibling; sib.remove(); sib = nxt; }
+}
+function paintAiWeb(data) {
+  webAiHasData = true;
+  aiWebShow('filled');
+  const ins = data.insight || {};
+  fillAiSection('Ringkasan', ins.ringkasan ? [ins.ringkasan] : [], 'Belum ada ringkasan untuk bulan ini.');
+  fillAiSection('Pola', ins.pola, 'Belum ada pola yang menonjol pada bulan ini.');
+  fillAiSection('Perhatian', ins.anomali, 'Tidak ada yang tidak biasa — pengeluaranmu tergolong wajar bulan ini.');
+  fillAiSection('Saran', ins.saran, 'Belum ada saran khusus untuk bulan ini.');
+  const scope = document.querySelector('.ai-web-filled');
+  if (scope) {
+    const goalBtn = [...scope.querySelectorAll('button')].find(b => /Jadikan target/.test(b.textContent));
+    if (goalBtn) {
+      goalBtn.style.display = (ins.saran && ins.saran.length) ? '' : 'none';
+      goalBtn.onclick = () => { const hidden = $('#ai-to-goal'); if (hidden) hidden.click(); else { showApp('goals'); } };
+    }
+    const genEl = [...scope.querySelectorAll('span, p')].find(el => /^Dianalisis/.test(el.textContent.trim()));
+    if (genEl) {
+      const when = data.generated_at ? new Date(data.generated_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      genEl.textContent = when ? `Dianalisis ${when}${data.cached ? ' · menampilkan yang tersimpan' : ''}` : '';
+    }
+  }
+}
+function paintAiWebHistory(months) {
+  const scope = document.querySelector('.ai-web-filled');
+  if (!scope) return;
+  const card = [...scope.querySelectorAll('article, section, div')].find(a => /RIWAYAT ANALISIS/i.test(a.querySelector('span, h3')?.textContent || ''));
+  if (!card) return;
+  const rows = [...card.querySelectorAll('button')];
+  if (!rows.length) return;
+  card.style.display = months.length ? '' : 'none';
+  if (!months.length) return;
+  const tpl = rows[0];
+  const host = tpl.parentElement;
+  const cur = $('#ai-month').value || calMonthNow();
+  host.querySelectorAll('button').forEach(b => b.remove());
+  months.forEach(m => {
+    const b = tpl.cloneNode(true);
+    const label = new Date(m + '-02T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const nameEl = [...b.querySelectorAll('span')].find(el => el.textContent.trim().length > 3);
+    if (nameEl) nameEl.textContent = label;
+    if (m === cur) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', () => { $('#ai-month').value = m; loadSavedInsight(); loadAiHistory(); });
+    host.appendChild(b);
+  });
+}
+function initAiWeb() {
+  if (aiWebInit) return;
+  aiWebInit = true;
+  const root = document.querySelector('.ai-web');
+  if (!root) return;
+  root.querySelectorAll('button').forEach(b => {
+    const t = b.textContent.trim();
+    if (t === '‹' || /chevron_left/.test(b.querySelector('.material-symbols-outlined')?.textContent || '')) b.addEventListener('click', () => shiftAiMonth(-1));
+    if (t === '›' || /chevron_right/.test(b.querySelector('.material-symbols-outlined')?.textContent || '')) b.addEventListener('click', () => shiftAiMonth(1));
+    if (/Minta Analisis/.test(t)) b.addEventListener('click', () => $('#btn-analyze')?.click());
+    if (/Analisis ulang/.test(t)) b.addEventListener('click', () => $('#btn-reanalyze')?.click());
   });
 }

@@ -2076,6 +2076,234 @@
 
     <!-- Analisis AI -->
     <section id="view-ai" class="view hidden">
+      <div class="ai-web">
+        <div class="ai-web-state ai-web-filled">
+<main class="flex-1 min-w-0 p-page-pad grid grid-cols-1 lg:grid-cols-3 gap-gap-grid items-start">
+
+        <!-- Left (1/3) -->
+        <section aria-label="Kontrol dan Riwayat Analisis" class="flex flex-col gap-gap-grid">
+          <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Pilih Bulan</span>
+              <div class="flex items-center justify-between bg-surface-soft border border-border rounded-md px-2 py-1.5">
+                <button type="button" aria-label="Bulan sebelumnya" class="w-8 h-8 rounded-sm hover:bg-card flex items-center justify-center text-on-surface">‹</button>
+                <span class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">November 2026</span>
+                <button type="button" aria-label="Bulan berikutnya" class="w-8 h-8 rounded-sm hover:bg-card flex items-center justify-center text-on-surface">›</button>
+              </div>
+            </div>
+
+            <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 transition-opacity">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Minta Analisis</span>
+            </button>
+          </div>
+
+          <!-- History List -->
+          <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-4 flex flex-col gap-2">
+            <h2 class="px-2 font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Riwayat Analisis</h2>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md bg-primary-soft text-on-primary-soft text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">November 2026</span>
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">chevron_right</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-surface-soft text-left transition-colors">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Oktober 2026</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-surface-soft text-left transition-colors">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">September 2026</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- Info Strip -->
+          <div class="rounded-lg bg-surface-soft border border-border p-4 flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">
+              AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Bukan saran penasihat keuangan profesional.
+            </p>
+          </div>
+        </section>
+
+        <!-- Right (2/3): 2x2 Grid with Colored Left Bars + Footer -->
+        <section aria-label="Hasil Analisis AI" class="lg:col-span-2 flex flex-col gap-gap-grid">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gap-grid items-stretch">
+
+            <!-- Card 1: Ringkasan (orange) -->
+            <article class="bg-card border border-border border-l-4 border-l-primary rounded-lg p-5 flex flex-col gap-3 h-full">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">summarize</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ringkasan</h2>
+              </div>
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Bulan November ini arus kas kamu positif dengan selisih Rp7.680.000. Pengeluaran terjaga di 38,5% dari total pemasukan, lebih sehat dibanding rata-rata tiga bulan terakhir.
+              </p>
+            </article>
+
+            <!-- Card 2: Pola (ink) -->
+            <article class="bg-card border border-border border-l-4 border-l-on-surface rounded-lg p-5 flex flex-col gap-3 h-full">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-on-surface" aria-hidden="true">timeline</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pola</h2>
+              </div>
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Pengeluaran harian tertinggi terjadi setiap Jumat dan akhir pekan untuk kategori Makan &amp; Minum, sementara transaksi tagihan rutin terkonsentrasi di tanggal 24–28.
+              </p>
+            </article>
+
+            <!-- Card 3: Perhatian (red, warning icon) -->
+            <article class="bg-card border border-border border-l-4 border-l-error rounded-lg p-5 flex flex-col gap-3 h-full">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-error" aria-hidden="true">warning</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Perhatian</h2>
+              </div>
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Pos jajan kopi dan pesan antar naik 18% dibanding Oktober. Jika dibiarkan, pos ini bisa menyentuh Rp900.000 per bulan di luar anggaran makan utama.
+              </p>
+            </article>
+
+            <!-- Card 4: Saran (green, lightbulb icon) + "Jadikan target" button -->
+            <article class="bg-card border border-border border-l-4 border-l-success rounded-lg p-5 flex flex-col justify-between gap-4 h-full">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">lightbulb</span>
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Saran</h2>
+                </div>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  Sisihkan Rp1.500.000 ke Target Laptop Baru di awal gajian sebelum dana terpakai untuk jajan akhir pekan.
+                </p>
+              </div>
+              <div>
+                <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">Jadikan target</span>
+                </button>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Footer Line with Timestamp and "Analisis ulang" -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Dianalisis 27 Nov 2026, 01:40 WIB</span>
+            <button type="button" class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary hover:underline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-sm">Analisis ulang</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+
+        </div>
+        <div class="ai-web-state ai-web-empty hidden">
+<main class="flex-1 min-w-0 p-page-pad grid grid-cols-1 lg:grid-cols-3 gap-gap-grid items-start">
+        <!-- Left (1/3) -->
+        <section class="flex flex-col gap-gap-grid">
+          <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between bg-surface-soft border border-border rounded-md px-2 py-1.5">
+              <button type="button" aria-label="Bulan sebelumnya" class="w-8 h-8 rounded-sm flex items-center justify-center text-on-surface">‹</button>
+              <span class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">November 2026</span>
+              <button type="button" aria-label="Bulan berikutnya" class="w-8 h-8 rounded-sm flex items-center justify-center text-on-surface">›</button>
+            </div>
+            <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Minta Analisis</span>
+            </button>
+          </div>
+
+          <div class="rounded-lg bg-surface-soft border border-border p-4 flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">
+              AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Bukan saran penasihat keuangan profesional.
+            </p>
+          </div>
+        </section>
+
+        <!-- Right (2/3) Empty State -->
+        <section class="lg:col-span-2 bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-12 flex flex-col items-center justify-center text-center gap-4 min-h-[420px]">
+          <div class="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">auto_awesome</span>
+          </div>
+          <div class="flex flex-col gap-1.5 max-w-md">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Belum ada analisis untuk bulan ini</h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Klik &#34;Minta Analisis&#34; untuk melihat ringkasan pola pengeluaran, peringatan pos boros, dan saran target tabungan.
+            </p>
+          </div>
+          <button type="button" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg" data-design-text-token="label-lg">Minta Analisis</button>
+        </section>
+      </main>
+
+        </div>
+        <div class="ai-web-state ai-web-loading hidden">
+<main class="flex-1 min-w-0 p-page-pad grid grid-cols-1 lg:grid-cols-3 gap-gap-grid items-start">
+        <!-- Left (1/3) -->
+        <section class="flex flex-col gap-gap-grid">
+          <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between bg-surface-soft border border-border rounded-md px-2 py-1.5">
+              <button type="button" aria-label="Bulan sebelumnya" class="w-8 h-8 rounded-sm flex items-center justify-center text-on-surface">‹</button>
+              <span class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">November 2026</span>
+              <button type="button" aria-label="Bulan berikutnya" class="w-8 h-8 rounded-sm flex items-center justify-center text-on-surface">›</button>
+            </div>
+            <button type="button" disabled class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-surface-soft border border-border text-on-surface-muted font-label text-label-lg cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_top</span>
+              <span data-design-text-token="label-lg">Menganalisis…</span>
+            </button>
+          </div>
+
+          <div class="rounded-lg bg-surface-soft border border-border p-4 flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">
+              AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Bukan saran penasihat keuangan profesional.
+            </p>
+          </div>
+        </section>
+
+        <!-- Right (2/3) Loading State -->
+        <section aria-busy="true" class="lg:col-span-2 flex flex-col gap-gap-grid">
+          <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+              </span>
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Menganalisis… ±10 detik</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Menyusun ringkasan kategori dan pola November 2026</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gap-grid">
+            <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-40">
+              <div class="h-4 w-24 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-full rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-5/6 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-2/3 rounded-sm bg-surface-soft"></div>
+            </div>
+            <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-40">
+              <div class="h-4 w-20 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-full rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-4/5 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-3/4 rounded-sm bg-surface-soft"></div>
+            </div>
+            <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-40">
+              <div class="h-4 w-24 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-full rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-5/6 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-1/2 rounded-sm bg-surface-soft"></div>
+            </div>
+            <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-40">
+              <div class="h-4 w-20 rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-full rounded-sm bg-surface-soft"></div>
+              <div class="h-3.5 w-3/4 rounded-sm bg-surface-soft"></div>
+              <div class="h-8 w-32 rounded-md bg-surface-soft mt-auto"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+        </div>
+      </div>
       <div class="view-head ai-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><span class="ai-ic"><span class="material-symbols-outlined">auto_awesome</span></span><h2>Analisis AI</h2></div>
       <div class="card month-nav">
         <button class="month-btn" type="button" id="ai-prev" aria-label="Bulan sebelumnya">‹</button>
