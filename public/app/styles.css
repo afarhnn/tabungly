@@ -2803,3 +2803,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   [role="tablist"][aria-label="Tab Target dan Berulang"] { display: none !important; }
   .web-embedded { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
 }
+
+/* Topbar web (1 Des 2026): kolom cari di tengah bar atas + tinggi elemen diseragamkan */
+@media (min-width: 1400px) {
+  #cmdk-open {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 360px; max-width: 38vw; height: 40px;
+  }
+}
+@media (min-width: 1024px) {
+  #cmdk-open { height: 40px; }
+  #cmdk-open input { height: 40px; }
+  #cmdk-open > span:last-child { top: 50%; transform: translateY(-50%); }
+}

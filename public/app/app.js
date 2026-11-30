@@ -5978,6 +5978,11 @@ function profMenuRoot() {
 }
 function setProfPanel(name) {
   profPanel = name;
+  if (isDesktop()) {
+    const titles = { preferensi: 'Preferensi', notifikasi: 'Notifikasi', ai: 'Pengaturan AI', bantuan: 'Bantuan' };
+    const cv = document.querySelector('#crumb-view');
+    if (cv) cv.textContent = titles[name] || 'Profil';
+  }
   const col = profRightCol();
   if (!col) return;
   [...col.children].forEach(ch => {
