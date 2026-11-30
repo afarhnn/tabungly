@@ -33,6 +33,7 @@
   }
   header[class*="bg-card/75"] { background-color: rgba(255, 255, 255, .62); }
   [class*="lg:grid-cols-4"] { gap: 26px; }
+  [class*="lg:grid-cols-4"] > * { height: auto !important; }
   #masukan { align-items: stretch; }
   #masukan > div { height: auto !important; }
   [class*="blur-3xl"] { animation: landDrift 28s ease-in-out infinite alternate; }
