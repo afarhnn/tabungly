@@ -2824,14 +2824,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .app-bg {
     display: none;
     position: fixed; inset: 0; height: 100lvh; z-index: -1;
-    background: linear-gradient(180deg, #0F5D4E 0%, #0A3D33 100%);
+    background: linear-gradient(180deg, #0F5D4E 0%, #0B4A3E 45%, #0A3D33 100%);
   }
   body.on-home .app-bg { display: block; }
   body.on-home #app { background: transparent; }
   body.on-home { background: #0A3D33; }
   body.on-home .content { padding-bottom: 0; }
   #view-home { background: transparent; }
-  .home-hero { background: transparent; box-shadow: none; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .home-hero { background: transparent; box-shadow: none; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 0; }
+  .home-hero .wc-dots { margin-bottom: 0; }
+  #view-home { row-gap: 12px; }
   #home-topbar {
     background: rgba(10, 45, 37, .88);
     backdrop-filter: blur(22px) saturate(180%);
@@ -2852,4 +2854,13 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
    Profil mobile — pemborosan ruang; bagian di bawahnya langsung naik. Desktop tidak berubah. */
 @media (max-width: 1023.98px) {
   #profile-summary, #pf-wallets-card { display: none !important; }
+}
+
+/* Bayangan kartu carousel (1 Des 2026): ruang napas di dalam scroller agar bayangan kartu
+   tidak terpotong lurus di tepi bawah scroller; margin atas dots dikurangi sama banyak
+   sehingga posisi dots tidak bergeser. */
+@media (max-width: 1023.98px) {
+  .home-hero #wallet-carousel { padding-bottom: 14px; }
+  .home-hero .wc-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 8px 16px -6px rgba(6, 32, 26, .30); }
+  .home-hero .wc-dots { margin-top: 0; }
 }
