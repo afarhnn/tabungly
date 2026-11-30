@@ -788,7 +788,7 @@ function renderHomeCarousel() {
   $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
   const scroller = $('#wallet-carousel');
   scroller?.addEventListener('scroll', () => {
-    const step = (scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth) + 12;
+    const step = (scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth) + 20;
     const idx = Math.round(scroller.scrollLeft / step);
     hero.querySelectorAll('.wallet-dot').forEach((d, i) => {
       d.className = 'wallet-dot rounded-full transition-colors ' + (i === idx ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant');
