@@ -2643,6 +2643,7 @@ function renderGoals() {
     box.innerHTML = '<div class="empty"><div class="empty-ic"><span class="material-symbols-outlined">donut_large</span></div><p><strong>Belum ada target</strong></p><p class="muted">Buat target pertamamu dan mulai menabung.</p><button class="btn primary" type="button" id="goals-first" style="max-width:280px;margin:0 auto">Buat target</button></div>';
     return;
   }
+  if (isDesktop()) renderGoalsWeb();
   box.innerHTML = state.goals.map(g => `
     <div class="goal-item clickable" data-goal-card="${g.id}">
       <div class="goal-head">
@@ -5392,4 +5393,177 @@ function initAiWeb() {
     if (/Minta Analisis/.test(t)) b.addEventListener('click', () => $('#btn-analyze')?.click());
     if (/Analisis ulang/.test(t)) b.addEventListener('click', () => $('#btn-reanalyze')?.click());
   });
+}
+
+/* ===== Target Web (salinan Stitch): data + interaksi ===== */
+let webGoalSel = null;
+let goalsWebInit = false;
+
+function renderGoalsWeb() {
+  if (!isDesktop()) return;
+  const root = document.querySelector('.goals-web');
+  if (!root) return;
+  initGoalsWeb();
+  const grid = [...root.querySelectorAll('article')].find(a => a.querySelector('button'))?.parentElement;
+  if (!grid) return;
+  if (!grid.dataset.tpl) {
+    grid.dataset.tpl = '1';
+    grid.dataset.tplHtml = grid.querySelector('article').outerHTML;
+  }
+  const tplHtml = grid.dataset.tplHtml;
+  grid.querySelectorAll('article').forEach(a => a.remove());
+  state.goals.forEach(g => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = tplHtml;
+    const card = tmp.firstElementChild;
+    const nameEl = [...card.querySelectorAll('h3, p')].find(el => el.textContent.trim() === 'Laptop Baru' || el.classList.contains('font-headline'));
+    if (nameEl) nameEl.textContent = g.name;
+    const tenggat = [...card.querySelectorAll('p, span')].find(el => /^Tenggat:/.test(el.textContent.trim()));
+    if (tenggat) tenggat.textContent = g.deadline ? 'Tenggat: ' + fmtDate(g.deadline) : 'Tanpa tenggat';
+    const chip = [...card.querySelectorAll('span')].find(el => /^\d+%$/.test(el.textContent.trim()));
+    if (chip) chip.textContent = (g.percent || 0) + '%';
+    const bar = [...card.querySelectorAll('div')].find(d => /%$/.test(d.style.width || '') || (d.style.width && d.parentElement && /h-2|h-1\.5|rounded-full/.test(d.parentElement.className + ' ' + d.className)));
+    const barFill = card.querySelector('[style*="width"]');
+    if (barFill) barFill.style.width = Math.min(100, g.percent || 0) + '%';
+    const amt = [...card.querySelectorAll('p')].find(el => /^Rp[\d.]+ \/ Rp/.test(el.textContent.trim()));
+    if (amt) amt.textContent = `${fmtRp(g.saved)} / ${fmtRp(g.target_amount)}`;
+    if (webGoalSel === g.id) { card.classList.add('border-2', 'border-primary'); }
+    else { card.classList.remove('border-2', 'border-primary'); }
+    const btns = [...card.querySelectorAll('button')];
+    const setorB = btns.find(b => b.textContent.trim() === 'Setor');
+    const detailB = btns.find(b => b.textContent.trim() === 'Detail');
+    if (setorB) setorB.addEventListener('click', () => openSetorWeb(g));
+    if (detailB) detailB.addEventListener('click', () => openGoalWebPanel(g));
+    card.addEventListener('click', (e) => { if (!e.target.closest('button')) openGoalWebPanel(g); });
+    grid.appendChild(card);
+  });
+}
+function openGoalWebPanel(g) {
+  webGoalSel = g.id;
+  const panel = document.querySelector('.goals-panel');
+  if (!panel) return;
+  panel.classList.add('open');
+  const nameEl = panel.querySelector('h2');
+  if (nameEl) nameEl.textContent = g.name;
+  const pctEl = [...panel.querySelectorAll('span, p, div')].find(el => el.children.length === 0 && /^\d+%$/.test(el.textContent.trim()));
+  if (pctEl) pctEl.textContent = (g.percent || 0) + '%';
+  const circle = panel.querySelector('svg circle[stroke-dasharray], svg circle.progress-ring, svg circle:nth-of-type(2)');
+  if (circle) {
+    const r = Number(circle.getAttribute('r') || 52);
+    const c = 2 * Math.PI * r;
+    circle.style.strokeDasharray = c.toFixed(1);
+    circle.style.strokeDashoffset = (c * (1 - Math.min(100, g.percent || 0) / 100)).toFixed(1);
+  }
+  const amt = [...panel.querySelectorAll('p')].find(el => /^Rp[\d.]+ \/ Rp/.test(el.textContent.trim()));
+  if (amt) amt.textContent = `${fmtRp(g.saved)} / ${fmtRp(g.target_amount)}`;
+  const sisa = Math.max(0, Number(g.target_amount) - Number(g.saved));
+  let meta = g.deadline ? 'Tenggat ' + fmtDate(g.deadline) : 'Tanpa tenggat';
+  if (g.deadline && sisa > 0) {
+    const dl = new Date(String(g.deadline).slice(0, 10) + 'T00:00:00');
+    const months = Math.max(1, Math.ceil((dl - new Date()) / (30 * 86400000)));
+    meta += ` · Saran ${fmtRp(Math.ceil(sisa / months / 1000) * 1000)}/bln`;
+  }
+  const metaEl = [...panel.querySelectorAll('p')].find(el => /^Tenggat |^Tanpa tenggat/.test(el.textContent.trim()) && el !== amt);
+  if (metaEl) metaEl.textContent = meta;
+  const list = panel.querySelector('ul');
+  if (list) {
+    const deps = g.deposits || [];
+    list.innerHTML = deps.length ? deps.map(d => `<li class="py-3 flex items-start justify-between gap-3 border-b border-border last:border-0"><div><p class="font-label text-label-lg text-on-surface">${esc(d.note || 'Setoran')}</p><p class="font-body text-body-sm text-on-surface-muted">${fmtDate(d.date)}${d.wallet ? ' · ' + esc(d.wallet.name) : ''}</p></div><span class="font-label text-label-lg text-primary tabular-nums">+${fmtRp(d.amount)}</span></li>`).join('')
+      : '<li class="py-3 font-body text-body-sm text-on-surface-muted">Belum ada setoran untuk target ini.</li>';
+  }
+  const setorB = [...panel.querySelectorAll('button')].find(b => /Setor ke Target/.test(b.textContent));
+  if (setorB) setorB.onclick = () => openSetorWeb(g);
+  renderGoalsWebSelection();
+}
+function renderGoalsWebSelection() {
+  const root = document.querySelector('.goals-web');
+  if (!root) return;
+  root.querySelectorAll('article').forEach(a => {
+    const nameEl = [...a.querySelectorAll('h3, p')].find(el => el.classList.contains('font-headline'));
+    const g = state.goals.find(x => x.name === nameEl?.textContent);
+    a.classList.toggle('border-2', !!g && g.id === webGoalSel);
+    a.classList.toggle('border-primary', !!g && g.id === webGoalSel);
+  });
+}
+function closeGoalWebPanel() {
+  webGoalSel = null;
+  document.querySelector('.goals-panel')?.classList.remove('open');
+  renderGoalsWebSelection();
+}
+let setorGoal = null;
+function openSetorWeb(g) {
+  setorGoal = g;
+  const modal = document.querySelector('.setor-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  const nameEl = [...modal.querySelectorAll('p, span')].find(el => el.textContent.trim() === 'Laptop Baru');
+  if (nameEl) nameEl.textContent = g.name;
+  const sel = modal.querySelector('select');
+  if (sel) sel.innerHTML = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${fmtRp(w.balance)})</option>`).join('');
+  const inputs = modal.querySelectorAll('input');
+  const dateInp = [...inputs].find(i => i.type === 'date');
+  if (dateInp && !dateInp.value) dateInp.value = new Date().toISOString().slice(0, 10);
+  const amtInp = [...inputs].find(i => i.type !== 'date');
+  if (amtInp) { amtInp.value = ''; amtInp.oninput = () => paintSetorSummary(g, amtInp); }
+  modal.querySelectorAll('button').forEach(b => {
+    const m = b.textContent.replace(/[^\d]/g, '');
+    if (/^Rp/.test(b.textContent.trim()) && m) b.onclick = () => { if (amtInp) { amtInp.value = String((Number(String(amtInp.value).replace(/[^\d]/g, '')) || 0) + Number(m)); paintSetorSummary(g, amtInp); } };
+  });
+  paintSetorSummary(g, amtInp);
+}
+function paintSetorSummary(g, amtInp) {
+  const modal = document.querySelector('.setor-modal');
+  if (!modal || !g) return;
+  const add = Number(String(amtInp?.value || '').replace(/[^\d]/g, '')) || 0;
+  const el = [...modal.querySelectorAll('p, span')].find(x => /terkumpul|menjadi/i.test(x.textContent) && /Rp/.test(x.textContent));
+  if (el) el.textContent = `Terkumpul menjadi ${fmtRp(Number(g.saved) + add)} dari ${fmtRp(g.target_amount)}`;
+}
+function closeSetorWeb() { document.querySelector('.setor-modal')?.classList.add('hidden'); }
+function initGoalsWeb() {
+  if (goalsWebInit) return;
+  goalsWebInit = true;
+  const root = document.querySelector('.goals-web');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('button')].filter(b => ['Target', 'Berulang'].includes(b.textContent.trim()));
+  tabs.forEach(b => b.addEventListener('click', () => { if (b.textContent.trim() === 'Berulang') showApp('recurring'); }));
+  const addB = [...root.querySelectorAll('button')].find(b => /Target Baru/.test(b.textContent));
+  if (addB) addB.addEventListener('click', () => {
+    const card = $('#form-goal')?.closest('.card');
+    if (card) { card.classList.add('web-form-open'); $('#goal-add-btn')?.click(); }
+  });
+  $('#form-goal')?.addEventListener('submit', () => setTimeout(() => $('#form-goal')?.closest('.card')?.classList.remove('web-form-open'), 300));
+  $('#goal-cancel-edit')?.addEventListener('click', () => $('#form-goal')?.closest('.card')?.classList.remove('web-form-open'));
+  const panel = document.querySelector('.goals-panel');
+  if (panel) {
+    const closeB = [...panel.querySelectorAll('button')].find(b => /close/.test(b.querySelector('.material-symbols-outlined')?.textContent || '') || b.textContent.trim() === '✕');
+    if (closeB) closeB.addEventListener('click', closeGoalWebPanel);
+  }
+  const modal = document.querySelector('.setor-modal');
+  if (modal) {
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeSetorWeb(); });
+    const cancelB = [...modal.querySelectorAll('button')].find(b => /Batal/.test(b.textContent));
+    if (cancelB) cancelB.addEventListener('click', closeSetorWeb);
+    const saveB = [...modal.querySelectorAll('button')].find(b => /^(Setor|Simpan)/.test(b.textContent.trim()) && !/ke Target/.test(b.textContent));
+    if (saveB) saveB.addEventListener('click', async () => {
+      if (!setorGoal) return;
+      const amtInp = [...modal.querySelectorAll('input')].find(i => i.type !== 'date');
+      const dateInp = [...modal.querySelectorAll('input')].find(i => i.type === 'date');
+      const sel = modal.querySelector('select');
+      const amount = Number(String(amtInp?.value || '').replace(/[^\d]/g, ''));
+      if (!amount || amount <= 0) { toast('Isi nominal setoran dulu.'); return; }
+      const body = { amount };
+      if (sel && sel.value) body.wallet_id = Number(sel.value);
+      if (dateInp && dateInp.value) body.date = dateInp.value;
+      saveB.disabled = true;
+      try {
+        const goal = await api('/goals/' + setorGoal.id + '/deposits', { method: 'POST', body });
+        closeSetorWeb();
+        await loadGoals();
+        const g2 = state.goals.find(x => x.id === setorGoal.id);
+        if (g2 && webGoalSel === g2.id) openGoalWebPanel(g2);
+        toast(goal && Number(goal.percent) >= 100 ? 'Target tercapai! Setoran tercatat.' : 'Setoran tercatat.');
+      } catch (err) { toast(err.message); }
+      saveB.disabled = false;
+    });
+  }
 }

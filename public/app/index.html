@@ -2338,6 +2338,230 @@
 
     <!-- Target tabungan -->
     <section id="view-goals" class="view hidden">
+      <div class="goals-web">
+<main class="flex-1 min-w-0 p-page-pad flex flex-col gap-gap-grid">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div role="tablist" aria-label="Tab Target dan Berulang" class="inline-flex items-center p-1 rounded-md bg-surface-soft border border-border">
+              <button type="button" role="tab" aria-selected="true" class="px-5 py-2 rounded bg-card border border-border font-label text-label-lg text-on-surface whitespace-nowrap">
+                <span data-design-text-token="label-lg">Target</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="px-5 py-2 rounded font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">
+                <span data-design-text-token="label-lg">Berulang</span>
+              </button>
+            </div>
+
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-card border border-border font-label text-label-lg text-on-surface hover:bg-surface-soft whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Target Baru</span>
+            </button>
+          </div>
+
+          <section aria-label="Daftar Target Tabungan" class="grid grid-cols-1 md:grid-cols-2 gap-gap-grid items-stretch">
+            <!-- Selected Card: Laptop Baru -->
+            <article class="bg-card border-2 border-primary rounded-lg p-5 flex flex-col justify-between gap-5 h-full">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">laptop_mac</span>
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Laptop Baru</h2>
+                      <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Tenggat: 15 Mar 2027</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">62%</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="w-full h-3 rounded-full bg-surface-soft overflow-hidden border border-border">
+                    <div class="h-full rounded-full bg-primary w-3/5"></div>
+                  </div>
+                  <span class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">Rp3.100.000 / Rp5.000.000</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-border">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Setor</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Detail</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 2: Dana Darurat -->
+            <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col justify-between gap-5 h-full">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-md bg-success-soft text-success flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield</span>
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Dana Darurat</h2>
+                      <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Tenggat: 30 Jun 2027</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-success-soft text-success font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">80%</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="w-full h-3 rounded-full bg-surface-soft overflow-hidden border border-border">
+                    <div class="h-full rounded-full bg-success w-4/5"></div>
+                  </div>
+                  <span class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">Rp12.000.000 / Rp15.000.000</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-border">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Setor</span>
+                </button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-surface-soft border border-border text-on-surface font-label text-label-lg">
+                  <span data-design-text-token="label-lg">Detail</span>
+                </button>
+              </div>
+            </article>
+          </section>
+        </main>
+
+<aside aria-label="Detail Target Laptop Baru" class="goals-panel w-full lg:w-96 shrink-0 bg-card border-l border-border p-6 flex flex-col gap-6">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b border-border">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">laptop_mac</span>
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Laptop Baru</h2>
+            </div>
+            <button type="button" aria-label="Tutup panel" class="w-9 h-9 rounded-md bg-surface-soft border border-border flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Circular Progress Ring -->
+          <div class="flex flex-col items-center gap-4 py-2">
+            <div class="relative w-40 h-40 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F3" stroke-width="10"></circle>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#0F5D4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="119"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-headline text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">62%</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">terkumpul</span>
+              </div>
+            </div>
+
+            <div class="text-center flex flex-col gap-1">
+              <p class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp3.100.000 / Rp5.000.000</p>
+              <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Tenggat 15 Mar 2027 · Saran Rp500.000/bln</p>
+            </div>
+
+            <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">savings</span>
+              <span data-design-text-token="label-lg">Setor ke Target</span>
+            </button>
+          </div>
+
+          <!-- Deposit History -->
+          <div class="flex flex-col gap-3 pt-4 border-t border-border">
+            <h3 class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Riwayat Setoran</h3>
+
+            <div class="flex flex-col divide-y divide-border border border-border rounded-md bg-surface-soft">
+              <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sisihan gaji Nov</p>
+                  <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">25 Nov 2026 · BCA</p>
+                </div>
+                <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">+Rp600.000</span>
+              </div>
+
+              <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Bonus proyek</p>
+                  <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">12 Nov 2026 · GoPay</p>
+                </div>
+                <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">+Rp1.000.000</span>
+              </div>
+
+              <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Setoran rutin Okt</p>
+                  <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">25 Okt 2026 · BCA</p>
+                </div>
+                <span class="font-label text-label-lg text-success tabular-nums shrink-0" data-design-text-token="label-lg">+Rp1.500.000</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+<div class="setor-modal hidden fixed inset-0 z-30 bg-on-surface/40 flex items-center justify-center p-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-setor-title" class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-6 flex flex-col gap-5">
+
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">savings</span>
+          <h1 id="modal-setor-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Setor ke Target</h1>
+        </div>
+        <button type="button" aria-label="Tutup modal" class="w-9 h-9 rounded-md bg-surface-soft border border-border flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Target Summary -->
+      <div class="rounded-md bg-surface-soft border border-border p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">laptop_mac</span>
+          <div class="min-w-0">
+            <p class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Laptop Baru</p>
+            <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Rp3.100.000 / Rp5.000.000</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">62%</span>
+      </div>
+
+      <!-- Form -->
+      <form class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="nominal-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Nominal Setoran</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 font-label text-label-lg text-on-surface-muted" data-design-text-token="label-lg">Rp</span>
+            <input id="nominal-setor" type="text" value="500.000" class="w-full pl-11 pr-4 py-2.5 rounded-md bg-surface-soft border border-border font-headline text-title-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" class="px-3 py-1 rounded-full bg-surface-soft border border-border font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp100rb</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-surface-soft border border-border font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp250rb</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-primary-soft border border-primary font-label text-label-sm text-on-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp500rb</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label for="dompet-sumber" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Dari Dompet</label>
+            <select id="dompet-sumber" class="w-full px-3 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+              <option selected>BCA (Rp3.250.000)</option>
+              <option>GoPay (Rp1.120.000)</option>
+              <option>Tunai (Rp500.000)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="tanggal-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Tanggal</label>
+            <input id="tanggal-setor" type="text" value="27 Nov 2026" class="w-full px-3 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="catatan-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Catatan</label>
+          <input id="catatan-setor" type="text" value="Sisihan gaji November" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-border">
+          <button type="button" class="px-4 py-2.5 rounded-md bg-card border border-border font-label text-label-lg text-on-surface hover:bg-surface-soft">
+            <span data-design-text-token="label-lg">Batal</span>
+          </button>
+          <button type="button" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Simpan Setoran</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
       <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
       <div class="seg-view-tabs">
         <button type="button" class="active" data-nav="goals">Target</button>
@@ -2389,6 +2613,78 @@
 
     <!-- Transaksi berulang -->
     <section id="view-recurring" class="view hidden">
+<div class="setor-modal hidden fixed inset-0 z-30 bg-on-surface/40 flex items-center justify-center p-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-setor-title" class="w-full max-w-md bg-card/80 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-xl shadow-xl shadow-primary/15 ring-1 ring-inset ring-card/90 p-6 flex flex-col gap-5">
+
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">savings</span>
+          <h1 id="modal-setor-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Setor ke Target</h1>
+        </div>
+        <button type="button" aria-label="Tutup modal" class="w-9 h-9 rounded-md bg-surface-soft border border-border flex items-center justify-center text-on-surface-muted hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Target Summary -->
+      <div class="rounded-md bg-surface-soft border border-border p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">laptop_mac</span>
+          <div class="min-w-0">
+            <p class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Laptop Baru</p>
+            <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Rp3.100.000 / Rp5.000.000</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">62%</span>
+      </div>
+
+      <!-- Form -->
+      <form class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="nominal-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Nominal Setoran</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 font-label text-label-lg text-on-surface-muted" data-design-text-token="label-lg">Rp</span>
+            <input id="nominal-setor" type="text" value="500.000" class="w-full pl-11 pr-4 py-2.5 rounded-md bg-surface-soft border border-border font-headline text-title-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" class="px-3 py-1 rounded-full bg-surface-soft border border-border font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp100rb</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-surface-soft border border-border font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp250rb</button>
+            <button type="button" class="px-3 py-1 rounded-full bg-primary-soft border border-primary font-label text-label-sm text-on-primary-soft tabular-nums" data-design-text-token="label-sm">+Rp500rb</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label for="dompet-sumber" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Dari Dompet</label>
+            <select id="dompet-sumber" class="w-full px-3 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+              <option selected>BCA (Rp3.250.000)</option>
+              <option>GoPay (Rp1.120.000)</option>
+              <option>Tunai (Rp500.000)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="tanggal-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Tanggal</label>
+            <input id="tanggal-setor" type="text" value="27 Nov 2026" class="w-full px-3 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="catatan-setor" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Catatan</label>
+          <input id="catatan-setor" type="text" value="Sisihan gaji November" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-border">
+          <button type="button" class="px-4 py-2.5 rounded-md bg-card border border-border font-label text-label-lg text-on-surface hover:bg-surface-soft">
+            <span data-design-text-token="label-lg">Batal</span>
+          </button>
+          <button type="button" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Simpan Setoran</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
       <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
       <div class="seg-view-tabs">
         <button type="button" data-nav="goals">Target</button>

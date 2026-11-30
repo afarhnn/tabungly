@@ -2288,3 +2288,21 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (min-width: 1024px) {
   .ai-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
 }
+
+/* Target web (salinan Stitch) */
+.goals-web { display: none; }
+.setor-modal { z-index: 96; }
+@media (min-width: 1024px) {
+  .goals-web { display: flex; align-items: flex-start; }
+  .goals-web > main { flex: 1; min-width: 0; }
+  #view-goals { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-goals > *:not(.goals-web):not(.setor-modal) { display: none !important; }
+  .goals-panel { display: none !important; }
+  .goals-panel.open { display: flex !important; }
+  .goals-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
+  #view-goals .card.web-form-open {
+    display: block !important; position: fixed; z-index: 96; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); width: min(480px, 92vw); max-height: 88vh; overflow: auto;
+    box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
+  }
+}
