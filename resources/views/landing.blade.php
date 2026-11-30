@@ -21,6 +21,23 @@
   input, textarea { font: inherit; }
   ::selection { background: rgba(52,168,83,.45); }
   a { text-decoration: none; }
+  /* Kaca cair landing (30 Nov 2026): latar diperkaya agar kartu terpisah jelas, setiap fitur
+     satu kartu sendiri, dua kartu penutup dibuat sama ukuran */
+  body { background: linear-gradient(160deg, #F2F8F4 0%, #E3F1E7 55%, #D7EBDD 100%); background-attachment: fixed; }
+  [class*="bg-card/75"][class*="rounded-lg"] {
+    background-color: rgba(255, 255, 255, .58);
+    backdrop-filter: blur(22px) saturate(200%);
+    -webkit-backdrop-filter: blur(22px) saturate(200%);
+    border-color: rgba(255, 255, 255, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(15, 93, 78, .05), 0 20px 38px -16px rgba(15, 93, 78, .30);
+  }
+  header[class*="bg-card/75"] { background-color: rgba(255, 255, 255, .62); }
+  [class*="lg:grid-cols-4"] { gap: 26px; }
+  #masukan { align-items: stretch; }
+  #masukan > div { height: auto !important; }
+  [class*="blur-3xl"] { animation: landDrift 28s ease-in-out infinite alternate; }
+  @keyframes landDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(50px, 26px) scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { [class*="blur-3xl"] { animation: none; } }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body">
