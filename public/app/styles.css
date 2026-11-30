@@ -1,18 +1,18 @@
 /* Tabungly — gaya prototipe "Aurora": krem hangat, tinta, serif Playfair Display */
 :root {
   --bg: #FAFAF8;
-  --bg-outer: #ffe7c7;
+  --bg-outer: #D9F5E4;
   --ink: #0B2420;
   --ink-soft: #3a3a38;
   --muted: #5C7166;
   --card: #ffffff;
-  --line: #f5dfc4;
-  --soft: #ffedd6;
+  --line: #DCE9E0;
+  --soft: #E9F7EF;
   --dark: #0B2420;
   --olive: #0F5D4E;
   --khaki: #34A853;
-  --sand: #ffd9ae;
-  --pale: #ffe7c7;
+  --sand: #A9E8C6;
+  --pale: #D9F5E4;
   --green: #34A853;
   --red: #b3261e;
   --red-soft: #fbf0ee;
@@ -197,7 +197,7 @@ input:focus, select:focus { outline: 2px solid rgba(15,93,78,.5); }
   font-size: .78rem; font-weight: 700; color: var(--ink);
 }
 .t0 { background: var(--sand); } .t1 { background: var(--pale); }
-.t2 { background: #ffc98f; } .t3 { background: #ffe0b8; } .t4 { background: #ffedd2; }
+.t2 { background: #7ED3A7; } .t3 { background: #BDEED2; } .t4 { background: #ffedd2; }
 .tx-main { flex: 1; min-width: 0; }
 .tx-item .note { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tx-item .meta { color: var(--muted); font-size: .8rem; }
@@ -428,7 +428,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .auth-main { display: flex; align-items: center; padding: 2.8rem 3.1rem; min-width: 0; }
   .auth-main .auth-card { margin: 0; padding: 0; background: transparent; box-shadow: none; width: 100%; }
   .auth-main .auth-card h2 { font-size: 2rem; }
-  .auth-main input { background: #fff; border: 1.5px solid #f0d9b5; border-radius: 999px; padding: .85rem 1.15rem; }
+  .auth-main input { background: #fff; border: 1.5px solid #CFE6D6; border-radius: 999px; padding: .85rem 1.15rem; }
   .auth-main input:focus { outline: none; border-color: var(--olive); box-shadow: 0 0 0 4px rgba(15,93,78,.15); }
   .auth-main input[readonly] { background: var(--soft); color: var(--muted); }
   .auth-main .pw-eye { background: transparent; }
@@ -647,19 +647,19 @@ button:active, .btn:active { transform: scale(.985); }
   border: 1px solid var(--line); background: var(--soft); border-radius: 999px;
   padding: .2rem .6rem; font-size: .78rem; cursor: pointer; margin-left: .4rem;
 }
-.chip-x:hover { border-color: #b3543f; color: #b3543f; }
+.chip-x:hover { border-color: #B3261E; color: #B3261E; }
 
 /* Snackbar beraksi */
 .toast { display: flex; align-items: center; gap: .9rem; }
 .toast-action {
-  border: 0; background: none; color: #ffb25e; font-weight: 700;
+  border: 0; background: none; color: #7ED3A7; font-weight: 700;
   text-transform: uppercase; letter-spacing: .04em; font-size: .8rem;
   cursor: pointer; padding: .3rem .2rem; white-space: nowrap;
 }
 .toast-action:hover { text-decoration: underline; }
 
 /* Zona berbahaya & bantuan */
-.danger-zone { border: 1px solid #dcb7a6; background: #fbf3ec; }
+.danger-zone { border: 1px solid #E5B4AC; background: #FDF0EE; }
 details { border-top: 1px solid var(--line); padding: .55rem 0; }
 details:first-of-type { border-top: 0; }
 details summary { cursor: pointer; font-weight: 600; padding: .2rem 0; }
@@ -823,7 +823,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .skl-row { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; }
 .skl {
   border-radius: 8px;
-  background: linear-gradient(100deg, var(--soft) 40%, #ffe3c2 50%, var(--soft) 60%);
+  background: linear-gradient(100deg, var(--soft) 40%, #CDEEDB 50%, var(--soft) 60%);
   background-size: 200% 100%;
   animation: skl-shimmer 1.2s ease-in-out infinite;
 }
@@ -857,7 +857,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .wallet-add {
   flex: 0 0 42%; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
-  border: 1.5px dashed #e3c9a4; border-radius: 22px; background: rgba(255,255,255,.45);
+  border: 1.5px dashed #BFD9C8; border-radius: 22px; background: rgba(255,255,255,.45);
   color: var(--muted); font-family: var(--sans); font-size: .9rem; font-weight: 600; cursor: pointer;
   min-height: 158px;
 }
@@ -943,7 +943,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .hs-io strong { color: var(--ink); }
 .status-chip { font-size: .74rem; font-weight: 700; padding: .28rem .7rem; border-radius: 999px; }
 .status-chip.ok { background: #E2F6E9; color: var(--green); }
-.status-chip.warn { background: #ffedd6; color: #9a6206; }
+.status-chip.warn { background: #E9F7EF; color: #9a6206; }
 .status-chip.bad { background: #ffedea; color: var(--red); }
 
 /* Catat Cepat */
@@ -975,7 +975,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .wm-right span { color: var(--muted); font-size: .76rem; }
 .wm-chev { color: var(--muted); font-size: 1.2rem; }
 .wallet-tag { font-size: .68rem; font-weight: 700; letter-spacing: .06em; color: var(--olive); text-transform: uppercase; }
-.add-row-btn { width: 100%; padding: .95rem; border: 1.5px dashed #e3c9a4; border-radius: 18px; background: rgba(255,255,255,.45); color: var(--ink); font-family: var(--sans); font-weight: 700; font-size: .95rem; cursor: pointer; min-height: 52px; }
+.add-row-btn { width: 100%; padding: .95rem; border: 1.5px dashed #BFD9C8; border-radius: 18px; background: rgba(255,255,255,.45); color: var(--ink); font-family: var(--sans); font-weight: 700; font-size: .95rem; cursor: pointer; min-height: 52px; }
 .total-card h2 { margin: .2rem 0; font-size: 1.7rem; }
 .total-card p { margin: 0; }
 
@@ -1091,7 +1091,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .onboarding { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
 .ob-card { width: min(480px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 1.8rem 1.5rem; position: relative; }
 .ob-visual { text-align: center; margin-bottom: 1.2rem; }
-.ob-bubble { display: inline-block; background: #ffedd6; border-radius: 16px; padding: .7rem 1.1rem; font-weight: 600; }
+.ob-bubble { display: inline-block; background: #E9F7EF; border-radius: 16px; padding: .7rem 1.1rem; font-weight: 600; }
 .ob-arrow { font-size: 1.3rem; color: var(--olive); margin: .4rem 0; }
 .ob-tx { display: flex; justify-content: space-between; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; }
 .ob-skip { position: absolute; top: 1.1rem; right: 1.2rem; }
@@ -1462,14 +1462,14 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .wallet-carousel { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .15rem .1rem .55rem; scrollbar-width: none; }
 .wallet-carousel::-webkit-scrollbar { display: none; }
 .wallet-glass { flex: 0 0 78%; scroll-snap-align: start; text-align: left; border: none; cursor: pointer; border-radius: 22px; padding: 1.05rem 1.1rem; color: #FFF7EC; background: linear-gradient(135deg, #3B2517 0%, #251610 55%, #1D130E 100%); box-shadow: 0 14px 30px rgba(59, 37, 23, .28); font-family: var(--sans); position: relative; overflow: hidden; display: block; }
-.wallet-glass::after { content: ''; position: absolute; top: -45%; right: -25%; width: 65%; height: 110%; background: radial-gradient(closest-side, rgba(255, 159, 28, .35), transparent); pointer-events: none; }
+.wallet-glass::after { content: ''; position: absolute; top: -45%; right: -25%; width: 65%; height: 110%; background: radial-gradient(closest-side, rgba(52, 168, 83, .35), transparent); pointer-events: none; }
 .wallet-glass .wg-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .wallet-glass .wg-ic { width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-.wallet-glass .wg-chip { background: rgba(255, 159, 28, .22); color: #FFC98F; border: 1px solid rgba(255, 159, 28, .35); font-size: .66rem; font-weight: 700; padding: .22rem .55rem; border-radius: 999px; }
+.wallet-glass .wg-chip { background: rgba(182, 242, 215, .22); color: #B6F2D7; border: 1px solid rgba(182, 242, 215, .35); font-size: .66rem; font-weight: 700; padding: .22rem .55rem; border-radius: 999px; }
 .wallet-glass .wg-name { display: block; font-size: 1.05rem; font-weight: 700; margin-top: .7rem; }
 .wallet-glass .wg-sub { display: block; color: #D8C3AC; font-size: .78rem; margin-top: .1rem; }
 .wallet-glass .wg-bal { display: block; font-size: 1.45rem; font-weight: 800; margin-top: .55rem; font-variant-numeric: tabular-nums; }
-.wallet-glass .wg-month { display: block; color: #C9AE93; font-size: .72rem; margin-top: .3rem; }
+.wallet-glass .wg-month { display: block; color: #A7BCAE; font-size: .72rem; margin-top: .3rem; }
 .wg-add { flex: 0 0 58%; scroll-snap-align: start; border: 1.5px dashed var(--sand); background: transparent; border-radius: 22px; color: var(--olive); font-weight: 700; font-size: 1rem; cursor: pointer; padding: 1.05rem; font-family: var(--sans); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; }
 .wg-add small { color: var(--muted); font-weight: 400; font-size: .74rem; }
 .wg-add .wg-add-plus { font-size: 1.3rem; }
@@ -1480,7 +1480,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 .legend-row.clickable { cursor: pointer; }
 @media (min-width: 1024px) {
   .rail-wallet .rw-card { background: linear-gradient(135deg, #3B2517 0%, #251610 55%, #1D130E 100%); color: #FFF7EC; border: none; border-radius: 20px; box-shadow: 0 14px 30px rgba(59, 37, 23, .28); }
-  .rail-wallet .rw-top .muted, .rail-wallet .rw-sub { color: #C9AE93 !important; }
+  .rail-wallet .rw-top .muted, .rail-wallet .rw-sub { color: #A7BCAE !important; }
   .rail-wallet .wm-ic { background: rgba(255, 255, 255, .12); }
 }
 
@@ -1532,7 +1532,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #form-quick .btn.primary { background: #0F5D4E; color: #0B2420; border-color: transparent; box-shadow: none; }
   /* QA-04: tombol aksi utama selalu oranye merek (token desain), bukan hitam. */
   .btn.primary { background: #0F5D4E; color: #0B2420; border-color: transparent; }
-  .btn.primary:active { background: #E05D00; }
+  .btn.primary:active { background: #0A4A3E; }
   /* QA-10/14: filter transaksi HP — kisi rapi, semua kontrol terbaca. */
   .tx-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
   .tx-filter-row select, .tx-filter-row input { min-width: 0; width: 100%; }

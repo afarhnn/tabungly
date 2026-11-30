@@ -1628,8 +1628,8 @@
 
 .wallet-liquid-glass {
   background:
-    radial-gradient(circle at 12% 14%, rgba(255, 107, 0, 0.28) 0%, transparent 48%),
-    radial-gradient(circle at 88% 86%, rgba(255, 159, 28, 0.20) 0%, transparent 50%),
+    radial-gradient(circle at 12% 14%, rgba(15, 93, 78, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 88% 86%, rgba(52, 168, 83, 0.20) 0%, transparent 50%),
     linear-gradient(150deg, #0B2420 0%, #123B31 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:

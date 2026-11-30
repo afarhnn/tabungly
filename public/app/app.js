@@ -531,7 +531,7 @@ function renderCatRows(container, rows) {
 /* Legenda donat bisa diklik: membuka Transaksi tersaring kategori itu. */
 /* Donat Beranda HP persis layar Stitch: SVG r=42, legenda tombol. */
 function renderDonutStitch(container, rows) {
-  const COLORS = ['#0F5D4E', '#34A853', '#0B2420', '#5C7166', '#FFB25E', '#9C8A76'];
+  const COLORS = ['#0F5D4E', '#34A853', '#0B2420', '#5C7166', '#7ED3A7', '#94A3B8'];
   const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
   const CIRC = 263.89;
   let offset = 0;
@@ -1379,7 +1379,7 @@ function renderWallets() {
   // Bilah komposisi saldo (desain web Stage 15)
   const compo = $('#wallet-compo');
   if (compo) {
-    const colors = ['#0F5D4E', '#34A853', '#ffb25e', '#0B2420', '#ffd9ae', '#9c8a76'];
+    const colors = ['#0F5D4E', '#34A853', '#7ED3A7', '#0B2420', '#A9E8C6', '#94A3B8'];
     // Pangsa dihitung dari saldo positif saja — saldo negatif tidak ikut
     // menggelembungkan pangsa dompet lain melewati 100%.
     const positives = state.wallets.map(w => Math.max(0, Number(w.balance || 0)));
@@ -1736,7 +1736,7 @@ function renderDonut(container, rows, emptyText) {
     container.innerHTML = `<p class="muted">${emptyText}</p>`;
     return;
   }
-  const colors = ['#0F5D4E', '#34A853', '#ffb25e', '#0B2420', '#ffc98f', '#9c8a76'];
+  const colors = ['#0F5D4E', '#34A853', '#7ED3A7', '#0B2420', '#7ED3A7', '#94A3B8'];
   const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
   const R = 52, C = 2 * Math.PI * R;
   let acc = 0;

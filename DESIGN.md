@@ -15,8 +15,8 @@ logo orbit dua busur + huruf M pita berpanah, digambar ulang sebagai SVG vektor.
 | `--olive`* | `#0F5D4E` | Oranye utama — aksen, hanya di momen kunci |
 | `--khaki`* | `#34A853` | Oranye aksen sekunder (tag, penanda di permukaan gelap) |
 | `--muted` | `#5C7166` | Teks sekunder — kontras ±4,6:1 di atas krem |
-| `--line` | `#F5DFC4` | Garis tepi kartu & pemisah |
-| `--soft` | `#FFEDD6` | Isian isian formulir & permukaan lembut |
+| `--line` | `#DCE9E0` | Garis tepi kartu & pemisah |
+| `--soft` | `#E9F7EF` | Isian isian formulir & permukaan lembut |
 | `--green` | `#34A853` | Semantik pemasukan |
 | `--red` | `#B3261E` | Semantik bahaya/pengeluaran di laporan |
 
