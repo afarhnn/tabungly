@@ -1161,21 +1161,8 @@
         <button class="btn ghost" type="button" id="verify-resend">Kirim ulang tautan</button>
       </div>
 
-      <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
-        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex flex-col gap-1">
-              <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
-              <p id="home-sisa" class="serif-big font-display text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</p>
-            </div>
-            <span class="status-chip ok px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0" id="sisa-chip"><span class="material-symbols-outlined text-[15px]" id="sisa-chip-icon">check_circle</span><span id="sisa-chip-text">Aman</span></span>
-          </div>
-          <p class="hs-perday font-body text-body-md text-light-on-surface-variant" id="sisa-perday">—</p>
-          <div class="hs-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Pemakaian anggaran bulan ini">
-            <div class="hs-bar-fill h-full rounded-full bg-light-income" id="sisa-bar-fill" style="width:0%"></div>
-          </div>
-        </article>
-      </div>
+      
+      <div id="home-wallet" class="stitch"></div>
       </div>
       
 
@@ -1201,7 +1188,39 @@
         </div>
       </div>
 
-      <div class="card stitch mx-4" id="home-quick-card">
+      
+
+      
+
+      <div class="fitur-head">
+          <h3>Fitur Aplikasi</h3>
+          <button type="button" id="fitur-all" data-qa="all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+        <div class="quick-actions stitch px-4">
+        <div class="grid grid-cols-5 gap-1.5 items-start">
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Masuk</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Keluar</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Lainnya</span></button>
+        </div>
+      </div>
+        <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
+              <p id="home-sisa" class="serif-big font-display text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</p>
+            </div>
+            <span class="status-chip ok px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0" id="sisa-chip"><span class="material-symbols-outlined text-[15px]" id="sisa-chip-icon">check_circle</span><span id="sisa-chip-text">Aman</span></span>
+          </div>
+          <p class="hs-perday font-body text-body-md text-light-on-surface-variant" id="sisa-perday">—</p>
+          <div class="hs-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Pemakaian anggaran bulan ini">
+            <div class="hs-bar-fill h-full rounded-full bg-light-income" id="sisa-bar-fill" style="width:0%"></div>
+          </div>
+        </article>
+      </div>
+        <div class="card stitch mx-4" id="home-quick-card">
         <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="qc-head flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -1223,22 +1242,6 @@
             <button type="button" class="try-chip min-h-9 px-3 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-container font-label text-label-md hover:brightness-95" data-try="ojol 12rb">ojol 12rb</button>
           </div>
         </article>
-      </div>
-
-      <div id="home-wallet" class="stitch"></div>
-
-      <div class="fitur-head">
-          <h3>Fitur Aplikasi</h3>
-          <button type="button" id="fitur-all" data-qa="all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
-        </div>
-        <div class="quick-actions stitch px-4">
-        <div class="grid grid-cols-5 gap-1.5 items-start">
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Masuk</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Keluar</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Lainnya</span></button>
-        </div>
       </div>
 
       <div class="card hidden stitch mx-4" id="home-bills-card">

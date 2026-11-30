@@ -6587,7 +6587,7 @@ $('#tb-avatar')?.addEventListener('click', () => showApp('profile'));
   const dst = $('#tb-avatar');
   if (!src || !dst) return;
   const sync = () => {
-    dst.textContent = src.textContent;
+    dst.innerHTML = src.innerHTML;
     dst.style.backgroundImage = src.style.backgroundImage || '';
   };
   sync();

@@ -2489,3 +2489,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (max-width: 1023.98px) {
   #home-topbar img { margin-right: auto; }
 }
+
+/* Susunan Beranda baru atas permintaan Sir (30 Nov 2026): hero hanya kartu geser; Sisa + Catat Cepat di bawah Fitur Aplikasi */
+@media (max-width: 1023.98px) {
+  #view-home { margin-top: -.4rem; }
+  .home-hero #home-wallet { padding-top: 2px; }
+  .home-hero .wc-dots .wallet-dot { background: rgba(255, 255, 255, .35); }
+  .home-hero .wc-dots .wallet-dot.bg-light-primary { background: #B6F2D7; }
+  .home-sheet .hero-sisa {
+    background: transparent; border: 0; box-shadow: none; border-radius: 0;
+    margin-bottom: 0; padding: 0 1rem;
+  }
+  #tb-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
