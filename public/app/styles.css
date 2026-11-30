@@ -2601,3 +2601,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     -webkit-backdrop-filter: blur(8px) saturate(160%);
   }
 }
+
+/* Samakan detail acuan My Tel-U (hasil bedah piksel, 30 Nov 2026):
+   titik aktif BERONGGA, lembar abu terang, kartu Fitur tanpa garis tepi, isi kartu geser rata atas */
+@media (max-width: 1023.98px) {
+  .home-sheet { background: #F4F6F4; }
+  .home-hero .wallet-dot.bg-light-primary {
+    background: transparent !important;
+    border: 1.5px solid rgba(255, 255, 255, .92);
+    box-sizing: border-box;
+  }
+  .fitur-card { border-color: transparent; box-shadow: 0 14px 30px -14px rgba(11, 36, 32, .14); }
+  .home-hero .wc-card { justify-content: flex-start; gap: 22px; }
+}
