@@ -688,6 +688,7 @@ async function loadHome() {
   const now = new Date();
   const hour = now.getHours();
   $('#home-greet').textContent = hour < 11 ? 'Selamat pagi,' : hour < 15 ? 'Selamat siang,' : hour < 19 ? 'Selamat sore,' : 'Selamat malam,';
+  const cg = $('#crumb-greet'); if (cg) cg.textContent = $('#home-greet').textContent.replace(/,$/, '') + ', ' + (state.user?.name || '');
   if (state.user) {
     $('#home-name').textContent = state.user.name.split(' ')[0];
     setAvatar($('#home-avatar'), state.user, false);

@@ -2129,3 +2129,67 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(15, 93, 78, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.12);
   transition: left .3s cubic-bezier(.2, 0, 0, 1), width .3s cubic-bezier(.2, 0, 0, 1), transform .3s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
   pointer-events: none; opacity: 0; }
+
+/* ===== Desain Web v1 (Stitch) — Shell: token, sidebar, topbar ===== */
+@media (min-width: 1024px) {
+  :root {
+    --ink: #0B2E27; --line: #D8E3DF; --red: #B83232;
+    --sans: 'Instrument Sans', system-ui, sans-serif;
+    --display: 'Mulish', 'Instrument Sans', sans-serif;
+    --mono: 'Source Code Pro', ui-monospace, monospace;
+  }
+  body { font-family: var(--sans); }
+  h1, h2, h3, .stat-value, .brand, .side-brand { font-family: var(--display); }
+  /* Latar mesh di belakang kaca */
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(720px 480px at 88% -6%, rgba(182, 242, 215, .55), transparent 62%),
+      radial-gradient(820px 560px at -8% 108%, rgba(52, 168, 83, .14), transparent 62%),
+      radial-gradient(560px 420px at 55% 115%, rgba(182, 242, 215, .35), transparent 65%),
+      var(--bg); }
+  /* Sidebar kaca 240px */
+  .sidebar { background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    border-right: 1px solid rgba(255, 255, 255, .85); box-shadow: 12px 0 32px -18px rgba(15, 93, 78, .18); padding: 1.25rem 1rem 1rem; }
+  .side-brand { font-size: 1.28rem; font-weight: 800; letter-spacing: -.02em; padding: .1rem .5rem .9rem; }
+  .side-brand .brand-mark.small { width: 32px; height: 32px; }
+  .side-label { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--slate, #94A3B8); margin: 1rem .6rem .45rem; }
+  .side-nav { gap: 2px; }
+  .side-btn { border-radius: 999px; padding: .62rem .9rem; gap: .7rem; font: 600 .9rem var(--sans); color: #33524A; }
+  .side-btn .material-symbols-outlined { font-size: 21px; color: #7d8f88; }
+  .side-btn:hover { background: #F1F5F3; }
+  .side-btn.active { background: var(--sand); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+  .side-btn.active .material-symbols-outlined { color: var(--green); font-variation-settings: 'FILL' 1; }
+  .side-divider { height: 1px; background: var(--line); margin: .9rem .4rem .4rem; }
+  .side-user { margin-top: auto; background: rgba(255, 255, 255, .8); border: 1px solid var(--line); border-radius: 18px; padding: .55rem .65rem; box-shadow: 0 8px 20px -12px rgba(15, 93, 78, .25); }
+  .side-user .avatar { width: 38px; height: 38px; }
+  .side-logout-row { display: flex; align-items: center; gap: .7rem; width: 100%; margin-top: .45rem; padding: .62rem .9rem;
+    border: 0; background: transparent; border-radius: 999px; font: 600 .9rem var(--sans); color: #33524A; cursor: pointer; text-align: left; }
+  .side-logout-row .material-symbols-outlined { font-size: 21px; color: #7d8f88; }
+  .side-logout-row:hover { background: #F1F5F3; }
+  /* Topbar kaca */
+  .desk-head { position: sticky; top: 0; z-index: 40; margin: 0 -24px; padding: .8rem 24px;
+    background: rgba(250, 250, 248, .78); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
+    border-bottom: 1px solid rgba(216, 227, 223, .8); }
+  .crumb-path { font-size: .92rem; color: var(--muted); display: flex; gap: .5rem; align-items: baseline; }
+  .crumb-path .crumb-sep { color: var(--slate, #94A3B8); }
+  #crumb-greet { font: 800 1.02rem var(--display); color: var(--ink); letter-spacing: -.01em; }
+  .cmdk-trigger { margin-left: auto; width: 340px; height: 44px; border-radius: 999px; background: rgba(255, 255, 255, .85);
+    border: 1px solid var(--line); padding: 0 .55rem 0 1rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }
+  .cmdk-trigger kbd { font-family: var(--mono); font-size: .68rem; background: #F1F5F3; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: .14rem .42rem; color: var(--muted); }
+  .desk-head-right { display: contents; }
+  .crumb-date { display: none; }
+  .desk-head .bell-btn { order: 3; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .85); }
+  .desk-head-user { order: 4; cursor: pointer; }
+  .desk-head-user .dhu-meta { display: none; }
+  .desk-head-user .avatar { width: 40px; height: 40px; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(15, 93, 78, .18); }
+  #btn-catat-desk { order: 5; height: 44px; border-radius: 999px; padding: 0 1.3rem; font: 700 .95rem var(--display); }
+  .content > .view { padding-top: 24px; }
+}
+
+/* Shell web: koreksi konflik warisan */
+@media (min-width: 1024px) {
+  .cmdk-trigger { flex: 0 0 340px; margin: 0 0 0 auto; }
+  .desk-head-user { display: flex; align-items: center; }
+  #btn-catat-desk { width: auto; flex: none; }
+  #view-home .home-head { display: none; }
+}
