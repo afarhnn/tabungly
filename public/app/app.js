@@ -268,6 +268,7 @@ function showApp(view) {
   $('#panel-backdrop')?.classList.toggle('hidden', !(panelOn && PANEL_VIEWS.includes(view)));
   state.view = view;
   document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
+  document.body.classList.toggle('on-home', view === 'home');
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
   const webMap = { 'wallet-detail': 'wallets', 'goal-detail': 'goals', 'tx-form': 'tx', rekap: 'home', feedback: 'settings-preferences' };
@@ -1096,7 +1097,7 @@ async function loadTx() {
   const chip = $('#tx-cat-chip');
   if (state.txCategory) {
     chip.classList.remove('hidden');
-    chip.innerHTML = `Kategori: <strong>${esc(state.txCategory.name)}</strong> <button type="button" class="chip-x" id="tx-cat-clear">✕ tampilkan semua</button>`;
+    chip.innerHTML = `Kategori: <strong>${esc(state.txCategory.name)}</strong> <button type="button" class="chip-x" id="tx-cat-clear">✕</button>`;
     $('#tx-cat-clear').addEventListener('click', () => { state.txCategory = null; loadTx(); });
   } else {
     chip.classList.add('hidden');

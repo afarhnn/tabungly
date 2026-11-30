@@ -2614,3 +2614,31 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .fitur-card { border-color: transparent; box-shadow: 0 14px 30px -14px rgba(11, 36, 32, .14); }
   .home-hero .wc-card { justify-content: flex-start; gap: 22px; }
 }
+
+/* 4 perbaikan Sir (30 Nov 2026): kepala Transaksi Terakhir menyatu ke kartunya, chip filter rapi,
+   kepala Dompet/Transaksi proporsional + tombol sama ukuran, lapisan terdalam hijau penuh */
+@media (max-width: 1023.98px) {
+  body.on-home { background: #0D2620; }
+  #view-home { background: linear-gradient(168deg, #0F5D4E 0%, #0A3D33 52%, #0D2620 100%); }
+  #home-recent-card {
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 26px;
+    padding: 18px 16px 12px; box-shadow: 0 12px 28px -14px rgba(11, 36, 32, .12);
+  }
+  #home-recent-card #home-recent {
+    background: transparent; border: 0; box-shadow: none; border-radius: 0;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    padding-left: 2px; padding-right: 2px;
+  }
+  .tx-chips .filter-chip button {
+    background: rgba(15, 93, 78, .14); border: 0; width: 20px; height: 20px;
+    border-radius: 999px; font-size: 11px; line-height: 1; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #0B2420;
+  }
+  #tx-clear-filters { font-weight: 600; white-space: nowrap; }
+  #view-tx .view-head, #view-wallets .view-head { padding-top: 14px; margin-bottom: 18px; }
+  #view-tx .view-head .btn.primary, #view-wallets .view-head .btn.primary {
+    height: 44px; padding: 0 20px; font-size: 15px; font-weight: 700;
+    border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  }
+}
