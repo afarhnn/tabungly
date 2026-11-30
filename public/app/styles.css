@@ -2636,9 +2636,75 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     cursor: pointer; color: #0B2420;
   }
   #tx-clear-filters { font-weight: 600; white-space: nowrap; }
-  #view-tx .view-head, #view-wallets .view-head { padding-top: 14px; margin-bottom: 18px; }
+  #view-tx .view-head, #view-wallets .view-head { margin-bottom: 18px; }
   #view-tx .view-head .btn.primary, #view-wallets .view-head .btn.primary {
     height: 44px; padding: 0 20px; font-size: 15px; font-weight: 700;
     border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  }
+}
+
+/* Putaran perbaikan Sir (30 Nov 2026 malam): hijau menyambung tanpa batas, avatar topbar penuh,
+   kartu Transaksi Terakhir sejajar kartu lain, batas kontras formulir Catat & Pindah Saldo,
+   kepala halaman turun proporsional, Target & Berulang mandiri + tombol jelas + jarak antar kartu */
+@media (max-width: 1023.98px) {
+  .home-hero {
+    background:
+      linear-gradient(180deg, #0F5D4E 0, #0F5D4E 72px, rgba(15, 93, 78, 0) 150px),
+      radial-gradient(340px 190px at 88% -10%, rgba(52, 168, 83, .45), transparent 60%),
+      radial-gradient(300px 210px at -12% 112%, rgba(15, 93, 78, .5), transparent 62%),
+      linear-gradient(180deg, #0F5D4E 0%, #0B463A 48%, #0A3D33 78%, #0D2620 100%);
+  }
+  #home-topbar { background: #0F5D4E; }
+  #tb-avatar { width: 40px; height: 40px; border: 0; box-shadow: none; }
+  .view:not(#view-home):not(#view-tx-form) { padding-top: 12px; }
+  .fitur-card { border-radius: 26px; }
+  #home-recent-card {
+    background: #FFFFFF; border: 0; border-radius: 26px;
+    padding: 20px; box-shadow: 0 12px 28px -14px rgba(11, 36, 32, .12);
+  }
+  #home-recent-card #home-recent { padding: 0; }
+  /* Formulir Catat: batas kontras antar elemen + chip kategori putih berbingkai */
+  #form-tx .bg-light-surface-card { background-color: #F1F5F3 !important; border: 1.5px solid #C9D8D1 !important; }
+  #form-tx label:has(> input[type="date"]) { background: #F1F5F3; border: 1.5px solid #C9D8D1; }
+  #tx-cats .cat-chip {
+    background: #FFFFFF; border: 1.5px solid #C9D8D1; color: var(--ink);
+    box-shadow: 0 2px 6px -2px rgba(11, 36, 32, .08);
+  }
+  #tx-cats .cat-chip.active { background: #0F5D4E; border-color: #0F5D4E; color: #FFFFFF; }
+  /* Pindah Saldo: tab jenis di dalam lembar + ikon pas tengah + batas bidang */
+  .tr-seg {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+    background: #DFF5E7; padding: 4px; border-radius: 999px; margin: 2px 0 14px;
+  }
+  .tr-seg button {
+    border: 0; background: transparent; padding: 9px 0; border-radius: 999px;
+    font-family: var(--sans); font-weight: 600; font-size: 14px; color: #0B2420; cursor: pointer;
+  }
+  .tr-seg button.active { background: #0F5D4E; color: #FFFFFF; box-shadow: 0 4px 10px -4px rgba(15, 93, 78, .5); }
+  .tr-ic { line-height: 1; font-size: 21px; transform: translateY(1px); }
+  #form-transfer .tr-field { border: 1.5px solid #C9D8D1; }
+  #form-transfer > label > input[type="text"] { border: 1.5px solid #C9D8D1; }
+  /* Target & Berulang mandiri: jarak antar kartu + tombol aksi jelas */
+  .seg-view-tabs { display: none !important; }
+  #view-goals > * + *, #view-recurring > * + * { margin-top: 16px; }
+  #goals-list, #rec-list { display: flex; flex-direction: column; gap: 16px; }
+  #goals-list .goal-item, #rec-list .bill-row { margin: 0; }
+  #goals-list .goal-item .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #goals-list .goal-item .btn { height: 42px; border-radius: 999px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  #goals-list .goal-item .btn.ghost { background: #FFFFFF; border: 1.5px solid #C9D8D1; color: var(--ink); }
+  #goals-list .goal-item .btn.danger-text { color: #B3261E; border-color: #EFC4BF; }
+  #rec-list .rec-actions .row-btns { gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  #rec-list .rec-actions .link-btn {
+    border: 1.5px solid #C9D8D1; background: #FFFFFF; border-radius: 999px;
+    padding: 7px 14px; font-weight: 600; font-size: 13px; color: var(--ink); text-decoration: none;
+  }
+  #rec-list .rec-actions .link-btn.danger-text { color: #B3261E; border-color: #EFC4BF; }
+}
+
+/* Bidang formulir Target & Berulang: bingkai lebih tegas */
+@media (max-width: 1023.98px) {
+  #view-goals input, #view-goals select, #view-goals textarea,
+  #view-recurring input, #view-recurring select, #view-recurring textarea {
+    border: 1.5px solid #C9D8D1;
   }
 }

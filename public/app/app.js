@@ -1600,6 +1600,13 @@ function openTransfer(fromId) {
   $('#transfer-sheet').classList.remove('hidden');
 }
 function closeTransfer() { $('#transfer-sheet').classList.add('hidden'); }
+$$('[data-trseg]').forEach(btn => btn.addEventListener('click', () => {
+  const t = btn.dataset.trseg;
+  if (t === 'transfer') return;
+  closeTransfer();
+  showApp('tx-form');
+  setTxType(t);
+}));
 
 function syncTransferIcons() {
   const f = state.wallets.find(w => String(w.id) === String($('#tr-from')?.value));

@@ -3065,11 +3065,7 @@
       </form>
     </div>
   </div>
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
-      <div class="seg-view-tabs">
-        <button type="button" class="active" data-nav="goals">Target</button>
-        <button type="button" data-nav="recurring">Berulang</button>
-      </div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target</h2></div>
       <div id="goals-list"></div>
       <button class="add-row-btn" type="button" id="goal-add-btn">＋ Buat target baru</button>
       <div class="card">
@@ -3562,11 +3558,7 @@
       </form>
     </div>
   </div>
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
-      <div class="seg-view-tabs">
-        <button type="button" data-nav="goals">Target</button>
-        <button type="button" class="active" data-nav="recurring">Berulang</button>
-      </div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Berulang</h2></div>
       <h3 class="section-title">Pola Berulang</h3>
       <div id="rec-list"></div>
           <button class="add-row-btn" type="button" id="rec-add-btn">＋ Buat pola baru</button>
@@ -4766,6 +4758,11 @@
       <div class="sheet-head">
         <h3>Pindah Saldo</h3>
         <button class="sheet-x" type="button" data-close-sheet="transfer-sheet" aria-label="Tutup">✕</button>
+      </div>
+      <div class="tr-seg" role="tablist" aria-label="Jenis transaksi">
+        <button type="button" data-trseg="expense">Keluar</button>
+        <button type="button" data-trseg="income">Masuk</button>
+        <button type="button" class="active" data-trseg="transfer">Pindah</button>
       </div>
       <form id="form-transfer">
         <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-from-ic">account_balance</span><span class="tr-fields"><span class="tr-lab">Dari</span><select name="from_wallet_id" id="tr-from" required></select></span></label>
