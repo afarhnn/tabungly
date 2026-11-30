@@ -1529,9 +1529,9 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 /* ===== Stage 18 fix: specificity untuk elemen Stitch ===== */
 @media (max-width: 1023.98px) {
   .hero-sisa .hs-bar-fill { background-image: none; }
-  #form-quick .btn.primary { background: #0F5D4E; color: #0B2420; border-color: transparent; box-shadow: none; }
+  #form-quick .btn.primary { background: #0F5D4E; color: #FFFFFF; border-color: transparent; box-shadow: none; }
   /* QA-04: tombol aksi utama selalu oranye merek (token desain), bukan hitam. */
-  .btn.primary { background: #0F5D4E; color: #0B2420; border-color: transparent; }
+  .btn.primary { background: #0F5D4E; color: #FFFFFF; border-color: transparent; }
   .btn.primary:active { background: #0A4A3E; }
   /* QA-10/14: filter transaksi HP — kisi rapi, semua kontrol terbaca. */
   .tx-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
@@ -1540,7 +1540,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #tx-count { white-space: nowrap; }
   .report-stats .card { padding: .8rem .65rem; }
   .report-stats .big-num { font-size: .82rem; letter-spacing: -.01em; white-space: nowrap; }
-  .bottomnav .nav-btn.add { background: #0F5D4E; color: #0B2420; }
+  .bottomnav .nav-btn.add { background: #0F5D4E; color: #FFFFFF; }
   #view-profile .menu-item::after { content: none; }
   .quick-actions { display: block; }
 }
@@ -1557,11 +1557,11 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #form-tx { display: flex; flex-direction: column; gap: 14px; }
   #form-tx .seg { margin: 0; }
   #form-tx .seg-btn { background: transparent; color: #0B2420; }
-  #form-tx .seg-btn.active { background: #0F5D4E; color: #0B2420; }
+  #form-tx .seg-btn.active { background: #0F5D4E; color: #FFFFFF; }
   #form-tx .amount-display { display: inline-flex; align-items: baseline; gap: 2px; }
   #form-tx .amount-display .rp-prefix { font-size: 20px; font-weight: 600; color: #5C7166; }
   #form-tx .amount-display input { width: 9ch; text-align: center; font-size: 28px; font-weight: 700; background: transparent; border: none; padding: 0; }
-  #form-tx .btn.primary { background: #0F5D4E; color: #0B2420; border-color: transparent; box-shadow: none; }
+  #form-tx .btn.primary { background: #0F5D4E; color: #FFFFFF; border-color: transparent; box-shadow: none; }
   #form-tx .btn.ghost { display: none; }
   #tx-cats .cat-chip, #tx-wallets .cat-chip { border: none; box-shadow: none; }
   #home-bills-card #bills-count { background: none; color: #5C7166; padding: 0; }
