@@ -2306,3 +2306,19 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
   }
 }
+
+/* Berulang + Kategori web (salinan Stitch) */
+.rec-web, .cat-web { display: none; }
+.pola-modal, .catdel-modal { z-index: 96; }
+@media (min-width: 1024px) {
+  .rec-web, .cat-web { display: block; }
+  #view-recurring, #view-categories { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-recurring > *:not(.rec-web):not(.pola-modal) { display: none !important; }
+  #view-categories > *:not(.cat-web):not(.catdel-modal) { display: none !important; }
+  .rec-web button:not([class*="bg-"]):not([class*="border"]), .cat-web button:not([class*="bg-"]):not([class*="border"]) { border: 0; background: transparent; }
+  #view-recurring .card.web-form-open, #view-categories .card.web-form-open {
+    display: block !important; position: fixed; z-index: 96; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); width: min(520px, 92vw); max-height: 88vh; overflow: auto;
+    box-shadow: 0 24px 64px -16px rgba(11, 46, 39, .35);
+  }
+}

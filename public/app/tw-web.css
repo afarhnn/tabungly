@@ -1877,6 +1877,10 @@
   color: rgb(71 85 105 / var(--tw-text-opacity, 1));
 }
 
+.last\:border-0:last-child {
+  border-width: 0px;
+}
+
 .hover\:border-primary:hover {
   --tw-border-opacity: 1;
   border-color: rgb(15 93 78 / var(--tw-border-opacity, 1));

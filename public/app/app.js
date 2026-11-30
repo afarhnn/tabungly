@@ -1722,6 +1722,7 @@ function renderCategories() {
       else toast(err.message);
     }
   }));
+  if (isDesktop()) renderCatsWeb();
 }
 
 function resetCategoryForm() {
@@ -3878,6 +3879,7 @@ $('#tx-bulk-delete')?.addEventListener('click', async () => {
 
 /* ---------- Rel Berulang web: kalender + akan jatuh tempo ---------- */
 async function renderRecSide() {
+  if (isDesktop()) renderRecWeb();
   const cal = $('#rec-calendar');
   if (cal) {
     const now = new Date();
@@ -3916,6 +3918,7 @@ async function renderRecSide() {
     try {
       const items = await api('/recurrings/upcoming');
       state.upcoming = items;
+      if (isDesktop()) renderRecWeb();
       up.innerHTML = items.length ? items.map(r => {
         const d = new Date(String(r.next_run).slice(0, 10) + 'T00:00:00');
         return `<div class="rec-up-row"><span><strong>${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</strong> · ${esc(r.note || 'Pola berulang')}</span><strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong></div>`;
@@ -5564,6 +5567,358 @@ function initGoalsWeb() {
         toast(goal && Number(goal.percent) >= 100 ? 'Target tercapai! Setoran tercatat.' : 'Setoran tercatat.');
       } catch (err) { toast(err.message); }
       saveB.disabled = false;
+    });
+  }
+}
+
+/* ===== Berulang Web (salinan Stitch): data + interaksi ===== */
+let recWebInit = false;
+
+function renderRecWeb() {
+  if (!isDesktop()) return;
+  const root = document.querySelector('.rec-web');
+  if (!root) return;
+  initRecWeb();
+  const tbody = root.querySelector('tbody');
+  if (tbody) {
+    if (!tbody.dataset.tpl) {
+      const rows = tbody.querySelectorAll('tr');
+      tbody.dataset.tplOn = rows[0].outerHTML;
+      tbody.dataset.tplOff = rows[rows.length - 1].outerHTML;
+    }
+    tbody.innerHTML = '';
+    state.recurrings.forEach(r => {
+      const tmp = document.createElement('tbody');
+      tmp.innerHTML = r.is_active ? tbody.dataset.tplOn : tbody.dataset.tplOff;
+      const tr = tmp.firstElementChild;
+      const tds = tr.querySelectorAll('td');
+      if (tds[0]) tds[0].innerHTML = `<strong class="font-label text-label-lg text-on-surface">${esc(r.note || 'Pola berulang')}</strong>`;
+      const chip = tds[1]?.querySelector('span');
+      if (chip) chip.textContent = FREQ_LABEL[r.frequency] || r.frequency;
+      if (tds[2]) tds[2].textContent = r.is_active ? fmtDate(r.next_run) : 'Dijeda';
+      const cchip = tds[3]?.querySelector('span');
+      if (cchip) cchip.textContent = r.category?.name || 'Lainnya';
+      if (tds[4]) tds[4].textContent = r.wallet?.name || '';
+      if (tds[5]) { tds[5].textContent = (r.type === 'income' ? '+' : '−') + fmtRp(r.amount); tds[5].className = tds[5].className.replace(/text-(error|primary)/g, '').trim() + (r.type === 'income' ? ' text-primary' : ' text-error'); }
+      const tog = tds[6]?.querySelector('button');
+      if (tog) tog.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try { await api('/recurrings/' + r.id, { method: 'PUT', body: { is_active: !r.is_active } }); loadRecurring(); }
+        catch (err) { toast(err.message); }
+      });
+      tr.addEventListener('click', () => openPolaWeb(r));
+      tr.style.cursor = 'pointer';
+      tbody.appendChild(tr);
+    });
+  }
+  paintRecWebCalendar(root);
+  paintRecWebUpcoming(root);
+}
+function paintRecWebCalendar(root) {
+  const title = [...root.querySelectorAll('h3, p')].find(el => /^(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) 20\d\d$/.test(el.textContent.trim()));
+  const cur = state.recCalCursor || new Date();
+  if (title) title.textContent = cur.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const grid = [...root.querySelectorAll('div')].find(d => d.dataset && d.dataset.calGrid);
+  const host = grid || [...root.querySelectorAll('div')].filter(d => [...d.children].some(c => c.textContent.trim() === 'Sen')).pop();
+  if (!host) return;
+  const year = cur.getFullYear(), mon = cur.getMonth();
+  const first = new Date(year, mon, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const days = new Date(year, mon + 1, 0).getDate();
+  const due = new Set((state.recurrings || []).filter(r => r.is_active).map(r => String(r.next_run).slice(0, 10)).filter(d => d.startsWith(`${year}-${String(mon + 1).padStart(2, '0')}`)).map(d => Number(d.slice(8, 10))));
+  if (!host.dataset.tpl) {
+    const cells = [...host.querySelectorAll('span, div')].filter(c => /^\d+$/.test(c.textContent.trim()));
+    const marked = cells.find(c => c.querySelector('span') || /bg-/.test(c.className));
+    const plain = cells.find(c => c !== marked);
+    host.dataset.tpl = '1';
+    host.dataset.marked = marked ? marked.outerHTML : '';
+    host.dataset.plain = plain ? plain.outerHTML : '';
+  }
+  const dayHost = host.querySelector('[data-cal-days]') || host;
+  const mk = (html, n, isDue) => { const t = document.createElement('div'); t.innerHTML = html; const el = t.firstElementChild; if (el) { const num = [...el.querySelectorAll('span')].find(s => /^\d+$/.test(s.textContent.trim())) || el; num.textContent = n; } return el; };
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < offset; i++) { const e = mk(host.dataset.plain, '', false); if (e) { e.style.visibility = 'hidden'; frag.appendChild(e); } }
+  for (let d = 1; d <= days; d++) { const e = mk(due.has(d) ? host.dataset.marked : host.dataset.plain, d, due.has(d)); if (e) frag.appendChild(e); }
+  [...dayHost.children].forEach(c => { if (/^\d+$/.test(c.textContent.trim()) || c.style.visibility === 'hidden') c.remove(); });
+  dayHost.appendChild(frag);
+}
+function paintRecWebUpcoming(root) {
+  const card = [...root.querySelectorAll('section, article, div')].filter(a => /AKAN JATUH TEMPO/i.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  if (!card) return;
+  const items = state.upcoming || [];
+  const rows = [...card.querySelectorAll('li, div')].filter(el => /Rp[\d.]+/.test(el.textContent) && el.querySelector('span'));
+  if (!rows.length) return;
+  const tpl = rows[0];
+  const host = tpl.parentElement;
+  host.querySelectorAll('[data-up-row]').forEach(el => el.remove());
+  rows.forEach(el => { el.dataset.sampleRow = '1'; el.style.display = items.length ? 'none' : ''; });
+  items.slice(0, 6).forEach(r => {
+    const row = tpl.cloneNode(true);
+    row.removeAttribute('data-sample-row');
+    row.dataset.upRow = '1';
+    row.style.display = '';
+    const d = new Date(String(r.next_run).slice(0, 10) + 'T00:00:00');
+    const badge = [...row.querySelectorAll('span')].find(s => /\d{2} [A-Z][a-z]{2}/.test(s.textContent));
+    if (badge) badge.textContent = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+    const nameEl = [...row.querySelectorAll('span, p')].find(s => s.textContent.trim().length > 3 && !/Rp/.test(s.textContent) && s !== badge);
+    if (nameEl) nameEl.textContent = r.note || 'Pola berulang';
+    const amtEl = [...row.querySelectorAll('span')].filter(s => /Rp/.test(s.textContent)).pop();
+    if (amtEl) amtEl.textContent = fmtRp(r.amount);
+    host.appendChild(row);
+  });
+}
+/* Modal pola (buat/ubah) */
+let polaState = { id: null, type: 'expense', freq: 'monthly', cat: null, wallet: null };
+function openPolaWeb(r) {
+  const modal = document.querySelector('.pola-modal');
+  if (!modal) return;
+  polaState = { id: r ? r.id : null, type: r ? r.type : 'expense', freq: r ? r.frequency : 'monthly', cat: r ? (r.category_id || null) : null, wallet: r ? r.wallet_id : (state.wallets[0]?.id || null) };
+  modal.classList.remove('hidden');
+  const title = modal.querySelector('#modal-pola-title, h1, h2, h3');
+  if (title) title.textContent = r ? 'Ubah Pola Berulang' : 'Tambah Pola Berulang';
+  const inputs = modal.querySelectorAll('input');
+  const nameInp = [...inputs].find(i => i.type === 'text' || !i.type);
+  const amtInp = [...inputs].find(i => i !== nameInp && i.type !== 'date');
+  const dateInp = [...inputs].find(i => i.type === 'date');
+  if (nameInp) nameInp.value = r ? (r.note || '') : '';
+  if (amtInp) amtInp.value = r ? String(r.amount) : '';
+  if (dateInp) dateInp.value = r ? String(r.next_run).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  syncPolaWeb(modal);
+}
+function polaChipHost(modal, labelText) {
+  const lab = [...modal.querySelectorAll('label, span, p')].find(el => el.children.length === 0 && el.textContent.trim() === labelText);
+  return lab ? lab.parentElement : null;
+}
+function syncPolaWeb(modal) {
+  modal = modal || document.querySelector('.pola-modal');
+  if (!modal) return;
+  modal.querySelectorAll('button').forEach(b => {
+    const t = b.textContent.trim();
+    if (t === 'Keluar' || t === 'Masuk') {
+      const on = (t === 'Keluar' && polaState.type === 'expense') || (t === 'Masuk' && polaState.type === 'income');
+      b.style.background = on ? '#0F5D4E' : '';
+      b.style.color = on ? '#fff' : '';
+    }
+    if (['Mingguan', 'Bulanan', 'Tahunan'].includes(t)) {
+      const map = { Mingguan: 'weekly', Bulanan: 'monthly', Tahunan: 'yearly' };
+      const on = polaState.freq === map[t];
+      b.style.borderColor = on ? '#0F5D4E' : '';
+      b.style.background = on ? '#B6F2D7' : '';
+    }
+  });
+  const catHost = polaChipHost(modal, 'Kategori');
+  if (catHost) {
+    const chipsWrap = [...catHost.querySelectorAll('div')].pop() || catHost;
+    chipsWrap.querySelectorAll('[data-pola-cat]').forEach(el => el.remove());
+    state.categories.filter(c => c.type === polaState.type && !c.hidden).forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.polaCat = '1';
+      b.textContent = c.name;
+      b.className = 'px-3.5 py-2 rounded-full border border-border font-label text-label-sm';
+      if (polaState.cat === c.id) { b.style.background = '#B6F2D7'; b.style.borderColor = '#0F5D4E'; }
+      b.addEventListener('click', () => { polaState.cat = c.id; syncPolaWeb(modal); });
+      chipsWrap.appendChild(b);
+    });
+  }
+  const walHost = polaChipHost(modal, 'Dompet');
+  if (walHost) {
+    const chipsWrap = [...walHost.querySelectorAll('div')].pop() || walHost;
+    chipsWrap.querySelectorAll('[data-pola-wallet]').forEach(el => el.remove());
+    state.wallets.forEach(w => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.polaWallet = '1';
+      b.textContent = w.name;
+      b.className = 'px-3.5 py-2 rounded-full border border-border font-label text-label-sm';
+      if (polaState.wallet === w.id) { b.style.background = '#B6F2D7'; b.style.borderColor = '#0F5D4E'; }
+      b.addEventListener('click', () => { polaState.wallet = w.id; syncPolaWeb(modal); });
+      chipsWrap.appendChild(b);
+    });
+  }
+}
+function closePolaWeb() { document.querySelector('.pola-modal')?.classList.add('hidden'); }
+function initRecWeb() {
+  if (recWebInit) return;
+  recWebInit = true;
+  const root = document.querySelector('.rec-web');
+  if (root) {
+    const tabs = [...root.querySelectorAll('button')].filter(b => ['Target', 'Berulang'].includes(b.textContent.trim()));
+    tabs.forEach(b => b.addEventListener('click', () => { if (b.textContent.trim() === 'Target') showApp('goals'); }));
+    const addB = [...root.querySelectorAll('button')].find(b => /Pola Baru/.test(b.textContent));
+    if (addB) addB.addEventListener('click', () => openPolaWeb(null));
+    const navBtns = [...root.querySelectorAll('button')].filter(b => ['‹', '›'].includes(b.textContent.trim()));
+    if (navBtns[0]) navBtns[0].addEventListener('click', () => { const c = state.recCalCursor || new Date(); state.recCalCursor = new Date(c.getFullYear(), c.getMonth() - 1, 1); renderRecSide(); });
+    if (navBtns[1]) navBtns[1].addEventListener('click', () => { const c = state.recCalCursor || new Date(); state.recCalCursor = new Date(c.getFullYear(), c.getMonth() + 1, 1); renderRecSide(); });
+  }
+  const modal = document.querySelector('.pola-modal');
+  if (modal) {
+    modal.addEventListener('click', (e) => { if (e.target === modal) closePolaWeb(); });
+    modal.querySelectorAll('button').forEach(b => {
+      const t = b.textContent.trim();
+      if (t === 'Batal' || /close/.test(b.querySelector('.material-symbols-outlined')?.textContent || '')) b.addEventListener('click', closePolaWeb);
+      if (t === 'Keluar') b.addEventListener('click', () => { polaState.type = 'expense'; polaState.cat = null; syncPolaWeb(modal); });
+      if (t === 'Masuk') b.addEventListener('click', () => { polaState.type = 'income'; polaState.cat = null; syncPolaWeb(modal); });
+      if (['Mingguan', 'Bulanan', 'Tahunan'].includes(t)) b.addEventListener('click', () => { polaState.freq = { Mingguan: 'weekly', Bulanan: 'monthly', Tahunan: 'yearly' }[t]; syncPolaWeb(modal); });
+    });
+    const saveB = [...modal.querySelectorAll('button')].find(b => /Simpan/.test(b.textContent));
+    if (saveB) saveB.addEventListener('click', async () => {
+      const inputs = modal.querySelectorAll('input');
+      const nameInp = [...inputs].find(i => i.type === 'text' || !i.type);
+      const amtInp = [...inputs].find(i => i !== nameInp && i.type !== 'date');
+      const dateInp = [...inputs].find(i => i.type === 'date');
+      const amount = Number(String(amtInp?.value || '').replace(/[^\d]/g, ''));
+      if (!amount || amount <= 0) { toast('Isi nominal pola dulu.'); return; }
+      if (!polaState.wallet) { toast('Pilih dompet dulu.'); return; }
+      const next = dateInp?.value || new Date().toISOString().slice(0, 10);
+      const body = { note: nameInp?.value || '', amount, type: polaState.type, wallet_id: polaState.wallet, category_id: polaState.cat || null, frequency: polaState.freq, next_run: next, day_of_month: polaState.freq === 'monthly' ? Number(next.slice(8, 10)) : null, remind_days_before: 1 };
+      saveB.disabled = true;
+      try {
+        if (polaState.id) await api('/recurrings/' + polaState.id, { method: 'PUT', body });
+        else await api('/recurrings', { method: 'POST', body });
+        closePolaWeb();
+        await loadRecurring();
+        toast(polaState.id ? 'Pola diperbarui.' : 'Pola ditambahkan.');
+      } catch (err) { toast(err.message); }
+      saveB.disabled = false;
+    });
+  }
+}
+
+/* ===== Kategori Web (salinan Stitch): data + interaksi ===== */
+let catWebInit = false;
+function renderCatsWeb() {
+  if (!isDesktop()) return;
+  const root = document.querySelector('.cat-web');
+  if (!root) return;
+  initCatsWeb();
+  ['expense', 'income'].forEach(type => {
+    const hEl = [...root.querySelectorAll('h2, h3')].find(x => (type === 'expense' ? /Pengeluaran/ : /Pemasukan/).test(x.textContent));
+    let card = hEl || null;
+    while (card && ![...card.querySelectorAll('button')].some(b => /Tambah kategori/.test(b.textContent))) card = card.parentElement;
+    if (!card) return;
+    const countEl = [...card.querySelectorAll('span')].find(s => /\d+ kategori/.test(s.textContent));
+    const all = state.categories.filter(c => c.type === type);
+    if (countEl) countEl.textContent = `${all.length} kategori`;
+    const rowsHost = [...card.querySelectorAll('div')].find(d => (d.className || '').includes('divide-y'));
+    if (!rowsHost) return;
+    if (!rowsHost.dataset.tpl) {
+      const rows = [...rowsHost.children];
+      rowsHost.dataset.tplDef = rows.find(r => /Bawaan/.test(r.textContent))?.outerHTML || '';
+      rowsHost.dataset.tplMine = rows.find(r => !/Bawaan/.test(r.textContent))?.outerHTML || rowsHost.dataset.tplDef;
+    }
+    [...rowsHost.children].forEach(c => c.remove());
+    const ordered = [...all.filter(c => c.user_id === null), ...all.filter(c => c.user_id !== null)];
+    ordered.forEach(c => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = c.user_id === null ? rowsHost.dataset.tplDef : rowsHost.dataset.tplMine;
+      const row = tmp.firstElementChild;
+      if (!row) return;
+      const iconEl = row.querySelector('.material-symbols-outlined');
+      if (iconEl) iconEl.textContent = catIcon(c.name);
+      const nameEl = [...row.querySelectorAll('span, p')].find(s => s.children.length === 0 && s.textContent.trim().length > 1 && !/Bawaan/.test(s.textContent) && !s.classList.contains('material-symbols-outlined'));
+      if (nameEl) nameEl.textContent = c.name;
+      row.style.opacity = c.hidden ? '.55' : '';
+      const btns = [...row.querySelectorAll('button')];
+      btns.forEach(b => { b.style.border = '0'; });
+      if (c.user_id === null) {
+        const eye = btns[btns.length - 1];
+        if (eye) {
+          const ic = eye.querySelector('.material-symbols-outlined');
+          if (ic) ic.textContent = c.hidden ? 'visibility_off' : 'visibility';
+          eye.addEventListener('click', async () => {
+            try {
+              await api('/categories/' + c.id + '/visibility', { method: 'PUT', body: { hidden: !c.hidden } });
+              await loadCategories();
+              renderCategories();
+              toast(c.hidden ? `Kategori "${c.name}" ditampilkan lagi.` : `Kategori "${c.name}" disembunyikan dari pemilih.`);
+            } catch (err) { toast(err.message); }
+          });
+        }
+      } else {
+        const editB = btns.find(b => /edit/.test(b.querySelector('.material-symbols-outlined')?.textContent || ''));
+        const delB = btns.find(b => /delete/.test(b.querySelector('.material-symbols-outlined')?.textContent || ''));
+        if (editB) editB.addEventListener('click', () => {
+          const form = $('#form-category');
+          form.id.value = c.id;
+          form.name.value = c.name;
+          form.type.value = c.type;
+          $('#cat-submit').textContent = 'Simpan perubahan';
+          $('#cat-cancel-edit').classList.remove('hidden');
+          form.closest('.card')?.classList.add('web-form-open');
+          form.name.focus();
+        });
+        if (delB) delB.addEventListener('click', async () => {
+          if (!(await confirmDialog('Hapus kategori ini?', 'Kategori yang masih dipakai transaksi harus dipindahkan dulu ke kategori lain.'))) return;
+          try {
+            await api('/categories/' + c.id, { method: 'DELETE' });
+            await loadCategories();
+            renderCategories();
+            toast('Kategori dihapus.');
+          } catch (err) {
+            if (/sudah dipakai/.test(err.message)) openCatDelWeb(c);
+            else toast(err.message);
+          }
+        });
+      }
+      rowsHost.appendChild(row);
+    });
+  });
+}
+let catDelWebId = null;
+async function openCatDelWeb(cat) {
+  const modal = document.querySelector('.catdel-modal');
+  if (!modal) { openCatDeleteModal(cat); return; }
+  catDelWebId = cat.id;
+  modal.classList.remove('hidden');
+  let total = null;
+  try { const page = await api('/transactions?category_id=' + cat.id + '&per_page=1'); total = page.total; } catch { /* abaikan */ }
+  const info = [...modal.querySelectorAll('p')].find(p => /dipakai|transaksi/i.test(p.textContent));
+  if (info) info.textContent = total !== null && total !== undefined
+    ? `Kategori ${cat.name} saat ini dipakai pada ${total} transaksi. Pilih kategori pengganti sebelum menghapusnya.`
+    : `Kategori ${cat.name} masih dipakai pada beberapa transaksi. Pilih kategori pengganti sebelum menghapusnya.`;
+  const sel = modal.querySelector('select');
+  if (sel) sel.innerHTML = state.categories.filter(c => c.type === cat.type && c.id !== cat.id).map(c => `<option value="${c.id}">${esc(c.name)}${c.user_id === null ? ' (bawaan)' : ''}</option>`).join('');
+}
+function closeCatDelWeb() { document.querySelector('.catdel-modal')?.classList.add('hidden'); }
+function initCatsWeb() {
+  if (catWebInit) return;
+  catWebInit = true;
+  const root = document.querySelector('.cat-web');
+  if (root) {
+    [...root.querySelectorAll('button')].filter(b => /Tambah kategori/.test(b.textContent)).forEach(b => {
+      b.addEventListener('click', () => {
+        const card = b.closest('article, section, div');
+        const isIncome = /Pemasukan/.test(card?.textContent || '');
+        resetCategoryForm();
+        const form = $('#form-category');
+        form.type.value = isIncome ? 'income' : 'expense';
+        form.closest('.card')?.classList.add('web-form-open');
+        form.name.focus();
+      });
+    });
+  }
+  $('#form-category')?.addEventListener('submit', () => setTimeout(() => $('#form-category')?.closest('.card')?.classList.remove('web-form-open'), 300));
+  $('#cat-cancel-edit')?.addEventListener('click', () => $('#form-category')?.closest('.card')?.classList.remove('web-form-open'));
+  const modal = document.querySelector('.catdel-modal');
+  if (modal) {
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeCatDelWeb(); });
+    const cancelB = [...modal.querySelectorAll('button')].find(b => /Batal/.test(b.textContent));
+    if (cancelB) cancelB.addEventListener('click', closeCatDelWeb);
+    const delB = [...modal.querySelectorAll('button')].find(b => /Hapus/.test(b.textContent));
+    if (delB) delB.addEventListener('click', async () => {
+      const sel = modal.querySelector('select');
+      const replacement = Number(sel?.value);
+      if (!catDelWebId || !replacement) return;
+      delB.disabled = true;
+      try {
+        await api('/categories/' + catDelWebId, { method: 'DELETE', body: { replacement_id: replacement } });
+        closeCatDelWeb();
+        await loadCategories();
+        renderCategories();
+        toast('Kategori dihapus; transaksi dipindahkan.');
+      } catch (err) { toast(err.message); }
+      delB.disabled = false;
     });
   }
 }
