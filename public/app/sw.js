@@ -1,4 +1,4 @@
-const CACHE = 'tabungly-v1';
+const CACHE = 'tabungly-v2';
 const SHELL = [
   '/app/',
   '/app/index.html',
@@ -8,7 +8,7 @@ const SHELL = [
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png?v=3',
   '/app/icons/icon-512.png?v=3',
-  '/app/icons/logo.svg',
+  '/app/icons/logo.png',
 ];
 
 self.addEventListener('install', (e) => {

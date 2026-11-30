@@ -19,9 +19,9 @@
   .appmock-sisa { display:flex; justify-content:space-between; align-items:baseline; padding:12px 2px 2px; font-size:.85rem; }
   .appmock-sisa strong { font-family:"Mulish"; font-size:1.05rem; }
   .mini-card { border-radius:20px; padding:14px 16px; color:#fff; background:
-    radial-gradient(300px 140px at 85% -20%, rgba(255,159,28,.55), transparent 60%),
-    radial-gradient(260px 160px at -10% 115%, rgba(255,107,0,.5), transparent 60%),
-    linear-gradient(150deg, #2b2b2b, #1f1f1f 55%, #141414);
+    radial-gradient(300px 140px at 85% -20%, rgba(52,168,83,.55), transparent 60%),
+    radial-gradient(260px 160px at -10% 115%, rgba(15,93,78,.5), transparent 60%),
+    linear-gradient(150deg, #2b2b2b, #0B2420 55%, #141414);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
   .mini-card .mc-top { display:flex; justify-content:space-between; font-size:.78rem; font-weight:600; }
   .mini-card .mc-tag { color:var(--accent); font-size:.6rem; letter-spacing:.12em; font-weight:700; }
@@ -29,7 +29,7 @@
   .mini-card .mc-sub { color:rgba(255,255,255,.7); font-size:.72rem; }
   .mini-qa { display:flex; justify-content:space-between; padding:14px 4px 4px; }
   .mini-qa div { text-align:center; font-size:.6rem; color:var(--muted); }
-  .mini-qa i { display:block; width:38px; height:38px; margin:0 auto 4px; border-radius:50%; background:#fff; border:1px solid var(--line); box-shadow:0 4px 10px rgba(31,31,31,.07); font-style:normal; font-size:1rem; line-height:38px; color:var(--ink); }
+  .mini-qa i { display:block; width:38px; height:38px; margin:0 auto 4px; border-radius:50%; background:#fff; border:1px solid var(--line); box-shadow:0 4px 10px rgba(11,36,32,.07); font-style:normal; font-size:1rem; line-height:38px; color:var(--ink); }
   .mini-tx { display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-top:1px solid var(--line); font-size:.8rem; }
   .mini-tx small { display:block; color:var(--muted); font-size:.68rem; }
   .mini-tx .neg { color:#ba1a1a; font-weight:600; }
@@ -68,7 +68,7 @@
 
 <section class="hero">
   <div>
-    <img src="/app/icons/logo.svg" alt="Logo Tabungly" width="72" height="72">
+    <img src="/app/icons/logo.png" alt="Logo Tabungly" width="72" height="72">
     <h1>Catat uang semudah kirim chat</h1>
     <p class="sub">Cukup ketik pengeluaranmu seperti pesan singkat — misalnya “nasi padang 25rb”. Tabungly otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.</p>
     <a class="btn orange" href="/app/">Mulai Mencatat — Gratis</a>

@@ -531,7 +531,7 @@ function renderCatRows(container, rows) {
 /* Legenda donat bisa diklik: membuka Transaksi tersaring kategori itu. */
 /* Donat Beranda HP persis layar Stitch: SVG r=42, legenda tombol. */
 function renderDonutStitch(container, rows) {
-  const COLORS = ['#FF6B00', '#FF9F1C', '#1F1F1F', '#7D6C57', '#FFB25E', '#9C8A76'];
+  const COLORS = ['#0F5D4E', '#34A853', '#0B2420', '#5C7166', '#FFB25E', '#9C8A76'];
   const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
   const CIRC = 263.89;
   let offset = 0;
@@ -941,7 +941,7 @@ function renderFlow(container, weeksIn, weeksOut) {
   container.innerHTML = `
   <svg class="flow-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis arus kas per pekan">
     <defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff6b00" stop-opacity=".28"/><stop offset="1" stop-color="#ff6b00" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0F5D4E" stop-opacity=".28"/><stop offset="1" stop-color="#0F5D4E" stop-opacity="0"/>
     </linearGradient></defs>
     <polygon points="${area}" fill="url(#flg)"></polygon>
     <polyline points="${pts(weeksIn)}" class="fl-in"></polyline>
@@ -988,9 +988,9 @@ async function fillHomeStats(sum, month) {
       const idx = Math.min(4, Math.max(0, Math.floor(elapsed / 7)));
       if (t.type === 'income') wIn[idx] += Number(t.amount); else wOut[idx] += Number(t.amount);
     });
-    $('#stat-bars-1').innerHTML = sparklineHtml(wOut, '#1f1f1f');
-    $('#stat-bars-2').innerHTML = sparklineHtml(wIn, '#ff6b00');
-    $('#stat-bars-3').innerHTML = sparklineHtml(wOut, '#ff9f1c');
+    $('#stat-bars-1').innerHTML = sparklineHtml(wOut, '#0B2420');
+    $('#stat-bars-2').innerHTML = sparklineHtml(wIn, '#0F5D4E');
+    $('#stat-bars-3').innerHTML = sparklineHtml(wOut, '#34A853');
     state.flowWeeks = { wIn, wOut };
     if (isDesktop()) renderFlowChart();
     else renderFlow($('#home-flow'), wIn, wOut);
@@ -1379,7 +1379,7 @@ function renderWallets() {
   // Bilah komposisi saldo (desain web Stage 15)
   const compo = $('#wallet-compo');
   if (compo) {
-    const colors = ['#bf4800', '#ff9f1c', '#ffb25e', '#261813', '#ffd9ae', '#9c8a76'];
+    const colors = ['#0F5D4E', '#34A853', '#ffb25e', '#0B2420', '#ffd9ae', '#9c8a76'];
     // Pangsa dihitung dari saldo positif saja — saldo negatif tidak ikut
     // menggelembungkan pangsa dompet lain melewati 100%.
     const positives = state.wallets.map(w => Math.max(0, Number(w.balance || 0)));
@@ -1736,7 +1736,7 @@ function renderDonut(container, rows, emptyText) {
     container.innerHTML = `<p class="muted">${emptyText}</p>`;
     return;
   }
-  const colors = ['#ff6b00', '#ff9f1c', '#ffb25e', '#1f1f1f', '#ffc98f', '#9c8a76'];
+  const colors = ['#0F5D4E', '#34A853', '#ffb25e', '#0B2420', '#ffc98f', '#9c8a76'];
   const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
   const R = 52, C = 2 * Math.PI * R;
   let acc = 0;

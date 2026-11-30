@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@yield('title', 'Tabungly — Catat Keuangan Semudah Mengirim Pesan')</title>
 <meta name="description" content="@yield('desc', 'Tabungly membantu mencatat uang masuk dan keluar semudah mengirim pesan. Multi-dompet, analisis AI, target tabungan, dan transaksi berulang. Gratis.')">
-<meta name="theme-color" content="#261813">
-<link rel="icon" href="/app/icons/icon-192.png?v=3">
+<meta name="theme-color" content="#0F5D4E">
+<link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Mulish:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#faf3e8; --ink:#261813; --orange:#bf4800; --accent:#ff9f1c; --muted:#6d5a53; --line:#f1ddbe; --card:#fffbf5; --soft:#ffead1; --pale:#fbf2e3; }
-  ::selection { background:rgba(255,159,28,.45); }
+  :root { --bg:#FAFAF8; --ink:#0B2420; --orange:#0F5D4E; --accent:#34A853; --muted:#5C7166; --line:#DCE9E0; --card:#FFFFFF; --soft:#DFF5E7; --pale:#E9F7EF; }
+  ::selection { background:rgba(52,168,83,.45); }
   a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
   header.site nav a:not(.btn):hover { text-decoration:underline; text-underline-offset:4px; }
   .btn { transition:background .15s ease, transform .1s ease; }
@@ -53,7 +53,7 @@
 <body>
 <div class="wrap">
   <header class="site">
-    <a href="/"><img src="/app/icons/logo.svg" alt="Logo Tabungly"></a>
+    <a href="/"><img src="/app/icons/logo.png" alt="Logo Tabungly"></a>
     <a class="brand" href="/">Tabung<span>ly</span></a>
     <nav>
       <a class="nav-sec" href="/#fitur">Fitur</a>

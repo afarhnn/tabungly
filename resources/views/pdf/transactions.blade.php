@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <title>Laporan Tabungly {{ $month }}</title>
 <style>
-  body { font-family: "DejaVu Sans", sans-serif; color: #1f1f1f; font-size: 12px; }
+  body { font-family: "DejaVu Sans", sans-serif; color: #0B2420; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; }
-  h1 span { color: #ff6b00; }
+  h1 span { color: #0F5D4E; }
   .sub { color: #777; margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border-bottom: 1px solid #eee; padding: 6px 8px; text-align: left; }
-  th { background: #fff3e0; }
+  th { background: #FAFAF8; }
   .num { text-align: right; }
-  .in { color: #2f7d4f; }
+  .in { color: #34A853; }
   .out { color: #b3261e; }
   .total { margin-top: 14px; font-size: 13px; }
   .total td { border: none; padding: 3px 8px; }

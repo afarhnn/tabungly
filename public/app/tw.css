@@ -1630,7 +1630,7 @@
   background:
     radial-gradient(circle at 12% 14%, rgba(255, 107, 0, 0.28) 0%, transparent 48%),
     radial-gradient(circle at 88% 86%, rgba(255, 159, 28, 0.20) 0%, transparent 50%),
-    linear-gradient(150deg, #1F1F1F 0%, #2A231D 100%);
+    linear-gradient(150deg, #0B2420 0%, #123B31 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
@@ -1830,11 +1830,11 @@
 }
 
 .focus-visible\:ring-offset-light-surface:focus-visible {
-  --tw-ring-offset-color: #FFF3E0;
+  --tw-ring-offset-color: #FAFAF8;
 }
 
 .focus-visible\:ring-offset-light-surface-card:focus-visible {
-  --tw-ring-offset-color: #FFFBF5;
+  --tw-ring-offset-color: #FFFFFF;
 }
 
 .active\:scale-95:active {

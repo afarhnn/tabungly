@@ -10,14 +10,14 @@ logo orbit dua busur + huruf M pita berpanah, digambar ulang sebagai SVG vektor.
 
 | Token | Nilai | Peran |
 |---|---|---|
-| `--bg` | `#FFF3E0` | Latar krem aplikasi |
-| `--ink` | `#1F1F1F` | Teks utama & permukaan gelap (hero dompet, sidebar aktif, tombol utama) |
-| `--olive`* | `#FF6B00` | Oranye utama — aksen, hanya di momen kunci |
-| `--khaki`* | `#FF9F1C` | Oranye aksen sekunder (tag, penanda di permukaan gelap) |
-| `--muted` | `#7D6C57` | Teks sekunder — kontras ±4,6:1 di atas krem |
+| `--bg` | `#FAFAF8` | Latar krem aplikasi |
+| `--ink` | `#0B2420` | Teks utama & permukaan gelap (hero dompet, sidebar aktif, tombol utama) |
+| `--olive`* | `#0F5D4E` | Oranye utama — aksen, hanya di momen kunci |
+| `--khaki`* | `#34A853` | Oranye aksen sekunder (tag, penanda di permukaan gelap) |
+| `--muted` | `#5C7166` | Teks sekunder — kontras ±4,6:1 di atas krem |
 | `--line` | `#F5DFC4` | Garis tepi kartu & pemisah |
 | `--soft` | `#FFEDD6` | Isian isian formulir & permukaan lembut |
-| `--green` | `#2F7D4F` | Semantik pemasukan |
+| `--green` | `#34A853` | Semantik pemasukan |
 | `--red` | `#B3261E` | Semantik bahaya/pengeluaran di laporan |
 
 *Nilai token lama dipertahankan namanya di CSS (`--olive`, `--khaki`) agar tidak
@@ -80,9 +80,9 @@ Paket desain web Stitch Sir adalah sistem terpisah dari sistem mobile di atas,
 dan hanya berlaku untuk pengalaman web (≥1024px) di `/app` serta halaman
 publik (landing/auth). Mobile mempertahankan sistem Stage 14 apa adanya.
 
-- **Token web**: primary `#BF4800`, primary-soft `#FFEAD1`, aksen `#FF9F1C`,
-  canvas `#FAF3E8`, kartu `#FFFBF5`, permukaan lembut `#FBF2E3`, garis
-  `#F1DDBE`, tinta `#261813`, muted `#6D5A53`, sukses `#166534`, galat
+- **Token web**: primary `#0F5D4E`, primary-soft `#DFF5E7`, aksen `#34A853`,
+  canvas `#FAFAF8`, kartu `#FFFFFF`, permukaan lembut `#E9F7EF`, garis
+  `#DCE9E0`, tinta `#0B2420`, muted `#5C7166`, sukses `#166534`, galat
   `#BA1A1A`, peringatan `#9A3412`. Font: **Mulish** (judul/angka) +
   **Instrument Sans** (antarmuka) + Source Code Pro (petunjuk pintasan).
 - **Kerangka**: sidebar 240px berkelompok (Utama: Beranda, Transaksi, Dompet,
