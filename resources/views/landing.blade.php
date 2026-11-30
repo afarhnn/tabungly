@@ -68,7 +68,7 @@
 
 <section class="hero">
   <div>
-    <img src="/app/icons/logo.png" alt="Logo Tabungly" width="72" height="72">
+    <img src="/app/icons/logo.svg" alt="Logo Tabungly" width="72" height="72">
     <h1>Catat uang semudah kirim chat</h1>
     <p class="sub">Cukup ketik pengeluaranmu seperti pesan singkat — misalnya “nasi padang 25rb”. Tabungly otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.</p>
     <a class="btn orange" href="/app/">Mulai Mencatat — Gratis</a>

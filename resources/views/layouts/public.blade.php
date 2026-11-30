@@ -53,7 +53,7 @@
 <body>
 <div class="wrap">
   <header class="site">
-    <a href="/"><img src="/app/icons/logo.png" alt="Logo Tabungly"></a>
+    <a href="/"><img src="/app/icons/logo.svg" alt="Logo Tabungly"></a>
     <a class="brand" href="/">Tabung<span>ly</span></a>
     <nav>
       <a class="nav-sec" href="/#fitur">Fitur</a>
