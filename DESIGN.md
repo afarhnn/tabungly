@@ -1,3 +1,5 @@
+> **Identitas baru 30 November 2026 (sore):** Aan menyerahkan papan identitas merek baru — logo **Leaf T** (ikon No. 1) dan palet hijau: Forest `#0F5D4E`, Sage `#34A853`, Mint `#B6F2D7`, Cream `#FAFAF8`, Slate `#94A3B8`; tagline "Uang terkumpul, tumbuh bersama." Palet oranye lama resmi pensiun; token di bawah sudah diperbarui.
+
 > **Rebrand 30 November 2026:** MoneyLog berganti nama menjadi **Tabungly** (tabungly.me). Dokumen dan catatan QA dari masa sebelum tanggal ini masih memakai nama MoneyLog.
 
 # MoneyLog — Sistem Desain
@@ -12,8 +14,8 @@ logo orbit dua busur + huruf M pita berpanah, digambar ulang sebagai SVG vektor.
 |---|---|---|
 | `--bg` | `#FAFAF8` | Latar krem aplikasi |
 | `--ink` | `#0B2420` | Teks utama & permukaan gelap (hero dompet, sidebar aktif, tombol utama) |
-| `--olive`* | `#0F5D4E` | Oranye utama — aksen, hanya di momen kunci |
-| `--khaki`* | `#34A853` | Oranye aksen sekunder (tag, penanda di permukaan gelap) |
+| `--olive`* | `#0F5D4E` | Hijau hutan — warna utama, hanya di momen kunci |
+| `--khaki`* | `#34A853` | Hijau sage — aksen sekunder (tag, penanda di permukaan gelap) |
 | `--muted` | `#5C7166` | Teks sekunder — kontras ±4,6:1 di atas krem |
 | `--line` | `#DCE9E0` | Garis tepi kartu & pemisah |
 | `--soft` | `#E9F7EF` | Isian isian formulir & permukaan lembut |
