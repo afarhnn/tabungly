@@ -270,6 +270,15 @@ function showApp(view) {
   document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
+  const webMap = { 'wallet-detail': 'wallets', 'goal-detail': 'goals', 'tx-form': 'tx', rekap: 'home', feedback: 'settings-preferences' };
+  const webView = webMap[view] || (view.startsWith('settings-') ? 'settings-preferences' : view);
+  $$('.web-nav-item').forEach(a => {
+    const on = a.dataset.nav === webView;
+    a.className = 'web-nav-item ' + (on ? 'relative flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg border-l-4 border-primary' : 'flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change');
+    const ic = a.querySelector('.material-symbols-outlined');
+    if (ic) ic.classList.toggle('text-primary', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   placeNavBubble();
   $$('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   const crumb = $('#crumb-view');
@@ -2526,7 +2535,7 @@ async function loadHomeExtras() {
     }
     const badgeDesk = $('#bell-badge-desk');
     if (badgeDesk) {
-      badgeDesk.textContent = String(total);
+      badgeDesk.textContent = '';
       badgeDesk.classList.toggle('hidden', !total);
     }
     const bellList = $('#bell-list');

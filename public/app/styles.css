@@ -2193,3 +2193,30 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #btn-catat-desk { width: auto; flex: none; }
   #view-home .home-head { display: none; }
 }
+
+/* ===== Desain Web v1 — transplant Stitch (Tahap 2) ===== */
+.web-bg, .home-web { display: none; }
+@media (min-width: 1024px) {
+  .web-bg { display: block; }
+  body::before { background: none; }
+  .sidebar { padding: 0; min-height: 0; background: transparent; border-right: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .desk-head { margin: 0 -24px; padding: 0; background: transparent; border-bottom: 0; }
+  #view-home { max-width: none; margin: 0 -24px; padding-top: 0; }
+  .home-web { display: block; }
+  #view-home > *:not(.home-web) { display: none !important; }
+  .web-avatar { display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--sand); color: var(--green); font: 700 .82rem var(--display); }
+  .web-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .web-nav-item { cursor: pointer; }
+}
+
+/* Web v1 transplant: koreksi konflik */
+@media (min-width: 1024px) {
+  #view-home { display: block; }
+  #app a { text-decoration: none; }
+  .sidebar { overflow-y: auto; scrollbar-width: thin; }
+}
+
+/* Shell web Stitch hanya untuk desktop — paksa sembunyi di bawah 1024px */
+@media (max-width: 1023.5px) {
+  .sidebar, .desk-head { display: none !important; }
+}
