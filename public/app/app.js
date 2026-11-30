@@ -6555,3 +6555,27 @@ function bindTxFormWeb() {
     amount.value = digits ? 'Rp ' + Number(digits).toLocaleString('id-ID') : '';
   });
 }
+
+/* ===== Beranda HP: Lihat semua + topbar ringkas saat digulir ===== */
+$('#fitur-all')?.addEventListener('click', () => openSheet());
+$('#btn-bell-top')?.addEventListener('click', () => $('#btn-bell')?.click());
+(() => {
+  const badge = $('#bell-badge');
+  const badgeTop = $('#bell-badge-top');
+  if (badge && badgeTop) new MutationObserver(() => {
+    badgeTop.classList.toggle('hidden', badge.classList.contains('hidden'));
+  }).observe(badge, { attributes: true, attributeFilter: ['class'] });
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const bar = $('#home-topbar');
+      if (!bar) return;
+      const on = state.view === 'home' && window.innerWidth < 1024 && window.scrollY > 170;
+      bar.classList.toggle('on', on);
+      bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }, { passive: true });
+})();

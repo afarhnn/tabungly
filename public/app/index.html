@@ -1144,7 +1144,13 @@
 
         </div>
       </div>
-      <div class="home-head stitch px-4 pt-5 pb-3 flex items-center justify-between gap-3">
+      <div id="home-topbar" aria-hidden="true">
+        <img src="/app/icons/logo.svg" alt="">
+        <span class="tb-name">Tabungly</span>
+        <button type="button" id="btn-bell-top" aria-label="Notifikasi"><span class="material-symbols-outlined">notifications</span><span id="bell-badge-top" class="hidden"></span></button>
+      </div>
+      <div class="home-hero">
+        <div class="home-head stitch px-4 pt-5 pb-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="avatar w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0" id="home-avatar" role="button" tabindex="0" title="Buka profil">?</div>
           <div class="flex flex-col">
@@ -1174,8 +1180,11 @@
           </div>
         </article>
       </div>
+      </div>
+      
 
-      <div class="stats-row desktop-only">
+      <div class="home-sheet">
+        <div class="stats-row desktop-only">
         <div class="card stat-card" data-nav="wallets" title="Buka dompet">
           <p class="stat-label">Total saldo</p>
           <div class="stat-value" id="stat-balance">Rp0</div>
@@ -1222,7 +1231,11 @@
 
       <div id="home-wallet" class="stitch"></div>
 
-      <div class="quick-actions stitch px-4">
+      <div class="fitur-head">
+          <h3>Fitur Aplikasi</h3>
+          <button type="button" id="fitur-all">Lihat semua <span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+        <div class="quick-actions stitch px-4">
         <div class="grid grid-cols-5 gap-1.5 items-start">
         <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Masuk</span></button>
         <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Keluar</span></button>
@@ -1323,7 +1336,9 @@
         <h3>Wawasan bulan ini</h3>
         <p>Ketuk untuk melihat analisis AI atas angka Anda bulan ini.</p>
       </div>
-    </section>
+    
+      </div>
+      </section>
 
     <!-- Daftar transaksi -->
     <section id="view-tx" class="view hidden">
