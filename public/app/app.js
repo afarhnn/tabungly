@@ -1446,6 +1446,7 @@ function renderWallets() {
   list.querySelectorAll('[data-wdetail]').forEach(el =>
     el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
   fillWalletMonths();
+  if (isDesktop()) renderWalletsWeb();
 }
 
 /* Sheet tambah/ubah dompet */
@@ -4893,3 +4894,178 @@ function initTxWeb() {
   }
 }
 initTxWeb();
+
+/* ===== Dompet Web (salinan Stitch): data + interaksi ===== */
+const wQ = (sel) => document.querySelector('.wallets-web ' + sel);
+const wQAll = (sel) => [...document.querySelectorAll('.wallets-web ' + sel)];
+const WALLET_BAR_COLORS = ['#0F5D4E', '#34A853', '#0A3D33', '#7FB69E', '#94A3B8', '#B6F2D7'];
+let webPanelWallet = null;
+
+function fmtCompactRp(v) {
+  const n = Number(v) || 0;
+  if (Math.abs(n) >= 1e6) return 'Rp' + (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + 'jt';
+  if (Math.abs(n) >= 1e3) return 'Rp' + Math.round(n / 1e3) + 'rb';
+  return fmtRp(n);
+}
+
+async function walletMonthFlow(w) {
+  const month = monthNow();
+  try {
+    const page = await api(`/transactions?wallet_id=${w.id}&from=${month}-01&to=${month}-31&per_page=200`);
+    let masuk = 0, keluar = 0;
+    page.data.forEach(t => { if (t.transfer_group) return; if (t.type === 'income') masuk += Number(t.amount); else keluar += Number(t.amount); });
+    return { masuk, keluar };
+  } catch { return { masuk: 0, keluar: 0 }; }
+}
+
+async function renderWalletsWeb() {
+  const root = document.querySelector('.wallets-web');
+  if (!root || !state.wallets.length) return;
+  const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
+  const totalEl = [...root.querySelectorAll('p')].find(p => /^Rp[\d.]/.test(p.textContent.trim()));
+  if (totalEl) totalEl.textContent = fmtRp(total);
+  const sorted = [...state.wallets].sort((a, b) => Number(b.balance) - Number(a.balance));
+  const bar = [...root.querySelectorAll('div')].find(d => d.querySelector(':scope > div[title]'));
+  if (bar) {
+    bar.innerHTML = sorted.map((w, i) => {
+      const pct = total > 0 ? Math.max(0, Number(w.balance) / total * 100) : 0;
+      return `<div class="h-full" style="width:${pct.toFixed(1)}%;background:${WALLET_BAR_COLORS[i % WALLET_BAR_COLORS.length]}" title="${esc(w.name)} ${Math.round(pct)}%"></div>`;
+    }).join('');
+    const legendSample = [...bar.parentElement.querySelectorAll('span')].find(el => /\(\d+%\)/.test(el.textContent));
+    const legend = legendSample?.parentElement;
+    if (legend) legend.innerHTML = sorted.map((w, i) => {
+      const pct = total > 0 ? Math.round(Number(w.balance) / total * 100) : 0;
+      return `<span class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface tabular-nums"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${WALLET_BAR_COLORS[i % WALLET_BAR_COLORS.length]}" aria-hidden="true"></span>${esc(w.name)} (${pct}%)</span>`;
+    }).join('');
+  }
+  const grid = root.querySelector('section[aria-label="Daftar Dompet"]');
+  if (!grid) return;
+  grid.classList.add('wallet-grid');
+  const addCard = [...grid.children].find(el => /Tambah dompet/.test(el.textContent));
+  const template = [...grid.children].find(el => el !== addCard);
+  if (!template) return;
+  [...grid.children].forEach(a => { if (a !== addCard) a.remove(); });
+  const flows = await Promise.all(state.wallets.map(walletMonthFlow));
+  state.wallets.forEach((w, idx) => {
+    const card = template.cloneNode(true);
+    card.style.cursor = 'pointer';
+    card.dataset.walletId = w.id;
+    const icon = card.querySelector('.material-symbols-outlined');
+    if (icon) icon.textContent = WALLET_ICONS[w.type] || 'wallet';
+    const nameEl = [...card.querySelectorAll('span, h3')].find(el => el.classList.contains('font-headline') || el.classList.contains('font-title'));
+    if (nameEl) nameEl.textContent = w.name;
+    const chip = [...card.querySelectorAll('span')].find(el => /Tunai|E-Wallet|Bank|Lainnya/.test(el.textContent) && el !== nameEl);
+    if (chip) chip.textContent = WALLET_TYPE_SHORT[w.type] || 'Dompet';
+    const bal = [...card.querySelectorAll('p')].find(p => /^Rp/.test(p.textContent.trim()));
+    if (bal) bal.textContent = fmtRp(w.balance || 0);
+    const foot = [...card.querySelectorAll('div')].find(d => /Masuk/.test(d.textContent) && /Keluar/.test(d.textContent) && d.querySelectorAll('span').length >= 2);
+    if (foot) {
+      foot.classList.add('wc-foot');
+      const spans = foot.querySelectorAll('span');
+      if (spans[0]) spans[0].textContent = 'Masuk +' + fmtCompactRp(flows[idx].masuk);
+      if (spans[1]) spans[1].textContent = 'Keluar −' + fmtCompactRp(flows[idx].keluar);
+    }
+    card.addEventListener('click', () => openWalletWebPanel(w, flows[idx]));
+    grid.insertBefore(card, addCard || null);
+  });
+  if (addCard) addCard.onclick = () => openWalletWebModal();
+}
+
+async function openWalletWebPanel(w, flow) {
+  const panel = document.querySelector('.wallets-panel');
+  if (!panel) return;
+  webPanelWallet = w;
+  document.querySelector('.wallets-web')?.classList.add('panel-open');
+  panel.classList.add('open');
+  const title = [...panel.querySelectorAll('h2')].find(el => el.textContent.trim().length > 1);
+  if (title) title.textContent = w.name;
+  const headIcon = panel.querySelector('.material-symbols-outlined');
+  if (headIcon) headIcon.textContent = WALLET_ICONS[w.type] || 'wallet';
+  const bal = [...panel.querySelectorAll('p')].find(p => /^Rp/.test(p.textContent.trim()));
+  if (bal) bal.textContent = fmtRp(w.balance || 0);
+  const f = flow || await walletMonthFlow(w);
+  [...panel.querySelectorAll('span, p, div')].forEach(el => {
+    const t = el.textContent.trim();
+    if (el.children.length === 0 && (t === 'Masuk bulan ini' || t === 'Keluar bulan ini')) {
+      const target = [...(el.parentElement?.querySelectorAll('span, p') || [])].find(x => /^\+?Rp|^[−-]Rp/.test(x.textContent.trim()));
+      if (target) target.textContent = (t === 'Masuk bulan ini' ? '+' + fmtRp(f.masuk) : '−' + fmtRp(f.keluar));
+    }
+  });
+  const histTitle = [...panel.querySelectorAll('h3, h4')].find(el => /Riwayat Transaksi/.test(el.textContent));
+  if (histTitle) histTitle.textContent = 'Riwayat Transaksi ' + w.name;
+  try {
+    const page = await api(`/transactions?wallet_id=${w.id}&per_page=50`);
+    const tbody = panel.querySelector('table tbody');
+    if (tbody) {
+      const items = page.data.slice(0, 8);
+      const rowTpl = tbody.querySelector('tr');
+      if (rowTpl && items.length) {
+        tbody.innerHTML = '';
+        items.forEach(t => {
+          const row = rowTpl.cloneNode(true);
+          const ps = row.querySelectorAll('td p');
+          if (ps[0]) ps[0].textContent = t.note || t.category?.name || 'Transaksi';
+          if (ps[1]) ps[1].textContent = new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          const amt = row.querySelector('td:last-child span');
+          if (amt) { const inc = t.type === 'income'; amt.textContent = (inc ? '+' : '−') + fmtRp(t.amount); amt.className = amt.className.replace(/text-(success|error)/g, inc ? 'text-success' : 'text-error'); }
+          tbody.appendChild(row);
+        });
+      } else if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="2" class="px-3 py-4 font-body text-body-sm text-on-surface-muted">Belum ada riwayat di dompet ini.</td></tr>';
+      }
+    }
+  } catch { /* abaikan */ }
+  const btns = [...panel.querySelectorAll('button')];
+  const ubah = btns.find(b => b.textContent.trim() === 'Ubah');
+  const pindah = btns.find(b => /Pindah Saldo/.test(b.textContent));
+  if (ubah) ubah.onclick = () => openWalletSheet(w);
+  if (pindah) pindah.onclick = () => openTransfer(w.id);
+  const tutup = panel.querySelector('button[aria-label="Tutup panel"], button[aria-label="Tutup"]');
+  if (tutup) tutup.onclick = closeWalletWebPanel;
+}
+function closeWalletWebPanel() {
+  document.querySelector('.wallets-panel')?.classList.remove('open');
+  document.querySelector('.wallets-web')?.classList.remove('panel-open');
+  webPanelWallet = null;
+}
+
+/* --- Modal tambah dompet web --- */
+let webWalletType = 'tunai';
+function openWalletWebModal() {
+  const modal = document.querySelector('.wallet-modal');
+  if (!modal) { openWalletSheet(null); return; }
+  modal.classList.remove('hidden');
+  const typeBtns = [...modal.querySelectorAll('button')].filter(b => ['Tunai', 'E-Wallet', 'Bank', 'Lainnya'].includes(b.textContent.trim()));
+  const paintTypes = () => typeBtns.forEach(b => {
+    const key = { Tunai: 'tunai', 'E-Wallet': 'ewallet', Bank: 'bank', Lainnya: 'lainnya' }[b.textContent.trim()];
+    const on = key === webWalletType;
+    b.dataset.on = on ? '1' : '';
+    b.style.borderColor = on ? '#0F5D4E' : '';
+    b.style.background = on ? 'rgba(182,242,215,.45)' : '';
+  });
+  typeBtns.forEach(b => b.onclick = () => { webWalletType = { Tunai: 'tunai', 'E-Wallet': 'ewallet', Bank: 'bank', Lainnya: 'lainnya' }[b.textContent.trim()]; paintTypes(); });
+  paintTypes();
+  const inputs = modal.querySelectorAll('input');
+  const nameIn = inputs[0], saldoIn = inputs[1];
+  if (nameIn) nameIn.value = '';
+  if (saldoIn) saldoIn.value = '';
+  const close = () => modal.classList.add('hidden');
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+  const btns = [...modal.querySelectorAll('button')];
+  const batal = btns.find(b => b.textContent.trim() === 'Batal');
+  const simpan = btns.find(b => b.textContent.trim() === 'Simpan');
+  const x = btns.find(b => b.querySelector('.material-symbols-outlined')?.textContent === 'close');
+  if (batal) batal.onclick = close;
+  if (x) x.onclick = close;
+  if (simpan) simpan.onclick = async () => {
+    const name = (nameIn?.value || '').trim();
+    if (!name) { toast('Nama dompet wajib diisi.'); nameIn?.focus(); return; }
+    try {
+      await api('/wallets', { method: 'POST', body: { name, type: webWalletType, initial_balance: parseMoney(saldoIn?.value || '0') } });
+      close();
+      await loadWallets();
+      renderWallets();
+      toast('Dompet tersimpan.');
+    } catch (err) { toast(err.message); }
+  };
+}

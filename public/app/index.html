@@ -1432,6 +1432,251 @@
 
     <!-- Dompet -->
     <section id="view-wallets" class="view hidden">
+      <div class="wallets-web">
+        <div class="flex-1 flex flex-col xl:flex-row">
+<main class="flex-1 min-w-0 p-page-pad flex flex-col gap-gap-grid">
+
+        <!-- Top Summary Card: Total saldo semua dompet Rp4.870.000 + stacked share bar -->
+        <section aria-label="Ringkasan Total Saldo Dompet" class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Total saldo semua dompet</span>
+              <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">Rp4.870.000</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block" aria-hidden="true"></span>
+                BCA (64%)
+              </span>
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+                GoPay (26%)
+              </span>
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-on-surface inline-block" aria-hidden="true"></span>
+                Tunai (10%)
+              </span>
+            </div>
+          </div>
+
+          <!-- Small Stacked Bar -->
+          <div class="w-full h-3 rounded-full bg-surface-soft overflow-hidden flex gap-0.5 border border-border">
+            <div class="h-full bg-primary w-[64%]" title="BCA 64%"></div>
+            <div class="h-full bg-accent w-[26%]" title="GoPay 26%"></div>
+            <div class="h-full bg-on-surface w-[10%]" title="Tunai 10%"></div>
+          </div>
+        </section>
+
+        <!-- Grid of 3 Dark Liquid-Glass Wallet Cards per row + Dashed "+ Tambah dompet" card -->
+        <section aria-label="Daftar Dompet" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gap-grid items-stretch">
+
+          <!-- Card 1: Tunai (Dark Liquid-Glass) -->
+          <button type="button" class="text-left rounded-lg p-6 bg-on-surface/95 backdrop-blur-md text-card border border-border/30 flex flex-col justify-between gap-8 min-h-[196px] hover:bg-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none">
+            <div class="flex items-center justify-between w-full">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-md bg-card/10 flex items-center justify-center text-accent">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+                </span>
+                <span class="font-headline text-title-md text-card" data-design-text-token="title-md">Tunai</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-card/10 text-primary-soft font-label text-label-sm" data-design-text-token="label-sm">Tunai</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="font-body text-body-sm text-primary-soft/80" data-design-text-token="body-sm">Saldo saat ini</span>
+              <p class="font-headline text-headline-lg text-card tabular-nums" data-design-text-token="headline-lg">Rp500.000</p>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-body-sm text-primary-soft/75 pt-3 border-t border-card/10">
+              <span class="tabular-nums" data-design-text-token="body-sm">Masuk +Rp750rb</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">Keluar -Rp250rb</span>
+            </div>
+          </button>
+
+          <!-- Card 2: GoPay (Dark Liquid-Glass) -->
+          <button type="button" class="text-left rounded-lg p-6 bg-on-surface/95 backdrop-blur-md text-card border border-border/30 flex flex-col justify-between gap-8 min-h-[196px] hover:bg-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none">
+            <div class="flex items-center justify-between w-full">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-md bg-card/10 flex items-center justify-center text-accent">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smartphone</span>
+                </span>
+                <span class="font-headline text-title-md text-card" data-design-text-token="title-md">GoPay</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-card/10 text-primary-soft font-label text-label-sm" data-design-text-token="label-sm">E-Wallet</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="font-body text-body-sm text-primary-soft/80" data-design-text-token="body-sm">Saldo saat ini</span>
+              <p class="font-headline text-headline-lg text-card tabular-nums" data-design-text-token="headline-lg">Rp1.250.000</p>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-body-sm text-primary-soft/75 pt-3 border-t border-card/10">
+              <span class="tabular-nums" data-design-text-token="body-sm">Masuk +Rp1,5jt</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">Keluar -Rp680rb</span>
+            </div>
+          </button>
+
+          <!-- Card 3: BCA (Dark Liquid-Glass) -->
+          <button type="button" class="text-left rounded-lg p-6 bg-on-surface/95 backdrop-blur-md text-card border border-border/30 flex flex-col justify-between gap-8 min-h-[196px] hover:bg-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none">
+            <div class="flex items-center justify-between w-full">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-md bg-card/10 flex items-center justify-center text-accent">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span>
+                </span>
+                <span class="font-headline text-title-md text-card" data-design-text-token="title-md">BCA</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-card/10 text-primary-soft font-label text-label-sm" data-design-text-token="label-sm">Bank</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="font-body text-body-sm text-primary-soft/80" data-design-text-token="body-sm">Saldo saat ini</span>
+              <p class="font-headline text-headline-lg text-card tabular-nums" data-design-text-token="headline-lg">Rp3.120.000</p>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-body-sm text-primary-soft/75 pt-3 border-t border-card/10">
+              <span class="tabular-nums" data-design-text-token="body-sm">Masuk +Rp9,5jt</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">Keluar -Rp6,38jt</span>
+            </div>
+          </button>
+
+          <!-- Card 4: Dashed "+ Tambah dompet" -->
+          <button type="button" class="rounded-lg p-6 bg-card/60 border-2 border-dashed border-border hover:border-primary hover:bg-primary-soft/30 flex flex-col items-center justify-center gap-2.5 min-h-[196px] text-on-surface-muted hover:text-primary transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none">
+            <span class="w-11 h-11 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+            </span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">+ Tambah dompet</span>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Rekening bank, e-wallet, atau tunai</span>
+          </button>
+
+        </section>
+      </main>
+
+<aside aria-label="Detail Dompet GoPay" class="wallets-panel w-full xl:w-[400px] shrink-0 bg-card border-t xl:border-t-0 xl:border-l border-border p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-border">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-accent text-[22px]" aria-hidden="true">smartphone</span>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">GoPay</h2>
+              </div>
+              <button type="button" aria-label="Tutup panel" class="w-8 h-8 rounded-md bg-surface-soft border border-border flex items-center justify-center text-on-surface-muted">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <!-- Balance + Masuk/Keluar bulan ini + Formula note -->
+            <div class="rounded-lg p-4 bg-surface-soft border border-border flex flex-col gap-3">
+              <div>
+                <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Saldo saat ini</span>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">Rp1.250.000</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+                <div>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Masuk bulan ini</span>
+                  <p class="font-label text-label-lg text-success tabular-nums" data-design-text-token="label-lg">+Rp1.500.000</p>
+                </div>
+                <div>
+                  <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Keluar bulan ini</span>
+                  <p class="font-label text-label-lg text-error tabular-nums" data-design-text-token="label-lg">-Rp680.000</p>
+                </div>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted pt-2 border-t border-border" data-design-text-token="body-sm">
+                Saldo = saldo awal + masuk − keluar
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" class="px-4 py-2.5 rounded-md border border-border bg-card hover:bg-surface-soft font-label text-label-lg text-on-surface transition-colors" data-design-text-token="label-lg">Ubah</button>
+              <button type="button" class="px-4 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 transition-opacity" data-design-text-token="label-lg">Pindah Saldo</button>
+            </div>
+
+            <!-- Transaction History for this Wallet -->
+            <div class="flex flex-col gap-2.5">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Riwayat Transaksi GoPay</h3>
+              <div class="border border-border rounded-lg overflow-hidden">
+                <table class="w-full border-collapse text-left">
+                  <thead class="bg-surface-soft border-b border-border">
+                    <tr class="h-10">
+                      <th scope="col" class="px-3 font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Catatan</th>
+                      <th scope="col" class="px-3 font-label text-label-sm text-on-surface-muted uppercase text-right" data-design-text-token="label-sm">Nominal</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border">
+                    <tr class="h-14">
+                      <td class="px-3">
+                        <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Kopi Kenangan</p>
+                        <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">26 Nov 2026</p>
+                      </td>
+                      <td class="px-3 text-right tabular-nums"><span class="font-label text-label-lg text-error" data-design-text-token="label-lg">-Rp28.000</span></td>
+                    </tr>
+                    <tr class="h-14">
+                      <td class="px-3">
+                        <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Token Listrik</p>
+                        <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">24 Nov 2026</p>
+                      </td>
+                      <td class="px-3 text-right tabular-nums"><span class="font-label text-label-lg text-error" data-design-text-token="label-lg">-Rp252.500</span></td>
+                    </tr>
+                    <tr class="h-14">
+                      <td class="px-3">
+                        <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Top Up dari BCA</p>
+                        <p class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">20 Nov 2026</p>
+                      </td>
+                      <td class="px-3 text-right tabular-nums"><span class="font-label text-label-lg text-success" data-design-text-token="label-lg">+Rp1.500.000</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delete Wallet + Helper -->
+          <div class="pt-4 border-t border-border flex flex-col gap-1">
+            <button type="button" class="text-left font-label text-label-lg text-error hover:underline" data-design-text-token="label-lg">Hapus dompet</button>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Dompet yang punya transaksi tidak bisa dihapus.</p>
+          </div>
+        </aside>
+        </div>
+      </div>
+<div class="wallet-modal hidden fixed inset-0 z-30 bg-on-surface/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-dompet-title" class="w-full max-w-md bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-6 shadow-xl flex flex-col gap-5">
+
+        <div class="flex items-center justify-between gap-3">
+          <h1 id="modal-dompet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tambah Dompet</h1>
+          <button type="button" aria-label="Tutup modal" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-soft border border-border text-on-surface-muted hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Nama Dompet</span>
+          <input type="text" placeholder="Contoh: Bank Jago, OVO, Kas" value="Mandiri" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+        </label>
+
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Jenis</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border font-label text-label-sm" data-design-text-token="label-sm">Tunai</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border font-label text-label-sm" data-design-text-token="label-sm">E-Wallet</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-primary-soft text-on-primary-soft border border-primary font-label text-label-sm" data-design-text-token="label-sm">Bank</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-soft text-on-surface-muted border border-border font-label text-label-sm" data-design-text-token="label-sm">Lainnya</button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Saldo Awal</span>
+          <div class="relative flex items-center">
+            <span class="font-headline text-title-md text-on-surface-muted absolute left-3.5 pointer-events-none" data-design-text-token="title-md">Rp</span>
+            <input type="text" inputmode="numeric" value="1.000.000" class="w-full pl-11 pr-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-headline text-headline-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+        </label>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-border">
+          <button type="button" class="px-5 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg" data-design-text-token="label-lg">Batal</button>
+          <button type="button" class="px-6 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90" data-design-text-token="label-lg">Simpan</button>
+        </div>
+
+      </div>
+    </div>
       <div class="view-head">
         <h2>Dompet</h2>
         <button class="btn primary small-btn" type="button" id="btn-wallet-add">＋ Tambah</button>

@@ -917,6 +917,10 @@
   border-color: rgb(15 93 78 / var(--tw-border-opacity, 1));
 }
 
+.border-white\/25 {
+  border-color: rgb(255 255 255 / 0.25);
+}
+
 .border-l-error {
   --tw-border-opacity: 1;
   border-left-color: rgb(184 50 50 / var(--tw-border-opacity, 1));
@@ -966,6 +970,10 @@
 
 .bg-card\/60 {
   background-color: rgb(255 255 255 / 0.6);
+}
+
+.bg-card\/70 {
+  background-color: rgb(255 255 255 / 0.7);
 }
 
 .bg-card\/75 {
@@ -1422,6 +1430,10 @@
   font-family: "Mulish", sans-serif;
 }
 
+.text-\[11px\] {
+  font-size: 11px;
+}
+
 .text-\[13px\] {
   font-size: 13px;
 }
@@ -1618,6 +1630,10 @@
 
 .text-primary-soft\/50 {
   color: rgb(182 242 215 / 0.5);
+}
+
+.text-primary-soft\/70 {
+  color: rgb(182 242 215 / 0.7);
 }
 
 .text-primary-soft\/75 {
@@ -1920,6 +1936,11 @@
 .hover\:text-accent:hover {
   --tw-text-opacity: 1;
   color: rgb(52 168 83 / var(--tw-text-opacity, 1));
+}
+
+.hover\:text-card:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-error:hover {

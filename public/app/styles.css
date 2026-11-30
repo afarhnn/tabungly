@@ -2246,3 +2246,16 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (min-width: 1024px) {
   .tx-web td button { border: 0; background: transparent; }
 }
+
+/* Dompet web (salinan Stitch) */
+.wallets-web { display: none; }
+@media (min-width: 1024px) {
+  .wallets-web { display: block; }
+  #view-wallets { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-wallets > *:not(.wallets-web):not(.wallet-modal) { display: none !important; }
+  .wallets-panel { display: none !important; }
+  .wallets-panel.open { display: flex !important; }
+  .wallets-web.panel-open .wallet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .wallets-web.panel-open .wc-foot { display: none !important; }
+  .wallet-modal:not(.hidden) { display: flex; }
+}
