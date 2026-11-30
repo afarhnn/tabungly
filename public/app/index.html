@@ -590,7 +590,7 @@
 
     <!-- Analisis AI -->
     <section id="view-ai" class="view hidden">
-      <div class="view-head"><h2>Analisis AI</h2></div>
+      <div class="view-head ai-head"><span class="ai-ic"><span class="material-symbols-outlined">auto_awesome</span></span><h2>Analisis AI</h2></div>
       <div class="card month-nav">
         <button class="month-btn" type="button" id="ai-prev" aria-label="Bulan sebelumnya">‹</button>
         <input type="month" id="ai-month">
@@ -602,14 +602,15 @@
         <button class="btn primary" type="button" data-nav="settings-ai">Buka Pengaturan AI</button>
       </div>
       <div class="card" id="ai-action-card">
-        <p class="muted">AI membaca ringkasan total dan kategori bulan ini, lalu menuliskan pola dan saran untuk Anda.</p>
+        <p class="muted">AI membaca ringkasan total dan kategori bulan ini, lalu menuliskan pola dan saran untukmu.</p>
         <button class="btn primary" type="button" id="btn-analyze">✦ Minta Analisis</button>
         <p class="muted hidden" id="ai-status">Menganalisis… ±10 detik</p>
       </div>
       <div class="card empty hidden" id="ai-empty">
-        <div class="empty-ic">✦</div>
+        <div class="empty-ic"><span class="material-symbols-outlined">auto_awesome</span></div>
         <p><strong>Belum ada analisis bulan ini</strong></p>
-        <p class="muted">Tekan tombol Minta Analisis di atas untuk mendapat ringkasan dan saran dari data Anda.</p>
+        <p class="muted">Tekan Minta Analisis untuk mendapat ringkasan dan saran dari datamu.</p>
+        <button class="btn primary" type="button" id="ai-empty-btn" style="max-width:280px;margin:0 auto">✦ Minta Analisis</button>
       </div>
       <div class="card hidden" id="ai-history-card">
         <h3>Riwayat Analisis</h3>
@@ -646,15 +647,20 @@
 
     <!-- Detail target -->
     <section id="view-goal-detail" class="view hidden">
-      <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="goals">← Target</button>
+      <div class="view-head gd-head">
+        <button class="wd-back" type="button" data-nav="goals" aria-label="Kembali"><span class="material-symbols-outlined">arrow_back</span><span class="wd-back-label">Target</span></button>
         <h2 id="gd-name">Target</h2>
         <button class="btn ghost small-btn" type="button" id="gd-edit">Ubah</button>
       </div>
       <div class="card gd-progress">
-        <div class="gd-pct" id="gd-percent">0%</div>
-        <p id="gd-amounts" class="muted">—</p>
-        <div class="goal-bar"><div class="goal-fill" id="gd-bar" style="width:0%"></div></div>
+        <div class="gd-ringwrap">
+          <svg width="150" height="150" viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#DFF5E7" stroke-width="13"/>
+            <circle id="gd-ring" cx="70" cy="70" r="52" fill="none" stroke="#0F5D4E" stroke-width="13" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 70 70)"/>
+          </svg>
+          <div class="gd-pct" id="gd-percent">0%</div>
+        </div>
+        <p id="gd-amounts">—</p>
         <p class="muted small" id="gd-meta">—</p>
       </div>
       <button class="btn primary" type="button" id="gd-deposit-btn">Setor ke Target</button>
@@ -697,18 +703,26 @@
         <h3 id="rec-form-title">Buat pola baru</h3>
         <form id="form-recurring">
           <input type="hidden" name="id">
-          <label>Nama/catatan <input type="text" name="note" required maxlength="255" placeholder="Kos bulanan"></label>
+          <div class="seg-control rec-seg" id="rec-type-seg">
+            <button type="button" data-rectype="expense" class="active">Keluar</button>
+            <button type="button" data-rectype="income">Masuk</button>
+          </div>
+          <label>Nama/catatan <input type="text" name="note" required maxlength="255" placeholder="misal: Kos bulanan"></label>
           <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="1500000"></label>
-          <label>Arah
+          <label class="rec-native">Arah
             <select name="type" id="rec-type">
               <option value="expense">Keluar</option>
               <option value="income">Masuk</option>
             </select>
           </label>
-          <label>Kategori <select name="category_id" id="rec-category"></select></label>
-          <label>Dompet <select name="wallet_id" id="rec-wallet"></select></label>
-          <label>Tanggal mulai <input type="date" name="next_run" required></label>
-          <label>Frekuensi
+          <label class="rec-native">Kategori <select name="category_id" id="rec-category"></select></label>
+          <span class="rec-field-label">Kategori</span>
+          <div class="chip-row" id="rec-cat-chips"></div>
+          <div class="rec-2col">
+            <label>Dompet <select name="wallet_id" id="rec-wallet"></select></label>
+            <label>Tanggal mulai <input type="date" name="next_run" required></label>
+          </div>
+          <label class="rec-native">Frekuensi
             <select name="frequency" id="rec-freq">
               <option value="daily">Harian</option>
               <option value="weekly">Mingguan</option>
@@ -716,8 +730,16 @@
               <option value="yearly">Tahunan</option>
             </select>
           </label>
+          <span class="rec-field-label">Frekuensi</span>
+          <div class="chip-row" id="rec-freq-chips">
+            <button type="button" class="cat-chip" data-freq="daily">Harian</button>
+            <button type="button" class="cat-chip" data-freq="weekly">Mingguan</button>
+            <button type="button" class="cat-chip active" data-freq="monthly">Bulanan</button>
+            <button type="button" class="cat-chip" data-freq="yearly">Tahunan</button>
+          </div>
           <label id="rec-dom-wrap">Tanggal dalam bulan (1–28) <input type="number" name="day_of_month" min="1" max="28" value="1"></label>
-          <label>Ingatkan sebelum (hari) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
+          <label class="rec-native">Ingatkan sebelum (hari) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
+          <div class="rec-remind-row"><span>Ingatkan sebelum</span><span class="stepper"><button type="button" id="rec-remind-min" aria-label="Kurangi">−</button><strong id="rec-remind-val">3 hari</strong><button type="button" id="rec-remind-plus" aria-label="Tambah">+</button></span></div>
           <p class="error hidden"></p>
           <button class="btn primary" type="submit" id="rec-submit">Simpan</button>
           <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
@@ -1052,22 +1074,24 @@
     </section>
 
 <section id="view-rekap" class="view hidden">
-      <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="home">← Beranda</button>
-        <h2>Rekap Minggu Ini</h2>
+      <div class="view-head rk-head">
+        <button class="wd-back" type="button" data-nav="home" aria-label="Kembali"><span class="material-symbols-outlined">arrow_back</span><span class="wd-back-label">Beranda</span></button>
+        <div class="rk-title"><h2>Rekap Minggu Ini</h2><p class="muted" id="rekap-range">—</p></div>
       </div>
-      <p class="muted" id="rekap-range">—</p>
       <div class="card">
         <p class="muted small">Total keluar</p>
         <div class="rekap-head-row"><strong class="rekap-total" id="rekap-total">Rp0</strong><span class="trend-chip" id="rekap-trend">—</span></div>
-        <h3 class="section-title">Pengeluaran Harian</h3>
+      </div>
+      <div class="card">
+        <div class="panel-head"><h3>Pengeluaran Harian</h3><span class="muted small" id="rekap-maxday"></span></div>
         <div class="rekap-days" id="rekap-days"></div>
       </div>
       <div class="card">
-        <h3>3 Kategori Teratas</h3>
+        <div class="panel-head"><h3>3 Kategori Teratas</h3><span class="muted small">Minggu ini</span></div>
         <div id="rekap-top"></div>
       </div>
       <div class="card rekap-insight">
+        <span class="rk-insight-ic"><span class="material-symbols-outlined">lightbulb</span></span>
         <p id="rekap-insight">—</p>
       </div>
       <button class="btn primary" type="button" data-nav="report">Lihat laporan bulanan →</button>
@@ -1295,7 +1319,7 @@
       </div>
       <form id="form-deposit">
         <input type="hidden" name="goal_id">
-        <label>Nominal setoran (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
+        <label>Nominal setoran <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
         <div class="quick-amounts">
           <button type="button" class="chip-btn" data-amount="50000">+Rp50.000</button>
           <button type="button" class="chip-btn" data-amount="100000">+Rp100.000</button>
@@ -1303,7 +1327,7 @@
         </div>
         <label>Dari dompet <select name="wallet_id" id="deposit-wallet"></select></label>
         <label>Tanggal <input type="date" name="date"></label>
-        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Gajian bulan ini"></label>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="misal: sisihan gaji bulan ini"></label>
         <p class="error hidden"></p>
         <button class="btn primary" type="submit">Simpan setoran</button>
         <button class="btn ghost" type="button" data-close-sheet="goal-deposit-card">Batal</button>
@@ -1347,11 +1371,12 @@
   <!-- Onboarding (pengguna baru) -->
   <div id="onboarding" class="onboarding hidden">
     <div class="ob-card">
+      <div class="ob-dots" id="ob-dots"><span class="active"></span><span></span><span></span><span></span></div>
       <div class="ob-step" data-ob="1">
         <div class="ob-visual">
-          <div class="ob-bubble">“nasi padang 25rb”</div>
-          <div class="ob-arrow">↓</div>
-          <div class="ob-tx"><span>🍛 Nasi padang</span><strong>−Rp25.000</strong></div>
+          <div class="ob-bubble"><span class="material-symbols-outlined">chat_bubble</span> “nasi padang 25rb”</div>
+          <div class="ob-arrow"><span class="material-symbols-outlined">arrow_downward</span></div>
+          <div class="ob-tx"><span class="obtx-ic"><span class="material-symbols-outlined">restaurant</span></span><span class="obtx-main"><strong>Nasi padang</strong><small>Makan &amp; Minum · Tunai</small></span><strong class="obtx-amt">−Rp25.000</strong></div>
         </div>
         <h2>Catat uang semudah kirim chat</h2>
         <p class="muted">Ketik 'nasi padang 25rb', sisanya urusan kami.</p>
@@ -1360,7 +1385,7 @@
       <div class="ob-step hidden" data-ob="2">
         <button class="ob-skip link-btn" type="button" data-ob-skip>Lewati</button>
         <h2>Uang kamu ada di mana aja?</h2>
-        <p class="muted">Pilih yang sering kamu pakai, nanti bisa ditambah lagi. Isi saldo awalnya sekalian.</p>
+        <p class="muted">Pilih yang sering kamu pakai, nanti bisa ditambah lagi.</p>
         <div id="ob-wallets"></div>
         <button class="btn primary" type="button" id="ob-wallets-next">Lanjut</button>
       </div>
@@ -1368,12 +1393,16 @@
         <button class="ob-skip link-btn" type="button" data-ob-skip>Lewati</button>
         <h2>Uang bulanan kamu?</h2>
         <p class="muted">Biar kami bisa hitung sisa aman per hari. Boleh dilewati.</p>
-        <label>Perkiraan pemasukan per bulan (Rp)
+        <label>Perkiraan pemasukan per bulan
           <input type="text" id="ob-income" inputmode="numeric" autocomplete="off" placeholder="cth. 3000000">
         </label>
-        <label>Masuk tiap tanggal
+        <label class="hidden">Masuk tiap tanggal
           <select id="ob-cycle"></select>
         </label>
+        <div class="ob-cycle-card">
+          <div class="ob-cycle-head"><strong>Masuk tiap tanggal</strong><span class="ob-cycle-chip" id="ob-cycle-chip">Tanggal 1</span></div>
+          <div class="ob-days" id="ob-days"></div>
+        </div>
         <button class="btn primary" type="button" id="ob-cycle-next">Lanjut</button>
       </div>
       <div class="ob-step hidden" data-ob="4">
@@ -1390,9 +1419,9 @@
           <button class="btn primary hidden" type="button" id="ob-save">Catat transaksi pertama</button>
         </div>
         <div id="ob-done" class="hidden">
-          <div class="ob-done-ic">🎉</div>
-          <h3>Transaksi pertama tercatat</h3>
-          <p class="muted">Mantap! Mulai sekarang semua catatanmu tersimpan rapi.</p>
+          <div class="ob-done-ic"><span class="material-symbols-outlined">check_circle</span></div>
+          <h3>Transaksi pertama tercatat <span class="material-symbols-outlined ob-party">celebration</span></h3>
+          <p class="muted">Mantap! Mulai sekarang semua catatanmu tersimpan rapi di perangkatmu.</p>
           <button class="btn primary" type="button" id="ob-finish">Masuk ke Beranda</button>
         </div>
       </div>

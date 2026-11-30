@@ -1788,6 +1788,35 @@ function renderDonut(container, rows, emptyText) {
   container.innerHTML = `<div class="donut-wrap"><svg width="140" height="140" viewBox="0 0 140 140">${arcs}<text x="70" y="67" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="600" font-size="13.5">${fmtRp(total)}</text><text x="70" y="85" text-anchor="middle" fill="#8b867b" font-size="10">Total</text></svg><div class="donut-legend">${legend}</div></div>`;
 }
 
+/* Donut kategori + legenda untuk Laporan HP (desain Stitch v1). */
+function renderReportCats(container, rows) {
+  const colors = ['#0F5D4E', '#34A853', '#7ED3A7', '#0B2420', '#7ED3A7', '#94A3B8'];
+  const total = rows.reduce((a, r) => a + Number(r.total), 0) || 1;
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  const arcs = rows.map((r, i) => {
+    const frac = Number(r.total) / total;
+    const seg = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="17" stroke-dasharray="${Math.max(0, frac * C - 3)} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 70 70)"></circle>`;
+    acc += frac;
+    return seg;
+  }).join('');
+  const legend = rows.map((r, i) => {
+    const pct = Math.round(Number(r.total) / total * 100);
+    return `<button type="button" class="legend-row-btn" data-catrow="${esc(r.kategori)}" data-catid="${r.kategori_id || ''}"><span class="legend-dot" style="background:${colors[i % colors.length]}"></span><span class="legend-name">${esc(r.kategori)}</span><strong>${fmtRp(r.total)}</strong><span class="legend-pct">${pct}%</span><span class="material-symbols-outlined legend-chev">chevron_right</span></button>`;
+  }).join('');
+  container.innerHTML = `<div class="report-donut"><svg width="190" height="190" viewBox="0 0 140 140">${arcs}<text x="70" y="64" text-anchor="middle" fill="#475569" font-size="9.5">Total keluar</text><text x="70" y="82" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="12" fill="#0F172A">${fmtRp(total)}</text></svg></div><div class="report-legend">${legend}</div>`;
+  container.querySelectorAll('[data-catrow]').forEach(row =>
+    row.addEventListener('click', () => {
+      const byId = row.dataset.catid ? state.categories.find(c => c.id === Number(row.dataset.catid)) : null;
+      const cat = byId || state.categories.find(c => c.name === row.dataset.catrow && c.type === 'expense');
+      if (!cat) return;
+      state.txCategory = { id: cat.id, name: cat.name };
+      const sel = $('#tx-filter-category');
+      if (sel) sel.value = String(cat.id);
+      showApp('tx');
+    }));
+}
+
 async function loadReport() {
   const input = $('#report-month');
   if (!input.value) input.value = monthNow();
@@ -1797,8 +1826,8 @@ async function loadReport() {
       api('/summary?month=' + month),
       api('/summary/compare?month=' + month),
     ]);
-    $('#report-in').textContent = fmtRp(sum.total_masuk);
-    $('#report-out').textContent = fmtRp(sum.total_keluar);
+    $('#report-in').textContent = '+' + fmtRp(sum.total_masuk);
+    $('#report-out').textContent = '−' + fmtRp(sum.total_keluar);
     $('#report-sisa').textContent = fmtRp(sum.sisa);
     $('#report-out-big').textContent = fmtRp(sum.total_keluar);
     // Perbandingan bulan lalu: tiga baris Masuk/Keluar/Sisa dengan delta + persen.
@@ -1811,15 +1840,16 @@ async function loadReport() {
       const up = d.selisih >= 0;
       const good = goodWhenUp ? up : !up;
       const pctCls = d.selisih === 0 ? '' : (good ? 'up-good' : 'up-bad');
-      return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${up ? '+' : '−'}${fmtRp(Math.abs(d.selisih))}</strong><span class="cmp-pct ${pctCls}">${up ? '↗' : '↘'} ${Math.abs(d.persen)}%</span></span></div>`;
+      return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${up ? '+' : '−'}${fmtRp(Math.abs(d.selisih))}</strong><span class="cmp-pct ${pctCls}">${up ? '↗' : '↘'} ${String(Math.abs(d.persen)).replace('.', ',')}%</span></span></div>`;
     };
     $('#report-compare').innerHTML =
       cmpRow('Masuk', 'total_masuk', true) + cmpRow('Keluar', 'total_keluar', false) + cmpRow('Sisa', 'sisa', true);
     const cats = sum.pengeluaran_per_kategori || [];
     if (cats.length) {
-      renderCatRows($('#report-cats'), cats);
+      if (isDesktop()) renderCatRows($('#report-cats'), cats);
+      else renderReportCats($('#report-cats'), cats);
     } else {
-      $('#report-cats').innerHTML = '<div class="empty"><div class="empty-ic">◔</div><p><strong>Belum ada data bulan ini</strong></p><p class="muted">Ringkasan pemasukan, pengeluaran, dan grafik kategori akan muncul setelah ada catatan.</p><button class="btn primary" data-nav="tx-form" style="max-width:280px;margin:0 auto">Catat transaksi pertama</button></div>';
+      $('#report-cats').innerHTML = '<div class="empty"><div class="empty-ic"><span class="material-symbols-outlined">donut_large</span></div><p><strong>Belum ada data bulan ini</strong></p><p class="muted">Ringkasan pemasukan, pengeluaran, dan grafik kategori akan muncul setelah ada catatan.</p><button class="btn primary" data-nav="tx-form" style="max-width:280px;margin:0 auto">Catat transaksi pertama</button></div>';
     }
     const barsEl = $('#report-bars');
     if (barsEl) {
@@ -1832,8 +1862,10 @@ async function loadReport() {
     }
     const rw = $('#report-wallets');
     if (rw) {
-      rw.innerHTML = state.wallets.length ? state.wallets.map(w => `
-        <div class="bill-row clickable" data-wdetail="${w.id}"><div><strong>${esc(w.name)}</strong>${esc(w.name).toLowerCase() === walletTypeLabel(w.type).toLowerCase() ? '' : '<p class="muted small">' + esc(walletTypeLabel(w.type)) + '</p>'}</div><strong>${fmtRp(w.balance)}</strong></div>`).join('')
+      const rwColors = ['#0F5D4E', '#34A853', '#0F172A', '#94A3B8'];
+      const rwMax = Math.max(1, ...state.wallets.map(w => Number(w.balance || 0)));
+      rw.innerHTML = state.wallets.length ? state.wallets.map((w, i) => `
+        <div class="bill-row clickable" data-wdetail="${w.id}"><div><strong>${esc(w.name)}</strong>${esc(w.name).toLowerCase() === (WALLET_TYPE_SHORT[w.type] || walletTypeLabel(w.type)).toLowerCase() ? '' : '<p class="muted small">' + esc(WALLET_TYPE_SHORT[w.type] || walletTypeLabel(w.type)) + '</p>'}</div><strong>${fmtRp(w.balance)}</strong><span class="rw-bar"><i style="width:${Math.max(4, Math.round(Number(w.balance || 0) / rwMax * 100))}%;background:${rwColors[i % rwColors.length]}"></i></span></div>`).join('')
         : '<p class="muted">Belum ada dompet.</p>';
       rw.querySelectorAll('[data-wdetail]').forEach(el =>
         el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
@@ -2056,6 +2088,7 @@ function shiftAiMonth(delta) {
   loadSavedInsight();
 }
 $('#ai-prev').addEventListener('click', () => shiftAiMonth(-1));
+$('#ai-empty-btn')?.addEventListener('click', () => $('#btn-analyze').click());
 $('#ai-next').addEventListener('click', () => shiftAiMonth(1));
 
 async function loadSavedInsight() {
@@ -2083,7 +2116,7 @@ async function runAnalyze(force) {
   const btn = $('#btn-analyze');
   btn.disabled = true;
   status.textContent = 'Sedang menganalisis — model AI gratis bisa memakan waktu sampai setengah menit.';
-  $('#ai-result').innerHTML = '<div class="card loading-card"><span class="spinner"></span> AI sedang membaca angka Anda…</div>';
+  $('#ai-result').innerHTML = '<div class="card loading-card"><span class="spinner"></span> AI sedang membaca angkamu…</div>';
   try {
     const data = await api('/ai/analyze', { method: 'POST', body: { month: aiMonthValue(), force: !!force } });
     renderAi(data);
@@ -2101,16 +2134,16 @@ function renderAi(data) {
   $('#ai-empty')?.classList.add('hidden');
   const ins = data.insight || {};
   const when = data.generated_at ? new Date(data.generated_at).toLocaleString('id-ID') : '';
-  const listCard = (title, items, calmText, warn, extra) => (items && items.length)
-    ? `<div class="card ${warn ? 'anomali-warn' : ''}"><h3>${title}</h3><ul class="ai-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${extra || ''}</div>`
-    : `<div class="card"><h3>${title}</h3><p class="muted">${calmText}</p></div>`;
+  const listCard = (title, icon, cls, items, calmText, extra) => (items && items.length)
+    ? `<div class="card ai-sec ${cls}"><h3><span class="material-symbols-outlined">${icon}</span> ${title}</h3><ul class="ai-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${extra || ''}</div>`
+    : `<div class="card ai-sec ${cls}"><h3><span class="material-symbols-outlined">${icon}</span> ${title}</h3><p class="muted">${calmText}</p></div>`;
   const saranExtra = (ins.saran && ins.saran.length)
     ? '<button class="btn ghost" type="button" id="ai-to-goal" style="margin-top:.7rem">⚑ Jadikan target</button>' : '';
   $('#ai-result').innerHTML = '<div class="ai-grid">' +
-    (ins.ringkasan ? `<div class="card ai-dark span2"><div class="ab-tag">RINGKASAN AI</div><p class="ai-ringkasan">${esc(ins.ringkasan)}</p></div>` : '') +
-    listCard('Pola pengeluaran', ins.pola, 'Belum ada pola yang menonjol pada bulan ini.', false) +
-    listCard('Yang tidak biasa', ins.anomali, 'Tidak ada yang tidak biasa — pengeluaran Anda tergolong wajar bulan ini.', true) +
-    listCard('Saran untuk Anda', ins.saran, 'Belum ada saran khusus untuk bulan ini.', false, saranExtra) +
+    (ins.ringkasan ? `<div class="card ai-sec sec-ringkasan span2"><h3><span class="material-symbols-outlined">sticky_note_2</span> Ringkasan</h3><p class="ai-ringkasan">${esc(ins.ringkasan)}</p></div>` : '') +
+    listCard('Pola', 'show_chart', 'sec-pola', ins.pola, 'Belum ada pola yang menonjol pada bulan ini.') +
+    listCard('Perhatian', 'warning', 'sec-perhatian', ins.anomali, 'Tidak ada yang tidak biasa — pengeluaranmu tergolong wajar bulan ini.') +
+    listCard('Saran', 'lightbulb', 'sec-saran', ins.saran, 'Belum ada saran khusus untuk bulan ini.', saranExtra) +
     '</div>';
   const genEl = $('#ai-generated-at');
   if (genEl) {
@@ -2512,7 +2545,7 @@ async function loadGoals() {
 function renderGoals() {
   const box = $('#goals-list');
   if (!state.goals.length) {
-    box.innerHTML = '<div class="empty"><div class="empty-ic">◎</div><p><strong>Belum ada target</strong></p><p class="muted">Buat target pertama Anda dan mulai menabung lewat formulir di atas.</p></div>';
+    box.innerHTML = '<div class="empty"><div class="empty-ic"><span class="material-symbols-outlined">donut_large</span></div><p><strong>Belum ada target</strong></p><p class="muted">Buat target pertamamu dan mulai menabung.</p><button class="btn primary" type="button" id="goals-first" style="max-width:280px;margin:0 auto">Buat target</button></div>';
     return;
   }
   box.innerHTML = state.goals.map(g => `
@@ -2545,7 +2578,9 @@ function refreshGoalDetail() {
   $('#gd-name').textContent = g.name;
   $('#gd-percent').textContent = (g.percent || 0) + '%';
   $('#gd-amounts').textContent = `${fmtRp(g.saved)} dari ${fmtRp(g.target_amount)}`;
-  $('#gd-bar').style.width = (g.percent || 0) + '%';
+  const gdC = 2 * Math.PI * 52;
+  const ring = $('#gd-ring');
+  if (ring) { ring.style.strokeDasharray = gdC.toFixed(1); ring.style.strokeDashoffset = (gdC * (1 - Math.min(100, g.percent || 0) / 100)).toFixed(1); }
   const sisa = Math.max(0, Number(g.target_amount) - Number(g.saved));
   let meta = `Sisa ${fmtRp(sisa)}` + (g.deadline ? ' · Tenggat ' + fmtDate(g.deadline) : '');
   // Saran setoran per bulan agar tenggat tercapai (sesuai desain detail).
@@ -2619,6 +2654,7 @@ $$('#form-deposit [data-amount]').forEach(chip => chip.addEventListener('click',
 }));
 
 $('#goals-list')?.addEventListener('click', async (e) => {
+  if (e.target.closest('#goals-first')) { $('#goal-add-btn')?.click(); return; }
   const dep = e.target.closest('[data-goal-deposit]');
   const ed = e.target.closest('[data-goal-edit]');
   const del = e.target.closest('[data-goal-delete]');
@@ -2734,6 +2770,7 @@ function fillRecSelects(type) {
 
 async function loadRecurring() {
   fillRecSelects($('#rec-type').value);
+  syncRecFormUI();
   const next = $('#form-recurring [name="next_run"]');
   if (!next.value) next.value = new Date().toISOString().slice(0, 10);
   try {
@@ -2745,7 +2782,7 @@ async function loadRecurring() {
 function renderRecurring() {
   const box = $('#rec-list');
   if (!state.recurrings.length) {
-    box.innerHTML = '<div class="empty"><div class="empty-ic">↻</div><p><strong>Belum ada transaksi berulang</strong></p><p class="muted">Pengeluaran rutin seperti kos atau langganan bisa tercatat sendiri tiap periode. Tambahkan pola pertama lewat formulir di bawah.</p></div>';
+    box.innerHTML = '<div class="empty"><div class="empty-ic"><span class="material-symbols-outlined">autorenew</span></div><p><strong>Belum ada transaksi berulang</strong></p><p class="muted">Pengeluaran rutin seperti kos atau langganan bisa tercatat sendiri tiap periode. Tambahkan pola pertama lewat formulir di bawah.</p></div>';
     renderRecSide();
     return;
   }
@@ -2790,6 +2827,45 @@ function renderRecurring() {
 }
 
 $('#rec-type')?.addEventListener('change', (e) => fillRecSelects(e.target.value));
+
+/* Kontrol formulir Berulang gaya Stitch v1 (HP): segmen arah, chip, stepper. */
+function syncRecFormUI() {
+  const t = $('#rec-type')?.value;
+  $$('#rec-type-seg button').forEach(b => b.classList.toggle('active', b.dataset.rectype === t));
+  const f = $('#rec-freq')?.value;
+  $$('#rec-freq-chips .cat-chip').forEach(ch => ch.classList.toggle('active', ch.dataset.freq === f));
+  const sel = $('#rec-category');
+  const box = $('#rec-cat-chips');
+  if (sel && box) {
+    box.innerHTML = [...sel.options].filter(o => o.value).map(o => `<button type="button" class="cat-chip${String(o.value) === String(sel.value) ? ' active' : ''}" data-reccat="${o.value}">${esc(o.textContent)}</button>`).join('');
+    box.querySelectorAll('[data-reccat]').forEach(ch => ch.addEventListener('click', () => {
+      sel.value = ch.dataset.reccat;
+      box.querySelectorAll('.cat-chip').forEach(x => x.classList.toggle('active', x === ch));
+    }));
+  }
+  const inp = $('#form-recurring')?.elements.remind_days_before;
+  const val = $('#rec-remind-val');
+  if (inp && val) val.textContent = (inp.value || 3) + ' hari';
+}
+$$('#rec-type-seg button').forEach(b => b.addEventListener('click', () => {
+  const sel = $('#rec-type');
+  sel.value = b.dataset.rectype;
+  sel.dispatchEvent(new Event('change'));
+  syncRecFormUI();
+}));
+$$('#rec-freq-chips .cat-chip').forEach(ch => ch.addEventListener('click', () => {
+  const sel = $('#rec-freq');
+  sel.value = ch.dataset.freq;
+  sel.dispatchEvent(new Event('change'));
+  syncRecFormUI();
+}));
+const recRemindStep = (d) => {
+  const inp = $('#form-recurring').elements.remind_days_before;
+  inp.value = Math.min(30, Math.max(0, Number(inp.value || 0) + d));
+  syncRecFormUI();
+};
+$('#rec-remind-min')?.addEventListener('click', () => recRemindStep(-1));
+$('#rec-remind-plus')?.addEventListener('click', () => recRemindStep(1));
 $('#rec-freq')?.addEventListener('change', (e) => {
   $('#rec-dom-wrap').style.display = e.target.value === 'monthly' ? '' : 'none';
 });
@@ -2824,6 +2900,7 @@ $('#rec-list')?.addEventListener('click', async (e) => {
     f.elements.remind_days_before.value = r.remind_days_before;
     $('#rec-dom-wrap').style.display = r.frequency === 'monthly' ? '' : 'none';
     $('#rec-form-title').textContent = 'Ubah pola';
+    syncRecFormUI();
     $('#rec-submit').textContent = 'Simpan perubahan';
     $('#rec-cancel-edit').classList.remove('hidden');
     f.scrollIntoView({ behavior: 'smooth' });
@@ -2966,7 +3043,7 @@ async function loadRekap() {
     const trend = $('#rekap-trend');
     if (prevTotal > 0) {
       const pct = Math.round((total - prevTotal) / prevTotal * 100);
-      trend.textContent = pct > 0 ? `▲ +${pct}% vs minggu lalu` : pct < 0 ? `▼ ${pct}% vs minggu lalu` : 'Sama seperti minggu lalu';
+      trend.textContent = pct > 0 ? `↗ +${pct}%` : pct < 0 ? `↘ ${pct}%` : '— 0%';
       trend.className = 'trend-chip' + (pct < 0 ? ' down' : pct === 0 ? ' flat' : '');
     } else {
       trend.textContent = 'Minggu pertama tercatat';
@@ -2981,10 +3058,12 @@ async function loadRekap() {
     const maxDay = Math.max(...perDay, 1);
     const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     const todayIdx = (new Date().getDay() + 6) % 7;
+    const bigDayIdx = perDay.indexOf(Math.max(...perDay));
+    const mdEl = $('#rekap-maxday');
+    if (mdEl) mdEl.textContent = perDay[bigDayIdx] > 0 ? `${labels[bigDayIdx]}: ${fmtRp(perDay[bigDayIdx])}` : '';
     $('#rekap-days').innerHTML = perDay.map((v, i) => `
-      <div class="rekap-day ${i === todayIdx ? 'today' : ''}">
-        <span class="rd-val">${v ? fmtRp(v).replace('Rp', 'Rp') : ''}</span>
-        <div class="rd-bar" style="height:${Math.max(4, Math.round(v / maxDay * 62))}px"></div>
+      <div class="rekap-day ${i === todayIdx ? 'today' : ''} ${i === bigDayIdx && v > 0 ? 'max' : ''}">
+        <div class="rd-bar" style="height:${Math.max(5, Math.round(v / maxDay * 104))}px"></div>
         <span class="rd-lab">${labels[i]}</span>
       </div>`).join('');
     // 3 kategori teratas
@@ -2995,15 +3074,15 @@ async function loadRekap() {
     });
     const top = [...perCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
     $('#rekap-top').innerHTML = top.length ? top.map(([name, v]) => `
-      <div class="bill-row"><div><strong>${esc(name)}</strong><p class="muted small">${total ? Math.round(v / total * 100) : 0}% dari minggu ini</p></div><strong>−${fmtRp(v)}</strong></div>`).join('')
+      <div class="bill-row"><span class="rk-ic"><span class="material-symbols-outlined">${catIcon(name)}</span></span><div><strong>${esc(name)}</strong><p class="muted small">${total ? Math.round(v / total * 100) : 0}% dari minggu ini</p></div><strong class="rk-amt">−${fmtRp(v)}</strong></div>`).join('')
       : '<p class="muted">Belum ada pengeluaran minggu ini.</p>';
     // Kalimat wawasan sederhana berbasis aturan (bukan AI)
     if (expenses.length && total > 0) {
       const bigIdx = perDay.indexOf(Math.max(...perDay));
       const topCat = top[0];
-      $('#rekap-insight').textContent = `💡 Pengeluaran terbesar minggu ini terjadi pada hari ${['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][bigIdx]}${topCat ? `, dan kategori teratas adalah ${topCat[0]} (${fmtRp(topCat[1])})` : ''}.`;
+      $('#rekap-insight').textContent = `Pengeluaran terbesar minggu ini terjadi pada hari ${['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][bigIdx]}${topCat ? `, dan kategori teratas adalah ${topCat[0]} (${fmtRp(topCat[1])})` : ''}.`;
     } else {
-      $('#rekap-insight').textContent = '💡 Belum ada pengeluaran minggu ini — awal yang tenang.';
+      $('#rekap-insight').textContent = 'Belum ada pengeluaran minggu ini — awal yang tenang.';
     }
   } catch (err) {
     $('#rekap-insight').textContent = err.message;
@@ -3287,6 +3366,22 @@ $('#pin-logout')?.addEventListener('click', () => { closePinPad(); logout(true);
 /* ================= Onboarding pengguna baru ================= */
 function obStep(n) {
   $$('#onboarding .ob-step').forEach(s => s.classList.toggle('hidden', Number(s.dataset.ob) !== n));
+  $$('#ob-dots span').forEach((d, i) => d.classList.toggle('active', i === n - 1));
+  if (n === 3) syncObDays();
+}
+
+/* Kisi tanggal 1–28 untuk langkah 3 onboarding (desain Stitch v1). */
+function syncObDays() {
+  const grid = $('#ob-days');
+  if (!grid) return;
+  const cur = Number($('#ob-cycle')?.value || 1);
+  grid.innerHTML = Array.from({ length: 28 }, (_, i) => `<button type="button" class="${i + 1 === cur ? 'active' : ''}" data-obday="${i + 1}">${i + 1}</button>`).join('');
+  grid.querySelectorAll('[data-obday]').forEach(b => b.addEventListener('click', () => {
+    $('#ob-cycle').value = b.dataset.obday;
+    syncObDays();
+  }));
+  const chip = $('#ob-cycle-chip');
+  if (chip) chip.textContent = 'Tanggal ' + cur;
 }
 function maybeOnboarding() {
   if (!state.user) return;
@@ -3311,14 +3406,23 @@ $$('[data-ob-skip]').forEach(btn => btn.addEventListener('click', () => {
   else obStep(current + 1);
 }));
 
+const OB_WALLET_SUBS = { tunai: 'Uang di dompet fisik', cash: 'Uang di dompet fisik', ewallet: 'GoPay, OVO, DANA, ShopeePay', bank: 'BCA, Mandiri, BRI, BNI' };
 function renderObWallets() {
   $('#ob-wallets').innerHTML = state.wallets.map(w => `
     <div class="ob-wallet-row" data-obw="${w.id}">
-      <input type="checkbox" checked data-obw-check>
-      <span class="wm-ic material-symbols-outlined">${walletIcon(w.type)}</span>
-      <div style="flex:1"><strong>${esc(w.name)}</strong><p class="muted small" style="margin:0">${esc(walletTypeLabel(w.type))}</p></div>
-      <input type="text" inputmode="numeric" placeholder="Saldo awal Rp" value="${w.initial_balance ? fmtMoneyInput(w.initial_balance) : ''}" data-obw-bal>
+      <div class="obw-top">
+        <span class="obw-ic"><span class="material-symbols-outlined">${walletIcon(w.type)}</span></span>
+        <div class="obw-name"><strong>${esc(w.name)}</strong><p>${esc(OB_WALLET_SUBS[w.type] || walletTypeLabel(w.type))}</p></div>
+        <button type="button" class="obw-check" data-obw-toggle aria-label="Pilih dompet"><span class="material-symbols-outlined">check</span></button>
+        <input type="checkbox" checked data-obw-check class="hidden">
+      </div>
+      <div class="obw-bal"><label>Saldo awal</label><span class="obw-rp">Rp<input type="text" inputmode="numeric" placeholder="0" value="${w.initial_balance ? fmtMoneyInput(w.initial_balance) : ''}" data-obw-bal></span></div>
     </div>`).join('');
+  $$('#ob-wallets [data-obw-toggle]').forEach(btn => btn.addEventListener('click', () => {
+    const chk = btn.closest('[data-obw]').querySelector('[data-obw-check]');
+    chk.checked = !chk.checked;
+    chk.dispatchEvent(new Event('change'));
+  }));
   $$('#ob-wallets [data-obw-check]').forEach(chk => chk.addEventListener('change', () => {
     chk.closest('[data-obw]').classList.toggle('off', !chk.checked);
   }));
