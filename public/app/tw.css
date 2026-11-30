@@ -619,10 +619,6 @@
   animation: spin 1s linear infinite
 }
 
-.cursor-pointer {
-  cursor: pointer
-}
-
 .cursor-wait {
   cursor: wait
 }
@@ -786,10 +782,6 @@
 .divide-light-outline-variant > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-opacity: 1;
   border-color: rgb(226 232 240 / var(--tw-divide-opacity, 1))
-}
-
-.self-end {
-  align-self: flex-end
 }
 
 .self-center {

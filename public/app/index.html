@@ -193,7 +193,7 @@
     <section id="view-home" class="view">
       <div class="home-head stitch px-4 pt-5 pb-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="avatar w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0" id="home-avatar">?</div>
+          <div class="avatar w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0" id="home-avatar" role="button" tabindex="0" title="Buka profil">?</div>
           <div class="flex flex-col">
             <p class="muted font-body text-body-md text-light-on-surface-variant" id="home-greet">Selamat pagi,</p>
             <strong class="font-display text-title-lg text-light-on-surface" id="home-name">—</strong>
@@ -505,7 +505,6 @@
         <p class="muted small" id="wallet-compo-legend"></p>
       </div>
       <div id="wallet-list"></div>
-      <button class="add-row-btn" type="button" id="btn-wallet-add-2"><span class="add-circle"><span class="material-symbols-outlined">add</span></span><span class="add-row-label">Tambah dompet</span></button>
       <p class="muted small center-note">Saldo dihitung dari saldo awal + semua transaksi.</p>
     </section>
 
@@ -541,7 +540,7 @@
 
     <!-- Laporan -->
     <section id="view-report" class="view hidden">
-      <div class="view-head"><h2>Laporan</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Laporan</h2></div>
       <div class="card month-nav">
         <button class="month-btn" type="button" id="report-prev" aria-label="Bulan sebelumnya">‹</button>
         <input type="month" id="report-month">
@@ -590,7 +589,7 @@
 
     <!-- Analisis AI -->
     <section id="view-ai" class="view hidden">
-      <div class="view-head ai-head"><span class="ai-ic"><span class="material-symbols-outlined">auto_awesome</span></span><h2>Analisis AI</h2></div>
+      <div class="view-head ai-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><span class="ai-ic"><span class="material-symbols-outlined">auto_awesome</span></span><h2>Analisis AI</h2></div>
       <div class="card month-nav">
         <button class="month-btn" type="button" id="ai-prev" aria-label="Bulan sebelumnya">‹</button>
         <input type="month" id="ai-month">
@@ -604,6 +603,7 @@
       <div class="card" id="ai-action-card">
         <p class="muted">AI membaca ringkasan total dan kategori bulan ini, lalu menuliskan pola dan saran untukmu.</p>
         <button class="btn primary" type="button" id="btn-analyze">✦ Minta Analisis</button>
+        <button class="btn ai-reanalyze hidden" type="button" id="btn-reanalyze"><span class="material-symbols-outlined">refresh</span> Analisis ulang</button>
         <p class="muted hidden" id="ai-status">Menganalisis… ±10 detik</p>
       </div>
       <div class="card empty hidden" id="ai-empty">
@@ -618,13 +618,12 @@
       </div>
       <div id="ai-result"></div>
       <p class="muted small hidden" id="ai-generated-at"></p>
-      <button class="btn ghost hidden" type="button" id="btn-reanalyze">Analisis ulang</button>
       <p class="muted small ai-disclaimer">ⓘ AI membaca ringkasan total dan kategori, bukan catatan transaksi mentah. Ini bukan saran dari penasihat keuangan profesional.</p>
     </section>
 
     <!-- Target tabungan -->
     <section id="view-goals" class="view hidden">
-      <div class="view-head"><h2>Target &amp; Berulang</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
       <div class="seg-view-tabs">
         <button type="button" class="active" data-nav="goals">Target</button>
         <button type="button" data-nav="recurring">Berulang</button>
@@ -675,7 +674,7 @@
 
     <!-- Transaksi berulang -->
     <section id="view-recurring" class="view hidden">
-      <div class="view-head"><h2>Target &amp; Berulang</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target &amp; Berulang</h2></div>
       <div class="seg-view-tabs">
         <button type="button" data-nav="goals">Target</button>
         <button type="button" class="active" data-nav="recurring">Berulang</button>
@@ -749,7 +748,7 @@
 
     <!-- Kategori -->
     <section id="view-categories" class="view hidden">
-      <div class="view-head"><h2>Kategori</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Kategori</h2></div>
       <div class="cats-cols">
       <div class="card">
         <h3>Pengeluaran <span class="muted small" id="cat-count-expense"></span></h3>
@@ -791,13 +790,6 @@
 
     <!-- Profil -->
     <section id="view-profile" class="view hidden">
-      <div class="settings-nav">
-        <button type="button" data-nav="profile">Data akun</button>
-        <button type="button" data-nav="settings-security">Keamanan</button>
-        <button type="button" data-nav="settings-preferences">Preferensi</button>
-        <button type="button" data-nav="settings-notifications">Notifikasi</button>
-        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
-      </div>
       <header class="stitch profile-h1 px-4 pt-5 pb-2 flex items-center justify-between">
         <h1 class="font-display text-headline-lg text-light-on-surface">Profil</h1>
       </header>
@@ -806,8 +798,7 @@
         <article class="liquid-glass-card rounded-xl p-5 flex flex-col gap-4">
           <div class="flex items-start gap-4">
             <div class="relative shrink-0">
-              <div class="avatar big w-16 h-16 rounded-full object-cover border border-light-outline-variant" id="profile-avatar">?</div>
-              <label for="avatar-file" class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary border-2 border-light-surface-card inline-flex items-center justify-center absolute -bottom-0.5 -right-0.5 cursor-pointer" aria-label="Ubah foto profil"><span class="material-symbols-outlined text-[14px]">photo_camera</span></label>
+              <div class="avatar big w-16 h-16 rounded-full object-cover border border-light-outline-variant" id="profile-avatar" role="button" tabindex="0" title="Ubah foto profil">?</div>
             </div>
             <div class="ph-meta flex-1 min-w-0 flex flex-col gap-1">
               <h3 id="profile-name" class="font-display text-headline-md text-light-on-surface">—</h3>
@@ -820,7 +811,6 @@
           </div>
           <button class="min-h-[44px] w-full rounded-full liquid-glass-pill text-light-on-surface inline-flex items-center justify-center gap-2 hover:brightness-95" type="button" id="profile-edit-btn"><span class="material-symbols-outlined text-[18px]">edit</span>Edit profil</button>
           <input type="file" id="avatar-file" accept="image/*" hidden>
-          <button class="hidden self-end font-label text-label-md text-light-expense px-2 py-1" type="button" id="avatar-delete">Hapus foto</button>
           <p class="error hidden" id="avatar-error"></p>
         </article>
       </div>
@@ -1016,34 +1006,8 @@
         </div>
       </div>
 
-      <form id="form-feedback" class="card hidden">
-        <h3>Kirim masukan</h3>
-        <label>Pesan Anda
-          <textarea name="message" rows="4" maxlength="2000" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
-        </label>
-        <p class="error hidden"></p>
-        <p class="success hidden"></p>
-        <button class="btn primary" type="submit">Kirim masukan</button>
-      </form>
 
-      <form id="form-profile" class="card">
-        <h3>Data akun</h3>
-        <label>Nama <input type="text" name="name" required maxlength="255" autocomplete="name" placeholder="Nama lengkap Anda"></label>
-        <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
-        <p class="error hidden"></p>
-        <p class="success hidden"></p>
-        <button class="btn primary" type="submit">Simpan perubahan</button>
-      </form>
 
-      <form id="form-password" class="card">
-        <h3>Keamanan</h3>
-        <label>Kata sandi saat ini <span class="pw-wrap"><input type="password" name="current_password" required autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span></label>
-        <label>Kata sandi baru <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
-        <label>Ulangi kata sandi baru <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"><button type="button" class="pw-eye">Lihat</button></span></label>
-        <p class="error hidden"></p>
-        <p class="success hidden"></p>
-        <button class="btn primary" type="submit">Ubah kata sandi</button>
-      </form>
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
@@ -1073,6 +1037,19 @@
       </div>
     </section>
 
+    <section id="view-feedback" class="view hidden">
+      <div class="view-head"><button class="view-back" type="button" data-nav="profile" aria-label="Kembali ke Profil"><span class="material-symbols-outlined">arrow_back</span></button><h2>Kirim Masukan</h2></div>
+      <form id="form-feedback" class="card">
+        <h3>Kirim masukan</h3>
+        <label>Pesan Anda
+          <textarea name="message" rows="4" maxlength="2000" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
+        </label>
+        <p class="error hidden"></p>
+        <p class="success hidden"></p>
+        <button class="btn primary" type="submit">Kirim masukan</button>
+      </form>
+    </section>
+
 <section id="view-rekap" class="view hidden">
       <div class="view-head rk-head">
         <button class="wd-back" type="button" data-nav="home" aria-label="Kembali"><span class="material-symbols-outlined">arrow_back</span><span class="wd-back-label">Beranda</span></button>
@@ -1099,15 +1076,8 @@
 
     <!-- Pengaturan: Preferensi -->
     <section id="view-settings-preferences" class="view hidden">
-      <div class="settings-nav">
-        <button type="button" data-nav="profile">Data akun</button>
-        <button type="button" data-nav="settings-security">Keamanan</button>
-        <button type="button" data-nav="settings-preferences">Preferensi</button>
-        <button type="button" data-nav="settings-notifications">Notifikasi</button>
-        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
-      </div>
       <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <button class="view-back" type="button" data-nav="profile" aria-label="Kembali ke Profil"><span class="material-symbols-outlined">arrow_back</span></button>
         <h2>Preferensi</h2>
       </div>
       <div class="card">
@@ -1130,15 +1100,8 @@
 
     <!-- Pengaturan: Notifikasi -->
     <section id="view-settings-notifications" class="view hidden">
-      <div class="settings-nav">
-        <button type="button" data-nav="profile">Data akun</button>
-        <button type="button" data-nav="settings-security">Keamanan</button>
-        <button type="button" data-nav="settings-preferences">Preferensi</button>
-        <button type="button" data-nav="settings-notifications">Notifikasi</button>
-        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
-      </div>
       <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <button class="view-back" type="button" data-nav="profile" aria-label="Kembali ke Profil"><span class="material-symbols-outlined">arrow_back</span></button>
         <h2>Notifikasi</h2>
       </div>
       <div class="card">
@@ -1153,15 +1116,8 @@
 
     <!-- Pengaturan: AI -->
     <section id="view-settings-ai" class="view hidden">
-      <div class="settings-nav">
-        <button type="button" data-nav="profile">Data akun</button>
-        <button type="button" data-nav="settings-security">Keamanan</button>
-        <button type="button" data-nav="settings-preferences">Preferensi</button>
-        <button type="button" data-nav="settings-notifications">Notifikasi</button>
-        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
-      </div>
       <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <button class="view-back" type="button" data-nav="profile" aria-label="Kembali ke Profil"><span class="material-symbols-outlined">arrow_back</span></button>
         <h2>Pengaturan AI</h2>
       </div>
       <div class="card">
@@ -1190,22 +1146,27 @@
 
     <!-- Pengaturan: Keamanan -->
     <section id="view-settings-security" class="view hidden">
-      <div class="settings-nav">
-        <button type="button" data-nav="profile">Data akun</button>
-        <button type="button" data-nav="settings-security">Keamanan</button>
-        <button type="button" data-nav="settings-preferences">Preferensi</button>
-        <button type="button" data-nav="settings-notifications">Notifikasi</button>
-        <button type="button" data-nav="settings-ai">Pengaturan AI</button>
-      </div>
       <div class="view-head">
-        <button class="btn ghost small-btn" type="button" data-nav="profile">← Profil</button>
+        <button class="view-back" type="button" data-nav="profile" aria-label="Kembali ke Profil"><span class="material-symbols-outlined">arrow_back</span></button>
         <h2>Keamanan</h2>
       </div>
-      <div class="card">
-        <h3>Kata sandi</h3>
-        <p class="muted">Ubah kata sandi akun Anda dari formulir keamanan di Profil.</p>
-        <button class="btn ghost" type="button" id="sec-goto-password">Ubah kata sandi</button>
-      </div>
+      <form id="form-profile" class="card">
+        <h3>Data akun</h3>
+        <label>Nama <input type="text" name="name" required maxlength="255" autocomplete="name" placeholder="Nama lengkap Anda"></label>
+        <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+        <p class="error hidden"></p>
+        <p class="success hidden"></p>
+        <button class="btn primary" type="submit">Simpan perubahan</button>
+      </form>
+      <form id="form-password" class="card">
+        <h3>Ubah kata sandi</h3>
+        <label>Kata sandi saat ini <span class="pw-wrap"><input type="password" name="current_password" required autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span></label>
+        <label>Kata sandi baru <span class="pw-wrap"><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button type="button" class="pw-eye">Lihat</button></span></label>
+        <label>Ulangi kata sandi baru <span class="pw-wrap"><input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"><button type="button" class="pw-eye">Lihat</button></span></label>
+        <p class="error hidden"></p>
+        <p class="success hidden"></p>
+        <button class="btn primary" type="submit">Ubah kata sandi</button>
+      </form>
       <div class="card">
         <h3>Autentikasi dua langkah (2FA)</h3>
         <p class="muted" id="tf-status">Memuat status…</p>
@@ -1264,15 +1225,28 @@
         <button class="sheet-x" id="sheet-close" type="button" aria-label="Tutup">✕</button>
       </div>
       <div class="sheet-grid">
-        <button class="qa" data-nav="tx-form"><span class="qa-ic">＋</span>Catat transaksi</button>
-        <button class="qa" data-nav="tx"><span class="qa-ic">☰</span>Transaksi</button>
-        <button class="qa" data-nav="wallets"><span class="qa-ic">▣</span>Dompet</button>
-        <button class="qa" data-nav="report"><span class="qa-ic">≡</span>Laporan</button>
-        <button class="qa" data-nav="ai"><span class="qa-ic ai-ic">AI</span>Analisis AI</button>
-        <button class="qa" data-nav="goals"><span class="qa-ic">◎</span>Target tabungan</button>
-        <button class="qa" data-nav="recurring"><span class="qa-ic">↻</span>Transaksi berulang</button>
-        <button class="qa" data-nav="categories"><span class="qa-ic">❖</span>Kategori</button>
+        <button class="qa" data-nav="tx-form"><span class="qa-ic"><span class="material-symbols-outlined">edit_note</span></span>Catat transaksi</button>
+        <button class="qa" data-nav="tx"><span class="qa-ic"><span class="material-symbols-outlined">receipt_long</span></span>Transaksi</button>
+        <button class="qa" data-nav="wallets"><span class="qa-ic"><span class="material-symbols-outlined">account_balance_wallet</span></span>Dompet</button>
+        <button class="qa" data-nav="report"><span class="qa-ic"><span class="material-symbols-outlined">bar_chart</span></span>Laporan</button>
+        <button class="qa" data-nav="ai"><span class="qa-ic"><span class="material-symbols-outlined">auto_awesome</span></span>Analisis AI</button>
+        <button class="qa" data-nav="goals"><span class="qa-ic"><span class="material-symbols-outlined">flag</span></span>Target tabungan</button>
+        <button class="qa" data-nav="recurring"><span class="qa-ic"><span class="material-symbols-outlined">autorenew</span></span>Transaksi berulang</button>
+        <button class="qa" data-nav="categories"><span class="qa-ic"><span class="material-symbols-outlined">category</span></span>Kategori</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Sheet Foto Profil -->
+  <div id="avatar-sheet" class="sheet-overlay hidden">
+    <div class="sheet avatar-sheet" role="dialog" aria-label="Foto profil">
+      <div class="sheet-head">
+        <h3>Foto profil</h3>
+        <button class="sheet-x" type="button" id="avatar-sheet-close" aria-label="Tutup">✕</button>
+      </div>
+      <button class="btn primary" type="button" id="avatar-act-change">Upload foto</button>
+      <button class="btn danger hidden" type="button" id="avatar-act-delete">Hapus foto</button>
+      <button class="btn ghost" type="button" id="avatar-sheet-cancel">Batal</button>
     </div>
   </div>
 

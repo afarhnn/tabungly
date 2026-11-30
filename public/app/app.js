@@ -206,9 +206,9 @@ function formSuccess(form, msg) {
 
 /* ================= Navigasi ================= */
 const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
-const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
+const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -267,6 +267,7 @@ function showApp(view) {
   });
   $('#panel-backdrop')?.classList.toggle('hidden', !(panelOn && PANEL_VIEWS.includes(view)));
   state.view = view;
+  document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
   $$('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
@@ -738,9 +739,9 @@ function renderHomeCarousel() {
     + '<span class="wallet-dot w-1.5 h-1.5 rounded-full bg-light-outline-variant transition-colors"></span>';
   hero.innerHTML = `
   <section aria-label="Daftar dompet" class="flex flex-col gap-3">
-    <div id="wallet-carousel" class="flex gap-3 px-4 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-pl-4">
+    <div id="wallet-carousel" class="wallet-carousel flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar">
       ${state.wallets.map(w => `
-      <article class="wallet-liquid-glass w-[86%] shrink-0 snap-start rounded-xl p-5 text-light-on-surface-dark flex flex-col justify-between gap-4" data-wdetail="${w.id}" role="button" tabindex="0" aria-label="Detail dompet ${esc(w.name)}">
+      <article class="wallet-liquid-glass wc-card shrink-0 snap-start rounded-xl p-5 text-light-on-surface-dark flex flex-col justify-between gap-4" data-wdetail="${w.id}" role="button" tabindex="0" aria-label="Detail dompet ${esc(w.name)}">
         <header class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-full bg-light-primary/20 text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">${WALLET_ICONS[w.type] || 'wallet'}</span></span>
@@ -756,7 +757,7 @@ function renderHomeCarousel() {
           <p class="font-label text-label-md text-light-on-surface-dark/75 tabular-nums" data-wmonth="${w.id}">Masuk Rp0 · Keluar Rp0 bulan ini</p>
         </div>
       </article>`).join('')}
-      <button class="w-[86%] shrink-0 snap-start rounded-xl p-5 bg-light-surface-card border-2 border-dashed border-light-outline-variant text-light-on-surface flex flex-col items-center justify-center gap-2.5 min-h-[164px] hover:bg-light-surface-container/60" type="button" id="home-wallet-add">
+      <button class="wc-card shrink-0 snap-start rounded-xl p-5 bg-light-surface-card border-2 border-dashed border-light-outline-variant text-light-on-surface flex flex-col items-center justify-center gap-2.5 min-h-[164px] hover:bg-light-surface-container/60" type="button" id="home-wallet-add">
         <span class="w-11 h-11 rounded-full bg-light-surface-container text-light-on-primary-container inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">add</span></span>
         <span class="font-display text-title-md text-light-on-surface">+ Tambah dompet</span>
         <span class="font-body text-body-md text-light-on-surface-variant">Catat saldo bank, e-wallet, atau tunai</span>
@@ -769,7 +770,8 @@ function renderHomeCarousel() {
   $('#home-wallet-add').addEventListener('click', () => openWalletSheet(null));
   const scroller = $('#wallet-carousel');
   scroller?.addEventListener('scroll', () => {
-    const idx = Math.round(scroller.scrollLeft / (scroller.clientWidth * 0.86));
+    const step = scroller.querySelector('.wc-card')?.offsetWidth || scroller.clientWidth;
+    const idx = Math.round(scroller.scrollLeft / step);
     hero.querySelectorAll('.wallet-dot').forEach((d, i) => {
       d.className = 'wallet-dot rounded-full transition-colors ' + (i === idx ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant');
     });
@@ -1466,7 +1468,6 @@ function openWalletSheet(wallet) {
 function closeWalletSheet() { $('#wallet-sheet').classList.add('hidden'); }
 
 $('#btn-wallet-add')?.addEventListener('click', () => openWalletSheet(null));
-$('#btn-wallet-add-2')?.addEventListener('click', () => openWalletSheet(null));
 
 $('#form-wallet').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -2206,8 +2207,10 @@ function paintUser() {
   if (since) since.textContent = user.created_at
     ? 'Bergabung sejak ' + new Date(user.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
     : '';
-  const del = $('#avatar-delete');
+  const del = $('#avatar-act-delete');
   if (del) del.classList.toggle('hidden', !user.avatar_url);
+  const chg = $('#avatar-act-change');
+  if (chg) chg.textContent = user.avatar_url ? 'Ubah foto' : 'Upload foto';
 }
 
 function initProfile() {
@@ -2284,7 +2287,7 @@ $('#avatar-file').addEventListener('change', async (e) => {
   }
 });
 
-$('#avatar-delete').addEventListener('click', async () => {
+$('#avatar-act-delete')?.addEventListener('click', async () => {
   if (!(await confirmDialog('Hapus foto profil?', 'Foto akan diganti kembali dengan inisial nama Anda.', 'Hapus'))) return;
   try {
     const data = await api('/profile/avatar', { method: 'DELETE' });
@@ -2292,7 +2295,28 @@ $('#avatar-delete').addEventListener('click', async () => {
     paintUser();
     toast('Foto profil dihapus.');
   } catch (err) { toast(err.message); }
+  closeAvatarSheet();
 });
+
+/* Menu foto profil: ketuk (atau tekan-tahan) foto di Profil */
+function openAvatarSheet() { $('#avatar-sheet')?.classList.remove('hidden'); }
+function closeAvatarSheet() { $('#avatar-sheet')?.classList.add('hidden'); }
+$('#avatar-sheet-close')?.addEventListener('click', closeAvatarSheet);
+$('#avatar-sheet-cancel')?.addEventListener('click', closeAvatarSheet);
+$('#avatar-sheet')?.addEventListener('click', (e) => { if (e.target.id === 'avatar-sheet') closeAvatarSheet(); });
+$('#avatar-act-change')?.addEventListener('click', () => { closeAvatarSheet(); $('#avatar-file')?.click(); });
+(() => {
+  const av = $('#profile-avatar');
+  if (!av) return;
+  let timer = null, longPressed = false;
+  av.addEventListener('pointerdown', () => {
+    longPressed = false;
+    timer = setTimeout(() => { longPressed = true; openAvatarSheet(); }, 450);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => av.addEventListener(ev, () => clearTimeout(timer)));
+  av.addEventListener('click', () => { if (!longPressed) openAvatarSheet(); longPressed = false; });
+  av.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarSheet(); } });
+})();
 
 $('#profile-export').addEventListener('click', async () => {
   try { await downloadCsv(monthNow()); }
@@ -2412,18 +2436,20 @@ $('#sheet-close')?.addEventListener('click', closeSheet);
 $('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'sheet-overlay') closeSheet(); });
 
 (() => {
-  const order = ['home', 'wallets', 'tx', 'report', 'profile'];
+  /* Geser untuk pindah halaman hanya berlaku di navbar bawah (permintaan Sir):
+     menggeser isi halaman tidak lagi berpindah halaman. */
+  const order = ['home', 'wallets', 'tx', 'profile'];
+  const nav = $('.bottomnav');
+  if (!nav) return;
   let sx = 0, sy = 0;
-  document.addEventListener('touchstart', (e) => {
+  nav.addEventListener('touchstart', (e) => {
     const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY;
   }, { passive: true });
-  document.addEventListener('touchend', (e) => {
-    if (window.innerWidth >= 1024) return;
+  nav.addEventListener('touchend', (e) => {
     const t = e.changedTouches[0];
     const dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) < 72 || Math.abs(dy) > 48) return;
-    if (e.target.closest('.wallet-carousel, input, textarea, select, .sheet, .modal-overlay')) return;
-    const cur = order.findIndex(v => !$('#view-' + v)?.classList.contains('hidden'));
+    if (Math.abs(dx) < 56 || Math.abs(dy) > 40) return;
+    const cur = order.indexOf(state.view);
     if (cur < 0) return;
     const nxt = dx < 0 ? cur + 1 : cur - 1;
     if (nxt < 0 || nxt >= order.length) return;
@@ -2497,6 +2523,8 @@ async function loadHomeExtras() {
 
 /* Lonceng: buka/tutup panel pengingat */
 function closeBell() { $('#bell-panel')?.classList.add('hidden'); }
+$('#home-avatar')?.addEventListener('click', () => showApp('profile'));
+$('#home-avatar')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showApp('profile'); } });
 $('#btn-bell')?.addEventListener('click', (e) => {
   e.stopPropagation();
   $('#bell-panel')?.classList.toggle('hidden');
@@ -2990,11 +3018,7 @@ $('#split-go')?.addEventListener('click', () => {
 });
 
 /* ================= Profil: masukan + instal ================= */
-$('#profile-feedback')?.addEventListener('click', () => {
-  const f = $('#form-feedback');
-  f.classList.remove('hidden');
-  f.scrollIntoView({ behavior: 'smooth' });
-});
+$('#profile-feedback')?.addEventListener('click', () => showApp('feedback'));
 $('#form-feedback')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
@@ -3221,11 +3245,6 @@ $('#tf-disable-confirm')?.addEventListener('click', async () => {
     errEl.textContent = err.message;
     errEl.classList.remove('hidden');
   }
-});
-
-$('#sec-goto-password')?.addEventListener('click', () => {
-  showApp('profile');
-  setTimeout(() => $('#form-password')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
 });
 
 /* ---- Sesi perangkat ---- */
