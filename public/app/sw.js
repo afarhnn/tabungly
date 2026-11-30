@@ -1,4 +1,4 @@
-const CACHE = 'tabungly-v3';
+const CACHE = 'tabungly-v4';
 const SHELL = [
   '/app/',
   '/app/index.html',

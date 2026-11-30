@@ -4,7 +4,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const rp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-const fmtRp = (n) => rp.format(Number(n) || 0);
+const fmtRp = (n) => rp.format(Number(n) || 0).replace(/\u00a0/g, '');
 /* Format ringkas persis teks desain Stitch: Rp3,0jt · Rp685rb · Rp500.
    dec = jumlah desimal untuk nilai juta (pusat donat memakai 2: Rp1,75jt). */
 function fmtRingkas(n, dec = 1) {
@@ -45,7 +45,7 @@ const initialsOf = (name) => {
   return (words[0][0] + words[1][0]).toUpperCase();
 };
 const tintIdx = (v) => { let h = 0; for (const ch of String(v)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h % 5; };
-const walletTypeLabel = (t) => ({ cash: 'Tunai', tunai: 'Tunai', ewallet: 'E-Wallet', bank: 'Bank', lainnya: 'Lainnya' }[t] || t);
+const walletTypeLabel = (t) => ({ cash: 'Uang Tunai', tunai: 'Uang Tunai', ewallet: 'E-Wallet', bank: 'Rekening Bank', lainnya: 'Lainnya' }[t] || t);
 function bindTxClicks(container) {
   container.querySelectorAll('.tx-item').forEach(el =>
     el.addEventListener('click', () => openTxForEdit(Number(el.dataset.tx))));
@@ -543,7 +543,7 @@ function renderDonutStitch(container, rows) {
     return seg;
   }).join('');
   const legend = top.map((r, i) => `
-    <button type="button" class="legend-row w-full min-h-[32px] px-2 py-1 rounded-sm flex items-center justify-between gap-2 text-left hover:bg-light-surface-container/60" data-cat-name="${esc(r.kategori)}">
+    <button type="button" class="legend-row w-full min-h-[32px] px-2 py-1 rounded-sm border-0 bg-transparent flex items-center justify-between gap-2 text-left hover:bg-light-surface-container/60" data-cat-name="${esc(r.kategori)}">
       <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${COLORS[i]}"></span><span class="font-label text-label-md text-light-on-surface">${esc(r.kategori)}</span></span>
       <span class="font-label text-label-md text-light-on-surface-variant">${Math.round(Number(r.total) / total * 100)}%</span>
     </button>`).join('');
@@ -738,8 +738,8 @@ function renderHomeCarousel() {
           <span class="px-2.5 py-1 rounded-full bg-white/10 text-light-on-surface-dark font-label text-label-md shrink-0">${esc(walletChipLabel(w.type))}</span>
         </header>
         <div class="flex flex-col gap-1">
-          <p class="font-money text-money-lg text-light-on-surface-dark tabular-nums">${fmtRp(w.balance)}</p>
-          <p class="font-body text-body-md text-light-on-surface-dark/75" data-wmonth="${w.id}">Masuk Rp0 · Keluar Rp0 bulan ini</p>
+          <p class="font-display text-display-lg-mobile text-light-on-surface-dark tabular-nums">${fmtRp(w.balance)}</p>
+          <p class="font-label text-label-md text-light-on-surface-dark/75 tabular-nums" data-wmonth="${w.id}">Masuk Rp0 · Keluar Rp0 bulan ini</p>
         </div>
       </article>`).join('')}
       <button class="w-[86%] shrink-0 snap-start rounded-xl p-5 bg-light-surface-card border-2 border-dashed border-light-outline-variant text-light-on-surface flex flex-col items-center justify-center gap-2.5 min-h-[164px] hover:bg-light-surface-container/60" type="button" id="home-wallet-add">
@@ -1116,6 +1116,16 @@ async function loadTx() {
   } catch (err) {
     $('#tx-list').innerHTML = `<div class="card"><p class="error">${err.message}</p></div>`;
   }
+}
+
+/* Label hari ringkas untuk baris Beranda: "Hari ini" / "Kemarin" / "25 Nov". */
+function dayLabel(iso) {
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000);
+  if (diff === 0) return 'Hari ini';
+  if (diff === 1) return 'Kemarin';
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 
 /* Label hari: "Hari ini · Jumat, 27 Nov" / "Kemarin · …" / tanggal penuh. */

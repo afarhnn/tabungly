@@ -199,7 +199,7 @@
             <strong class="font-display text-title-lg text-light-on-surface" id="home-name">—</strong>
           </div>
         </div>
-        <button id="btn-bell" class="bell-btn min-h-[44px] min-w-[44px] rounded-full bg-light-surface-card border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center relative hover:bg-light-surface-container" type="button" aria-label="Notifikasi"><span class="material-symbols-outlined text-[20px]">notifications</span><span id="bell-badge" class="hidden w-2 h-2 rounded-full bg-light-primary absolute top-2.5 right-2.5"></span></button>
+        <button id="btn-bell" class="bell-btn min-h-[44px] min-w-[44px] rounded-full liquid-glass-card text-light-on-surface inline-flex items-center justify-center relative hover:bg-light-surface-container" type="button" aria-label="Notifikasi"><span class="material-symbols-outlined text-[20px]">notifications</span><span id="bell-badge" class="hidden w-2 h-2 rounded-full bg-light-primary absolute top-2.5 right-2.5"></span></button>
       </div>
       <div class="card verify-banner hidden mx-4" id="verify-banner">
         <p>📧 Email Anda belum terverifikasi. Verifikasi agar atur ulang kata sandi lewat email aman.</p>
@@ -207,7 +207,7 @@
       </div>
 
       <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <div class="flex items-start justify-between gap-2">
             <div class="flex flex-col gap-1">
               <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
@@ -244,7 +244,7 @@
       </div>
 
       <div class="card stitch mx-4" id="home-quick-card">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="qc-head flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="qc-ic material-symbols-outlined text-[20px] text-light-primary">chat_bubble</span>
@@ -256,7 +256,7 @@
             <label for="quick-text" class="sr-only">Catat transaksi cepat</label>
             <input type="text" id="quick-text" placeholder="ketik: nasi padang 25rb" autocomplete="off" maxlength="255" class="min-h-[44px] flex-1 rounded-md bg-light-surface border border-light-outline-variant px-3.5 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/75 focus:border-light-primary focus:outline-none">
             <p class="error hidden"></p>
-            <button class="btn primary min-h-[44px] min-w-[44px] rounded-md bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0 hover:brightness-95" type="submit" aria-label="Kirim catatan"><span class="material-symbols-outlined text-[20px]">send</span><span class="qc-send-text">Kirim</span></button>
+            <button class="min-h-[44px] min-w-[44px] rounded-md liquid-glass-primary text-light-on-primary inline-flex items-center justify-center shrink-0 transition hover:brightness-95 active:scale-95" type="submit" aria-label="Kirim catatan"><span class="material-symbols-outlined text-[20px]">send</span></button>
           </form>
           <div id="quick-draft" class="hidden"></div>
           <div class="flex flex-wrap items-center gap-2">
@@ -271,16 +271,16 @@
 
       <div class="quick-actions stitch px-4">
         <div class="grid grid-cols-5 gap-1.5 items-start">
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Pemasukan</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Pengeluaran</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
-        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Semua Fitur</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="income"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">south_west</span></span><span class="font-label text-label-md text-light-on-surface">Masuk</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="expense"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">north_east</span></span><span class="font-label text-label-md text-light-on-surface">Keluar</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="recurring"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">autorenew</span></span><span class="font-label text-label-md text-light-on-surface">Berulang</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-nav="goals"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">flag</span></span><span class="font-label text-label-md text-light-on-surface">Target</span></button>
+        <button class="min-w-0 w-full flex flex-col items-center gap-1.5 py-1 rounded-md" data-qa="all"><span class="w-[52px] h-[52px] rounded-full liquid-glass-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">grid_view</span></span><span class="font-label text-label-md text-light-on-surface">Lainnya</span></button>
         </div>
       </div>
 
       <div class="card hidden stitch mx-4" id="home-bills-card">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="panel-head flex items-center justify-between gap-2">
             <h3 class="font-display text-title-lg text-light-on-surface">Tagihan Mendatang</h3>
             <span class="font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
@@ -290,21 +290,21 @@
       </div>
 
       <div class="card hidden clickable stitch mx-4" id="home-rekap-card" data-nav="rekap">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="flex items-center justify-between gap-2">
             <h3 class="font-display text-title-lg text-light-on-surface">Rekap Minggu Ini</h3>
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md" id="rekap-card-trend"><span class="material-symbols-outlined text-[15px]" id="rekap-trend-icon">trending_up</span><span id="rekap-trend-text">—</span></span>
           </header>
           <div class="grid grid-cols-3 gap-2">
-            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+            <div class="ios-glass-canvas rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
               <span class="font-label text-label-sm text-light-on-surface-variant">Masuk</span>
               <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-in">—</span>
             </div>
-            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+            <div class="ios-glass-canvas rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
               <span class="font-label text-label-sm text-light-on-surface-variant">Keluar</span>
               <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-out">—</span>
             </div>
-            <div class="bg-light-surface rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
+            <div class="ios-glass-canvas rounded-md border border-light-outline-variant p-2.5 flex flex-col gap-0.5">
               <span class="font-label text-label-sm text-light-on-surface-variant">Transaksi</span>
               <span class="font-money text-money-sm text-light-on-surface tabular-nums" id="rekap-card-count">—</span>
             </div>
@@ -313,7 +313,7 @@
       </div>
 
       <div class="card hidden clickable stitch mx-4" id="home-goal-card" data-nav="goals">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-2.5">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-full bg-light-surface-container text-light-on-primary-container inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">flag</span></span>
@@ -346,7 +346,7 @@
       </div>
 
       <div class="card hidden stitch mx-4" id="home-cats-card">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-4">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-4">
           <header class="panel-head flex items-center justify-between gap-2">
             <h3 class="font-display text-title-lg text-light-on-surface">Pengeluaran per Kategori</h3>
             <span class="font-label text-label-md text-light-on-surface-variant">Bulan ini</span>
@@ -361,7 +361,7 @@
             <h3 class="font-display text-title-lg text-light-on-surface">Transaksi Terakhir</h3>
             <button class="link-btn font-label text-label-lg text-light-on-primary-container" data-nav="tx">Lihat semua ›</button>
           </header>
-          <div id="home-recent" class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant px-4"><p class="muted py-3">Belum ada transaksi.</p></div>
+          <div id="home-recent" class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant px-4"><p class="muted py-3">Belum ada transaksi.</p></div>
         </div>
       </div>
 
@@ -776,7 +776,7 @@
       </header>
 
       <div class="card profile-head span2 stitch mx-4">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-5 flex flex-col gap-4">
+        <article class="liquid-glass-card rounded-xl p-5 flex flex-col gap-4">
           <div class="flex items-start gap-4">
             <div class="relative shrink-0">
               <div class="avatar big w-16 h-16 rounded-full object-cover border border-light-outline-variant" id="profile-avatar">?</div>
@@ -791,7 +791,7 @@
               <p class="font-body text-body-md text-light-on-surface-variant" id="profile-since"></p>
             </div>
           </div>
-          <button class="btn ghost min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center gap-2 hover:bg-light-surface-container" type="button" id="profile-edit-btn"><span class="material-symbols-outlined text-[18px]">edit</span>Edit profil</button>
+          <button class="min-h-[44px] w-full rounded-full liquid-glass-pill text-light-on-surface inline-flex items-center justify-center gap-2 hover:brightness-95" type="button" id="profile-edit-btn"><span class="material-symbols-outlined text-[18px]">edit</span>Edit profil</button>
           <input type="file" id="avatar-file" accept="image/*" hidden>
           <button class="hidden self-end font-label text-label-md text-light-expense px-2 py-1" type="button" id="avatar-delete">Hapus foto</button>
           <p class="error hidden" id="avatar-error"></p>
@@ -799,21 +799,21 @@
       </div>
 
       <div class="card span2 stitch mx-4" id="profile-summary" data-nav="report">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex items-center justify-between gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex items-center justify-between gap-3">
           <div class="flex-1 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-label text-label-lg text-light-on-surface-variant">Total saldo</span>
-              <span class="font-label text-label-md text-light-on-surface-variant"><span id="pf-goals">0</span> target aktif</span>
+              <span class="font-body text-body-md text-light-on-surface-variant">Total saldo</span>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-primary-container font-label text-label-md"><span id="pf-goals">0</span> target aktif</span>
             </div>
             <p id="pf-total" class="font-money text-money-lg text-light-on-surface tabular-nums">Rp0</p>
             <div class="flex flex-wrap items-center gap-4 pt-1">
               <div class="flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px] text-light-income">south_west</span>
-                <span id="pf-in" class="font-label text-label-lg text-light-on-surface">+Rp0</span>
+                <span id="pf-in" class="font-body text-body-md text-light-on-surface">+Rp0</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px] text-light-expense">north_east</span>
-                <span id="pf-out" class="font-label text-label-lg text-light-on-surface">−Rp0</span>
+                <span id="pf-out" class="font-body text-body-md text-light-on-surface">−Rp0</span>
               </div>
             </div>
           </div>
@@ -822,10 +822,10 @@
       </div>
 
       <div class="card span2 stitch mx-4" id="pf-wallets-card">
-        <article class="bg-light-surface-card border border-light-outline-variant rounded-xl p-4 flex flex-col gap-3">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="panel-head flex items-center justify-between gap-2">
             <h3 class="font-display text-title-lg text-light-on-surface">Dompet Saya</h3>
-            <button class="min-h-[44px] px-3.5 rounded-md bg-light-surface-container text-light-on-primary-container font-label text-label-lg hover:brightness-95" data-nav="wallets">Kelola</button>
+            <button class="min-h-[44px] px-3.5 rounded-full border-0 bg-light-surface-container text-light-on-primary-container font-label text-label-lg hover:brightness-95" data-nav="wallets">Kelola</button>
           </header>
           <div id="pf-wallets" class="flex flex-col divide-y divide-light-outline-variant"></div>
         </article>
@@ -841,40 +841,40 @@
 
 
       <div class="stitch mx-4 flex flex-col gap-2">
-        <h3 class="font-display text-title-md text-light-on-surface px-1">Keuangan</h3>
-        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Keuangan</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="wallets">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">account_balance_wallet</span>
-            <span class="font-label text-label-lg text-light-on-surface">Dompet</span>
+            <span class="font-body text-body-md text-light-on-surface">Dompet</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="report">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">pie_chart</span>
-            <span class="font-label text-label-lg text-light-on-surface">Laporan</span>
+            <span class="font-body text-body-md text-light-on-surface">Laporan</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="categories">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">category</span>
-            <span class="font-label text-label-lg text-light-on-surface">Kategori</span>
+            <span class="font-body text-body-md text-light-on-surface">Kategori</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="goals">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">flag</span>
-            <span class="font-label text-label-lg text-light-on-surface">Target</span>
+            <span class="font-body text-body-md text-light-on-surface">Target</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="recurring">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">autorenew</span>
-            <span class="font-label text-label-lg text-light-on-surface">Berulang &amp; Pengingat</span>
+            <span class="font-body text-body-md text-light-on-surface">Berulang &amp; Pengingat</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
@@ -882,14 +882,14 @@
       </div>
 
       <div class="stitch mx-4 flex flex-col gap-2">
-        <h3 class="font-display text-title-md text-light-on-surface px-1">Pengaturan</h3>
-        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Pengaturan</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-preferences">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">tune</span>
             <span class="flex flex-col">
-              <span class="font-label text-label-lg text-light-on-surface">Preferensi</span>
-              <span class="menu-sub font-body text-body-md text-light-on-surface-variant">Siklus bulan, tema</span>
+              <span class="font-body text-body-md text-light-on-surface">Preferensi</span>
+              <span class="menu-sub font-label text-label-sm text-light-on-surface-variant">Siklus bulan, tema</span>
             </span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
@@ -897,14 +897,14 @@
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-notifications">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">notifications</span>
-            <span class="font-label text-label-lg text-light-on-surface">Notifikasi</span>
+            <span class="font-body text-body-md text-light-on-surface">Notifikasi</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-ai">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">auto_awesome</span>
-            <span class="font-label text-label-lg text-light-on-surface">Pengaturan AI</span>
+            <span class="font-body text-body-md text-light-on-surface">Pengaturan AI</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
@@ -912,8 +912,8 @@
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">lock</span>
             <span class="flex flex-col">
-              <span class="font-label text-label-lg text-light-on-surface">Keamanan</span>
-              <span class="menu-sub font-body text-body-md text-light-on-surface-variant">Kata sandi, 2FA, perangkat aktif, kunci PIN</span>
+              <span class="font-body text-body-md text-light-on-surface">Keamanan</span>
+              <span class="menu-sub font-label text-label-sm text-light-on-surface-variant">Kata sandi, 2FA, perangkat aktif, kunci PIN</span>
             </span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
@@ -922,33 +922,33 @@
       </div>
 
       <div class="stitch mx-4 flex flex-col gap-2">
-        <h3 class="font-display text-title-md text-light-on-surface px-1">Data & Privasi</h3>
-        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Data & Privasi</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-export">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">table_view</span>
-            <span class="font-label text-label-lg text-light-on-surface">Ekspor CSV</span>
+            <span class="font-body text-body-md text-light-on-surface">Ekspor CSV</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-export-pdf">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">picture_as_pdf</span>
-            <span class="font-label text-label-lg text-light-on-surface">Ekspor PDF</span>
+            <span class="font-body text-body-md text-light-on-surface">Ekspor PDF</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/privasi" target="_blank" rel="noopener">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">shield</span>
-            <span class="font-label text-label-lg text-light-on-surface">Kebijakan Privasi</span>
+            <span class="font-body text-body-md text-light-on-surface">Kebijakan Privasi</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </a>
         <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/syarat" target="_blank" rel="noopener">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">description</span>
-            <span class="font-label text-label-lg text-light-on-surface">Syarat Layanan</span>
+            <span class="font-body text-body-md text-light-on-surface">Syarat Layanan</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </a>
@@ -956,33 +956,33 @@
       </div>
 
       <div class="stitch mx-4 flex flex-col gap-2">
-        <h3 class="font-display text-title-md text-light-on-surface px-1">Lainnya</h3>
-        <div class="bg-light-surface-card border border-light-outline-variant rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Lainnya</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="ai">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">insights</span>
-            <span class="font-label text-label-lg text-light-on-surface">Analisis AI</span>
+            <span class="font-body text-body-md text-light-on-surface">Analisis AI</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-feedback">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chat_bubble_outline</span>
-            <span class="font-label text-label-lg text-light-on-surface">Kirim Masukan</span>
+            <span class="font-body text-body-md text-light-on-surface">Kirim Masukan</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <button class="menu-item hidden w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-install">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">install_mobile</span>
-            <span class="font-label text-label-lg text-light-on-surface">Instal Aplikasi</span>
+            <span class="font-body text-body-md text-light-on-surface">Instal Aplikasi</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </button>
         <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/bantuan" target="_blank" rel="noopener">
           <span class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">help_outline</span>
-            <span class="font-label text-label-lg text-light-on-surface">Bantuan &amp; FAQ</span>
+            <span class="font-body text-body-md text-light-on-surface">Bantuan &amp; FAQ</span>
           </span>
           <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
         </a>
@@ -1456,13 +1456,15 @@
     </div>
   </div>
 
-  <nav class="bottomnav floating-nav-glass stitch fixed bottom-4 left-4 right-4 rounded-full px-2 py-1.5">
-    <div class="grid grid-cols-[1fr_1fr_1.35fr_1fr_1fr] items-center gap-1">
-    <button data-nav="home" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">home</span><span class="nav-label font-label text-label-md">Beranda</span></button>
-    <button data-nav="wallets" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">account_balance_wallet</span><span class="nav-label font-label text-label-md">Dompet</span></button>
-    <button data-nav="tx-form" class="nav-btn add min-h-[44px] px-2.5 py-1.5 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center font-label text-label-lg">＋ Catat</button>
-    <button data-nav="tx" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">receipt_long</span><span class="nav-label font-label text-label-md">Transaksi</span></button>
-    <button data-nav="profile" class="nav-btn min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant rounded-full pt-1"><span class="nav-bar w-6 h-1 rounded-full bg-light-primary mb-0.5"></span><span class="material-symbols-outlined nav-ic text-[20px]">person</span><span class="nav-label font-label text-label-md">Profil</span></button>
+  <nav class="bottomnav stitch" aria-label="Navigasi utama">
+    <div class="bnav-row flex items-center gap-2.5">
+      <div class="floating-nav-glass flex-1 rounded-full p-1.5 grid grid-cols-4 items-center gap-1">
+        <button data-nav="home" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">home</span><span class="nav-label font-label text-label-md">Beranda</span></button>
+        <button data-nav="wallets" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">account_balance_wallet</span><span class="nav-label font-label text-label-md">Dompet</span></button>
+        <button data-nav="tx" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">receipt_long</span><span class="nav-label font-label text-label-md">Transaksi</span></button>
+        <button data-nav="profile" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">person</span><span class="nav-label font-label text-label-md">Profil</span></button>
+      </div>
+      <button data-nav="tx-form" class="nav-btn add nav-add-glass w-14 h-14 rounded-full text-white inline-flex items-center justify-center shrink-0" type="button" aria-label="Catat transaksi"><span class="material-symbols-outlined text-[28px]">add</span></button>
     </div>
   </nav>
 </div>
