@@ -1,175 +1,350 @@
-@extends('layouts.public')
-
-@section('content')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabungly — Catat Keuangan Semudah Mengirim Pesan</title>
+<meta name="description" content="Tabungly membantu mencatat uang masuk dan keluar semudah mengirim pesan. Multi-dompet, analisis AI, target tabungan, dan transaksi berulang. Gratis.">
+<meta name="theme-color" content="#0F5D4E">
+<link rel="icon" href="/app/icons/icon-192.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Mulish:wght@600;700;800&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="/landing-tw.css">
 <style>
-  .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:2.2rem; align-items:center; padding:2.8rem 0 2rem; }
-  .hero h1 { font-size:2.7rem; margin:.2rem 0 .6rem; letter-spacing:-.01em; }
-  .hero .sub { color:var(--muted); font-size:1.1rem; max-width:480px; margin:0 0 1.5rem; }
-  .hero .free-note { color:var(--muted); font-size:.9rem; margin-top:.7rem; }
-  .demo { max-width:480px; margin-top:1.6rem; text-align:left; }
-  .demo .bubble { background:var(--soft); border-radius:16px; padding:.8rem 1.1rem; font-size:1.02rem; }
-  .demo .result { display:flex; justify-content:space-between; margin-top:.6rem; font-weight:600; }
-  .demo .result .neg { color:#ba1a1a; }
-  @media (max-width:760px) { .hero { grid-template-columns:1fr; text-align:center; } .hero .sub { margin-left:auto; margin-right:auto; } .demo { margin-left:auto; margin-right:auto; } }
-
-  /* Tiruan aplikasi web: kartu kaca dompet, sisa bulan, hasil parse */
-  .phone { width:320px; max-width:100%; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:18px; box-shadow:0 24px 50px rgba(38,24,19,.13); }
-  .phone .notch { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:.92rem; margin-bottom:12px; }
-  .phone .notch .aman { background:#dcfce7; color:#166534; font-size:.68rem; font-weight:700; padding:.18rem .6rem; border-radius:99px; }
-  .appmock-sisa { display:flex; justify-content:space-between; align-items:baseline; padding:12px 2px 2px; font-size:.85rem; }
-  .appmock-sisa strong { font-family:"Mulish"; font-size:1.05rem; }
-  .mini-card { border-radius:20px; padding:14px 16px; color:#fff; background:
-    radial-gradient(300px 140px at 85% -20%, rgba(52,168,83,.55), transparent 60%),
-    radial-gradient(260px 160px at -10% 115%, rgba(15,93,78,.5), transparent 60%),
-    linear-gradient(150deg, #2b2b2b, #0B2420 55%, #141414);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
-  .mini-card .mc-top { display:flex; justify-content:space-between; font-size:.78rem; font-weight:600; }
-  .mini-card .mc-tag { color:var(--accent); font-size:.6rem; letter-spacing:.12em; font-weight:700; }
-  .mini-card .mc-bal { font-family:"Mulish"; font-size:1.35rem; font-weight:800; margin-top:16px; }
-  .mini-card .mc-sub { color:rgba(255,255,255,.7); font-size:.72rem; }
-  .mini-qa { display:flex; justify-content:space-between; padding:14px 4px 4px; }
-  .mini-qa div { text-align:center; font-size:.6rem; color:var(--muted); }
-  .mini-qa i { display:block; width:38px; height:38px; margin:0 auto 4px; border-radius:50%; background:#fff; border:1px solid var(--line); box-shadow:0 4px 10px rgba(11,36,32,.07); font-style:normal; font-size:1rem; line-height:38px; color:var(--ink); }
-  .mini-tx { display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-top:1px solid var(--line); font-size:.8rem; }
-  .mini-tx small { display:block; color:var(--muted); font-size:.68rem; }
-  .mini-tx .neg { color:#ba1a1a; font-weight:600; }
-  .mini-tx .pos { color:#166534; font-weight:600; }
-
-  .trust { display:flex; flex-wrap:wrap; gap:.5rem 1.6rem; justify-content:center; padding:1rem 0 0; color:var(--muted); font-size:.92rem; font-weight:500; }
-  .trust strong { color:var(--ink); }
-
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin:2.8rem 0; }
-  .grid .card h3 { margin:.2rem 0 .35rem; font-size:1.05rem; }
-  .grid .card p { color:var(--muted); margin:0; font-size:.94rem; }
-  .grid .ic { width:44px; height:44px; border-radius:12px; background:var(--soft); display:flex; align-items:center; justify-content:center; margin-bottom:.5rem; }
-  .sec-head { text-align:center; max-width:620px; margin:2.6rem auto 0; }
-  .sec-head p { color:var(--muted); margin:.2rem 0 0; }
-  .grid .ic svg { width:24px; height:24px; color:var(--ink); }
-
-  .band { background:var(--soft); border-radius:24px; padding:1.8rem 1.4rem 1rem; margin:0 0 2.8rem; }
-  .band h2 { margin-top:0; }
-  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1rem; margin:0 0 1rem; text-align:center; }
-  .steps .n { width:40px; height:40px; margin:0 auto .5rem; border-radius:50%; background:var(--orange); color:#fff; font-family:"Mulish"; font-weight:800; display:flex; align-items:center; justify-content:center; }
-  .steps span { color:var(--muted); font-size:.92rem; }
-
-  .free-panel { background:linear-gradient(150deg,#2b2b2b,#141414); color:#fff6ea; border-radius:24px; padding:2.2rem 2rem; margin:0 0 2.8rem; }
-  .free-panel h2 { color:#fff; margin:.2rem 0 .4rem; font-size:1.7rem; }
-  .free-panel .fp-sub { color:rgba(255,255,255,.7); margin:0 0 1.3rem; max-width:560px; }
-  .free-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.55rem 1.6rem; margin:0 0 1.6rem; padding:0; list-style:none; }
-  .free-list li { display:flex; gap:.55rem; align-items:baseline; font-size:.97rem; }
-  .free-list .ck { color:var(--accent); font-weight:700; }
-  .btn.light { background:#fff; color:var(--ink) !important; }
-  .btn.light:hover { background:var(--soft); }
-
-  .cta { text-align:center; padding:2rem 1rem; }
-  .feedback { max-width:520px; margin:0 auto; }
-  .ok { color:#166534; font-weight:600; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #FAFAF8; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+  h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+  button { cursor: pointer; font: inherit; }
+  input, textarea { font: inherit; }
+  ::selection { background: rgba(52,168,83,.45); }
+  a { text-decoration: none; }
 </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
 
-<section class="hero">
-  <div>
-    <img src="/app/icons/logo.svg" alt="Logo Tabungly" width="72" height="72">
-    <h1>Catat uang semudah kirim chat</h1>
-    <p class="sub">Cukup ketik pengeluaranmu seperti pesan singkat — misalnya “nasi padang 25rb”. Tabungly otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.</p>
-    <a class="btn orange" href="/app/">Mulai Mencatat — Gratis</a>
-    <p class="free-note">Tanpa kartu kredit. Tanpa iklan. Semua fitur terbuka.</p>
-    <div class="demo card">
-      <div class="bubble">“nasi padang 25rb”</div>
-      <div class="result"><span>Makan &amp; Minum · Tunai</span><span class="neg">−Rp25.000</span></div>
+  <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true"><div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-primary-soft/75 blur-3xl"></div><div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-accent/25 blur-3xl"></div><div class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full bg-primary/15 blur-3xl"></div></div>
+
+  <!-- Sticky Top Nav -->
+  <header class="h-16 bg-card/75 backdrop-blur-xl backdrop-saturate-150 border-b border-border shadow-sm shadow-primary/5 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto h-full px-6 flex items-center justify-between gap-6">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-headline-md tracking-tight">
+          <span class="text-on-surface" data-design-text-token="headline-md">Tabung</span><span class="text-primary" data-brand="1">ly</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navigasi Landing" class="hidden md:flex items-center gap-7">
+        <a href="#fitur" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Fitur</a>
+        <a href="#cara-kerja" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Cara Kerja</a>
+        <a href="#masukan" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Bantuan</a>
+      </nav>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="/app" class="px-4 py-2 rounded-md bg-card border border-border font-label text-label-lg text-on-surface hover:bg-surface-soft whitespace-nowrap">
+          <span data-design-text-token="label-lg">Masuk</span>
+        </a>
+        <a href="/app" class="px-4 py-2 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+          <span data-design-text-token="label-lg">Mulai Gratis</span>
+        </a>
+      </div>
     </div>
-  </div>
-  <div class="phone" aria-hidden="true">
-    <div class="notch"><span>Selamat siang, Rani</span><span class="aman">Aman</span></div>
-    <div class="mini-card">
-      <div class="mc-top"><span>Bank · Tabungan</span><span class="mc-tag">DOMPET</span></div>
-      <div class="mc-bal">Rp3.250.000</div>
-      <div class="mc-sub">Saldo tercatat · diperbarui manual</div>
+  </header>
+
+  <main>
+
+    <!-- Hero Two Columns -->
+    <section aria-label="Pengenalan Tabungly" class="max-w-6xl mx-auto px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        <h1 class="font-headline text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+          Catat uang semudah kirim chat
+        </h1>
+        <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty" data-design-text-token="body-md">
+          Cukup ketik pengeluaranmu seperti pesan singkat—misalnya “nasi padang 25rb”. Tabungly otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+            <span data-design-text-token="label-lg">Mulai Mencatat — Gratis</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+          <span class="font-body text-body-sm text-on-surface-muted whitespace-nowrap" data-design-text-token="body-sm">Tanpa kartu kredit</span>
+        </div>
+
+        <!-- Trust Row -->
+        <div class="pt-4 border-t border-border flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">verified</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">100% gratis</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">lock</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Tanpa koneksi bank</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">smartphone</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Bisa dipasang di HP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Phone Mockup with Glass Wallet Card -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-xs rounded-xl bg-on-surface p-3 border border-border">
+          <div class="rounded-lg bg-surface p-4 flex flex-col gap-4">
+            <!-- Phone Top -->
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Selamat siang, Aan</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-success font-label text-label-sm" data-design-text-token="label-sm">Aman</span>
+            </div>
+
+            <!-- Glass Wallet Card -->
+            <div class="backdrop-blur-md bg-on-surface text-card rounded-lg p-4 flex flex-col gap-3 border border-border/20">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">BCA · Tabungan</span>
+                <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">account_balance_wallet</span>
+              </div>
+              <p class="font-headline text-headline-lg text-card tabular-nums" data-design-text-token="headline-lg">Rp3.250.000</p>
+              <div class="flex items-center justify-between text-primary-soft">
+                <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">Sisa bulan ini</span>
+                <span class="font-label text-label-sm text-accent tabular-nums" data-design-text-token="label-sm">Rp1.280.000</span>
+              </div>
+            </div>
+
+            <!-- Quick Chat Input Preview -->
+            <div class="bg-card border border-border rounded-md p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 bg-surface-soft border border-border rounded px-2.5 py-2">
+                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">nasi padang 25rb</span>
+                <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-error-soft text-error font-label text-label-sm" data-design-text-token="label-sm">Keluar</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Rp25.000</span>
+                <span class="px-2 py-0.5 rounded-full bg-surface-soft border border-border text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Makan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Feature Cards -->
+    <section id="fitur" aria-label="Fitur Utama Tabungly" class="max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8">
+      <div class="flex flex-col gap-2 max-w-xl">
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Semua alat pencatatan dalam satu tempat</h2>
+        <p class="font-body text-body-md text-on-surface-muted text-balance" data-design-text-token="body-md">Dirancang ringan untuk dipakai setiap hari, dari catatan kopi pagi hingga laporan akhir bulan.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gap-grid items-stretch">
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Catat Cepat</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Ketik teks bebas atau tekan Ctrl K dari halaman mana pun untuk langsung mencatat.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Multi-dompet</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Pisahkan saldo Tunai, e-wallet, dan rekening bank dengan mutasi yang selalu rapi.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Laporan</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Grafik arus kas bulanan, rincian kategori, dan perbandingan langsung dengan bulan lalu.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Analisis AI</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Ringkasan pola belanja dan saran hemat dari total kategori tanpa membaca catatan mentah.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Target</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Pantau progres tabungan barang impian atau dana darurat dengan riwayat setoran.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Berulang</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Jadwalkan kos, internet, dan langganan rutin lengkap dengan kalender jatuh tempo.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Split Bill</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Hitung patungan makan bareng teman dalam hitungan detik dan salin hasilnya.</p>
+        </article>
+
+        <article class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <div class="w-10 h-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ekspor</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Unduh catatan transaksi dan laporan bulanan dalam format CSV atau PDF kapan saja.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Cara Kerja: 4 Steps -->
+    <section id="cara-kerja" aria-label="Cara Kerja Tabungly" class="max-w-6xl mx-auto px-6 py-12 flex flex-col gap-8">
+      <div class="flex flex-col gap-2 max-w-xl">
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Cara Kerja</h2>
+        <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Empat langkah sederhana untuk mulai memegang kendali arus kasmu.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gap-grid items-stretch">
+        <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <span class="font-label text-label-sm text-primary uppercase" data-design-text-token="label-sm">Langkah 1</span>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Buat akun gratis</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Daftar dengan email tanpa perlu menghubungkan akun bank atau kartu kredit.</p>
+        </div>
+
+        <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <span class="font-label text-label-sm text-primary uppercase" data-design-text-token="label-sm">Langkah 2</span>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Siapkan dompet</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Tambahkan Tunai, GoPay, atau rekening BCA beserta saldo awal masing-masing.</p>
+        </div>
+
+        <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <span class="font-label text-label-sm text-primary uppercase" data-design-text-token="label-sm">Langkah 3</span>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Catat seperti chat</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Ketik catatan singkat setiap transaksi; kategori dan dompet terisi otomatis.</p>
+        </div>
+
+        <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-3 h-full">
+          <span class="font-label text-label-sm text-primary uppercase" data-design-text-token="label-sm">Langkah 4</span>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Lihat pola &amp; target</h3>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Buka laporan bulanan dan wawasan AI untuk menjaga sisa anggaran tetap aman.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dark Panel: Semua fitur. Gratis. Selamanya. -->
+    <section aria-label="Komitmen Gratis Selamanya" class="max-w-6xl mx-auto px-6 py-8">
+      <div class="bg-on-surface text-card rounded-xl p-8 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <h2 class="font-headline text-display-lg text-card" data-design-text-token="display-lg">
+            Semua fitur. Gratis. Selamanya.
+          </h2>
+          <p class="font-body text-body-md text-primary-soft text-pretty" data-design-text-token="body-md">
+            Tidak ada paket berbayar, tidak ada batasan jumlah dompet, dan tidak ada iklan. Tabungly dibuat agar pencatatan keuangan pribadi tetap terbuka untuk siapa saja.
+          </p>
+        </div>
+        <a href="/app" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-lg">Mulai Mencatat — Gratis</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Closing CTA + Public Feedback Form -->
+    <section id="masukan" aria-label="Ajakan dan Masukan Publik" class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-gap-grid items-start">
+      <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-8 flex flex-col justify-between gap-6 h-full">
+        <div class="flex flex-col gap-3">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Siap merapikan arus kas bulan ini?
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Buat akun dalam hitungan detik, catat transaksi pertamamu, dan rasakan tenangnya melihat sisa anggaran harian yang jelas.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+            <span data-design-text-token="label-lg">Mulai Mencatat — Gratis</span>
+          </a>
+          <a href="/app" class="px-5 py-3 rounded-md bg-surface-soft border border-border font-label text-label-lg text-on-surface hover:bg-primary-soft whitespace-nowrap">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Public Feedback Form -->
+      <div class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-8 flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Kirim Masukan</h2>
+          <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Punya saran fitur atau menemukan kendala? Tulis langsung di sini.</p>
+        </div>
+
+        <form class="flex flex-col gap-3" id="fb-form">
+          <div class="flex flex-col gap-1.5">
+            <label for="feedback-email" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Email (Opsional)</label>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+            <input id="feedback-email" name="email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="feedback-pesan" class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Pesan</label>
+            <textarea id="feedback-pesan" name="message" required rows="3" placeholder="Tulis masukan atau pertanyaanmu…" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none"></textarea>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+              <span data-design-text-token="label-lg">Kirim Masukan</span>
+            </button>
+            <p id="fb-ok" hidden class="font-body text-body-sm text-primary">Terima kasih! Masukanmu sudah kami terima.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-border bg-card">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="font-headline text-title-md">
+          <span class="text-on-surface" data-design-text-token="title-md">Tabung</span><span class="text-primary" data-brand="1">ly</span>
+        </span>
+        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">· Catatan keuangan pribadi yang simpel dan gratis.</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="/privasi" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface" data-design-text-token="label-lg">Privasi</a>
+        <a href="/syarat" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface" data-design-text-token="label-lg">Syarat</a>
+        <a href="#masukan" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface" data-design-text-token="label-lg">Bantuan</a>
+      </div>
     </div>
-    <div class="appmock-sisa"><span>Sisa bulan ini</span><strong>Rp1.280.000</strong></div>
-    <div class="mini-tx"><div>Nasi padang<small>Makan &amp; Minum · Tunai</small></div><span class="neg">−Rp25.000</span></div>
-    <div class="mini-tx"><div>Gajian<small>Gaji · Bank</small></div><span class="pos">+Rp3.000.000</span></div>
-    <div class="mini-tx"><div>Ojol ke kampus<small>Transportasi · E-Wallet</small></div><span class="neg">−Rp12.000</span></div>
-  </div>
-</section>
+  </footer>
 
-<div class="trust">
-  <span><strong>Tanpa kartu kredit</strong></span>
-  <span><strong>100% gratis</strong> — semua fitur</span>
-  <span><strong>Tanpa koneksi bank</strong> — data Anda privat</span>
-  <span><strong>Bisa dipasang di HP</strong> seperti aplikasi</span>
-</div>
 
-<div class="sec-head" id="fitur">
-  <h2>Semua alat pencatatan dalam satu tempat</h2>
-  <p>Dirancang ringan untuk dipakai setiap hari, dari catatan kopi pagi hingga laporan akhir bulan.</p>
-</div>
 
-<section class="grid">
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Catat Cepat</h3><p>Ketik teks bebas atau tekan Ctrl K dari halaman mana pun untuk langsung mencatat — nominal, kategori, dan dompet terisi otomatis.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div><h3>Multi-dompet</h3><p>Tunai, e-wallet, dan bank terpisah rapi. Saldo selalu dihitung dari riwayat, tidak pernah mengarang.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg></div><h3>Laporan</h3><p>Grafik arus kas bulanan, rincian per kategori, dan perbandingan langsung dengan bulan lalu.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg></div><h3>Analisis AI</h3><p>Pola pengeluaran bulanan Anda dibacakan AI — hanya dari angka agregat, bukan catatan mentah Anda.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Target</h3><p>Tentukan tujuan, setor sedikit demi sedikit, dan lihat kemajuannya sampai tercapai.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div><h3>Berulang</h3><p>Kos, langganan, dan gaji tercatat sendiri tiap periode, lengkap dengan pengingat sebelum jatuh tempo.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Split Bill</h3><p>Bagi tagihan patungan rata ke semua nama dalam sekali hitung, lalu salin hasilnya ke chat.</p></div>
-  <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></div><h3>Ekspor</h3><p>Unduh laporan bulanan untuk dibuka di Excel atau disimpan sebagai arsip PDF yang rapi.</p></div>
-</section>
 
-<section class="band" id="cara-kerja">
-  <h2 style="text-align:center">Cara kerjanya</h2>
-  <div class="steps">
-    <div><div class="n">1</div><strong>Buat akun gratis</strong><br><span>Cukup nama, email, dan kata sandi — kurang dari satu menit.</span></div>
-    <div><div class="n">2</div><strong>Siapkan dompet</strong><br><span>Tunai, e-wallet, dan bank — isi saldo awalnya saja.</span></div>
-    <div><div class="n">3</div><strong>Catat seperti chat</strong><br><span>Ketik "nasi padang 25rb" — nominal dan kategori terisi otomatis.</span></div>
-    <div><div class="n">4</div><strong>Lihat pola &amp; target</strong><br><span>Laporan bulanan, analisis AI, dan target tabunganmu.</span></div>
-  </div>
-</section>
-
-<section class="free-panel">
-  <h2>Semua fitur. Gratis. Selamanya.</h2>
-  <p class="fp-sub">Tidak ada paket berbayar, tidak ada fitur yang dikunci. Yang Anda lihat adalah semua yang Anda dapatkan — untuk semua pengguna.</p>
-  <ul class="free-list">
-    <li><span class="ck">✓</span> Catat cepat gaya chat</li>
-    <li><span class="ck">✓</span> Dompet tanpa batas</li>
-    <li><span class="ck">✓</span> Analisis AI bulanan</li>
-    <li><span class="ck">✓</span> Transaksi berulang &amp; pengingat</li>
-    <li><span class="ck">✓</span> Target tabungan</li>
-    <li><span class="ck">✓</span> Split bill patungan</li>
-    <li><span class="ck">✓</span> Ekspor CSV &amp; PDF</li>
-    <li><span class="ck">✓</span> Laporan &amp; perbandingan bulan</li>
-  </ul>
-  <a class="btn light" href="/app/">Buat akun gratis</a>
-</section>
-
-<section class="cta card">
-  <h2>Siap menata uang Anda?</h2>
-  <p style="color:var(--muted)">Gratis, tanpa iklan, dan bisa dipasang di HP seperti aplikasi biasa.</p>
-  <a class="btn orange" href="/app/">Buka Tabungly</a>
-</section>
-
-<section style="margin-top:2.6rem">
-  <h2 style="text-align:center">Kirim masukan</h2>
-  <form class="feedback" id="fb-form">
-    <input type="email" name="email" placeholder="Email Anda (opsional)">
-    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
-    <textarea name="message" rows="4" required placeholder="Saran, laporan bug, atau permintaan fitur..."></textarea>
-    <button class="btn" type="submit">Kirim Masukan</button>
-    <p class="ok" id="fb-ok" hidden>Terima kasih! Masukan Anda sudah kami terima.</p>
-  </form>
-</section>
-@endsection
-
-@push('scripts')
 <script>
 document.getElementById('fb-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target).entries());
-  const res = await fetch('/api/feedback-public', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (res.ok) { e.target.reset(); document.getElementById('fb-ok').hidden = false; }
+  try {
+    const res = await fetch('/api/feedback-public', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) { e.target.reset(); document.getElementById('fb-ok').hidden = false; }
+  } catch { /* abaikan */ }
 });
 </script>
-@endpush
+</body>
+</html>
