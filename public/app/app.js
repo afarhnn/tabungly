@@ -2651,7 +2651,21 @@ async function loadGoals() {
   } catch (err) { toast(err.message); }
 }
 
+function goalFormCardEl() { return $('#form-goal')?.closest('.card'); }
+function moveGoalFormHome() {
+  if (isDesktop()) return;
+  const card = goalFormCardEl(); const add = $('#goal-add-btn');
+  if (card && add && add.nextElementSibling !== card) add.after(card);
+}
+function moveGoalFormInto(goalId) {
+  if (isDesktop()) return;
+  const card = goalFormCardEl();
+  const item = document.querySelector('[data-goal-card="' + goalId + '"]');
+  if (card && item) item.appendChild(card);
+}
 function renderGoals() {
+  const fc0 = goalFormCardEl();
+  if (fc0 && $('#goals-list')?.contains(fc0)) moveGoalFormHome();
   const box = $('#goals-list');
   if (!state.goals.length) {
     box.innerHTML = '<div class="empty"><div class="empty-ic"><span class="material-symbols-outlined">donut_large</span></div><p><strong>Belum ada target</strong></p><p class="muted">Buat target pertamamu dan mulai menabung.</p><button class="btn primary" type="button" id="goals-first" style="max-width:280px;margin:0 auto">Buat target</button></div>';
@@ -2729,6 +2743,7 @@ $('#gd-edit')?.addEventListener('click', () => {
   $('#goal-form-title').textContent = 'Ubah target';
   $('#goal-submit').textContent = 'Simpan perubahan';
   $('#goal-cancel-edit').classList.remove('hidden');
+  setTimeout(() => moveGoalFormInto(g.id), 400);
   f.scrollIntoView({ behavior: 'smooth' });
 });
 $('#gd-delete')?.addEventListener('click', async () => {
@@ -2765,6 +2780,7 @@ $$('#form-deposit [data-amount]').forEach(chip => chip.addEventListener('click',
 
 $('#goals-list')?.addEventListener('click', async (e) => {
   if (e.target.closest('#goals-first')) { $('#goal-add-btn')?.click(); return; }
+  if (e.target.closest('#form-goal')) return;
   const dep = e.target.closest('[data-goal-deposit]');
   const ed = e.target.closest('[data-goal-edit]');
   const del = e.target.closest('[data-goal-delete]');
@@ -2787,6 +2803,7 @@ $('#goals-list')?.addEventListener('click', async (e) => {
     $('#goal-form-title').textContent = 'Ubah target';
     $('#goal-submit').textContent = 'Simpan perubahan';
     $('#goal-cancel-edit').classList.remove('hidden');
+    moveGoalFormInto(g.id);
     f.scrollIntoView({ behavior: 'smooth' });
   }
   if (del) {
@@ -2818,6 +2835,7 @@ $('#goal-deposits')?.addEventListener('click', async (e) => {
 });
 
 $('#goal-cancel-edit')?.addEventListener('click', () => {
+  moveGoalFormHome();
   $('#form-goal').reset();
   $('#form-goal').elements.id.value = '';
   $('#goal-form-title').textContent = 'Buat target baru';
