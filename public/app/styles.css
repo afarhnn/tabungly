@@ -2220,3 +2220,29 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (max-width: 1023.5px) {
   .sidebar, .desk-head { display: none !important; }
 }
+
+/* Transaksi web (salinan Stitch) */
+.tx-web { display: none; }
+@media (min-width: 1024px) {
+  .tx-web { display: block; }
+  #view-tx { display: block; max-width: none; margin: 0 -24px; padding-top: 0; }
+  #view-tx > *:not(.tx-web) { display: none !important; }
+  .tx-panel { display: none !important; }
+  .tx-panel.open { display: flex !important; }
+}
+
+/* Kontrol filter Stitch memakai lebar alaminya, bukan lebar penuh formulir aplikasi */
+@media (min-width: 1024px) {
+  .tx-web select { width: auto; }
+}
+
+/* Transaksi web: tombol bulk bar polos di atas bilah gelap */
+@media (min-width: 1024px) {
+  .tx-web [aria-label="Aksi massal transaksi terpilih"] > button { background: transparent; border: 0; }
+  .tx-web [aria-label="Aksi massal transaksi terpilih"] { transition: opacity .15s ease; }
+  .tx-bulk-target:not(.hidden) { display: inline-flex; }
+}
+
+@media (min-width: 1024px) {
+  .tx-web td button { border: 0; background: transparent; }
+}

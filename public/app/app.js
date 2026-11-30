@@ -282,7 +282,8 @@ function showApp(view) {
   placeNavBubble();
   $$('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   const crumb = $('#crumb-view');
-  if (crumb) crumb.textContent = VIEW_TITLES[view] || 'Beranda';
+  if (crumb) crumb.textContent = view === 'home' ? 'Beranda' : 'Tabungly';
+  if (view !== 'home') { const cg2 = $('#crumb-greet'); if (cg2) cg2.textContent = VIEW_TITLES[view] || ''; }
   animateIn($('#view-' + view));
   closeSheet();
   if (view === 'home') { loadHome(); loadHomeExtras(); }
@@ -1112,6 +1113,7 @@ async function loadTx() {
     if (dateTo) params.set('to', dateTo);
   } else if (month) { params.set('from', month + '-01'); params.set('to', month + '-31'); }
   params.set('per_page', '100');
+  if (isDesktop()) txWebLoading(true);
   const container = $('#tx-list');
   container.innerHTML = '<div class="card" aria-busy="true"><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><p class="muted small" style="margin:.4rem 0 0">Memuat transaksi…</p></div>';
   try {
@@ -1126,6 +1128,7 @@ async function loadTx() {
     if (!items.length) {
       $('#tx-pager')?.classList.add('hidden');
       $('#tx-bulk')?.classList.add('hidden');
+      if (isDesktop()) renderTxWeb([]);
       if (q) {
         container.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">search_off</span></div><p><strong>Tidak ada yang cocok dengan '${esc(q)}'</strong></p><button class="link-btn" type="button" id="tx-empty-clear">Hapus pencarian</button></div>`;
         $('#tx-empty-clear').addEventListener('click', () => { $('#tx-search').value = ''; loadTx(); });
@@ -1137,7 +1140,7 @@ async function loadTx() {
       }
       return;
     }
-    if (isDesktop()) { state.txSelected = new Set(); renderTxTable(items, sort); return; }
+    if (isDesktop()) { state.txSelected = new Set(); renderTxTable(items, sort); renderTxWeb(items); return; }
     const flat = sort === 'biggest' || sort === 'smallest';
     if (flat) {
       container.innerHTML = '<div class="day-group">' + items.map(txItemHtml).join('') + '</div>';
@@ -4504,3 +4507,389 @@ function initHomeWeb() {
   if (railSecs[3]) { railSecs[3].style.cursor = 'pointer'; railSecs[3].addEventListener('click', () => showApp('rekap')); }
 }
 initHomeWeb();
+
+/* ===== Transaksi Web (salinan Stitch): data + interaksi (Tahap 3+4) ===== */
+const txQ = (sel) => document.querySelector('.tx-web ' + sel);
+const txQAll = (sel) => [...document.querySelectorAll('.tx-web ' + sel)];
+let webTxItems = [];
+let webPanelTx = null;
+let webBulkMode = null;
+
+function txWebLoading(on) {
+  const sk = txQ('.tx-web-skeleton');
+  if (sk) sk.classList.toggle('hidden', !on);
+  const tbl = txQ('[data-component-id="table-selectable"]');
+  if (tbl) tbl.style.opacity = on ? '0.35' : '';
+}
+
+function renderTxWeb(items) {
+  txWebLoading(false);
+  webTxItems = items;
+  state.txItems = items;
+  const empty = txQ('.tx-web-empty');
+  const tblCard = txQ('[data-component-id="table-selectable"]')?.closest('section, div');
+  if (empty) empty.classList.toggle('hidden', items.length > 0);
+  if (tblCard) tblCard.style.display = items.length ? '' : 'none';
+  renderTxWebTable();
+  renderTxWebRail(items);
+  renderTxWebChips();
+  syncTxWebControls();
+}
+
+function txWebRowHtml(t) {
+  const inc = t.type === 'income';
+  const sel = state.txSelected.has(t.id);
+  const tgl = new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }).replace('.', '');
+  return `<tr aria-selected="${sel}" data-txid="${t.id}" class="h-14 ${sel ? 'bg-primary-soft/35 hover:bg-primary-soft/50' : 'hover:bg-surface-soft/50'} transition-colors cursor-pointer">
+    <td class="pl-4 pr-2"><input type="checkbox" ${sel ? 'checked' : ''} data-txcheck="${t.id}" aria-label="Pilih ${esc(t.note || 'transaksi')}" class="rounded-sm border-border text-primary focus:ring-primary"></td>
+    <td class="px-2.5 tabular-nums"><span class="font-body text-body-sm text-on-surface-muted whitespace-nowrap">${tgl}</span></td>
+    <td class="px-2.5"><span class="font-label text-label-lg text-on-surface whitespace-nowrap">${esc(t.note || t.category?.name || 'Transaksi')}</span></td>
+    <td class="px-2.5"><span class="px-2.5 py-0.5 rounded-full ${inc ? 'bg-success-soft text-success' : 'bg-surface-soft text-on-surface-muted'} font-body text-body-sm whitespace-nowrap">${esc(t.category?.name || 'Lainnya')}</span></td>
+    <td class="px-2.5"><span class="font-body text-body-sm text-on-surface-muted whitespace-nowrap">${esc(t.wallet?.name || '')}</span></td>
+    <td class="px-2.5 text-right tabular-nums"><span class="font-label text-label-lg ${inc ? 'text-success' : 'text-error'}">${inc ? '+' : '−'}${fmtRp(t.amount)}</span></td>
+    <td class="px-2.5"><button type="button" data-txmenu="${t.id}" aria-label="Menu transaksi" class="w-8 h-8 rounded-full hover:bg-surface-soft text-on-surface-muted">•••</button></td>
+  </tr>`;
+}
+
+function renderTxWebTable() {
+  const tbody = txQ('[data-component-id="table-selectable"] tbody');
+  if (!tbody) return;
+  const items = webTxItems;
+  const per = state.txPerPage;
+  const pages = Math.max(1, Math.ceil(items.length / per));
+  state.txPage = Math.min(Math.max(1, state.txPage), pages);
+  const start = (state.txPage - 1) * per;
+  const pageItems = items.slice(start, start + per);
+  const sort = $('#tx-sort')?.value || 'newest';
+  let html = '';
+  if (sort === 'biggest' || sort === 'smallest') {
+    html = pageItems.map(txWebRowHtml).join('');
+  } else {
+    let lastDay = null;
+    const dayNet = {};
+    pageItems.forEach(t => { const d = String(t.date).slice(0, 10); dayNet[d] = (dayNet[d] || 0) + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)); });
+    pageItems.forEach(t => {
+      const d = String(t.date).slice(0, 10);
+      if (d !== lastDay) {
+        lastDay = d;
+        const lbl = new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        const net = dayNet[d];
+        html += `<tr class="bg-surface-soft/60 h-9"><td colspan="5" class="px-4 font-label text-label-sm text-on-surface-muted">${lbl}</td><td colspan="2" class="px-4 text-right font-label text-label-sm text-on-surface tabular-nums">${net >= 0 ? '+' : '−'}${fmtRp(Math.abs(net))}</td></tr>`;
+      }
+      html += txWebRowHtml(t);
+    });
+  }
+  tbody.innerHTML = html;
+  tbody.querySelectorAll('[data-txcheck]').forEach(cb => cb.addEventListener('change', () => {
+    const id = Number(cb.dataset.txcheck);
+    if (cb.checked) state.txSelected.add(id); else state.txSelected.delete(id);
+    renderTxWebTable();
+    updateTxWebBulk();
+  }));
+  tbody.querySelectorAll('tr[data-txid]').forEach(tr => tr.addEventListener('click', (e) => {
+    if (e.target.closest('input, button')) return;
+    const t = webTxItems.find(x => x.id === Number(tr.dataset.txid));
+    if (t) openTxWebPanel(t);
+  }));
+  tbody.querySelectorAll('[data-txmenu]').forEach(b => b.addEventListener('click', () => {
+    const t = webTxItems.find(x => x.id === Number(b.dataset.txmenu));
+    if (t) openTxWebPanel(t);
+  }));
+  const head = txQ('[data-component-id="table-selectable"] thead input[type="checkbox"]');
+  if (head) {
+    head.checked = pageItems.length > 0 && pageItems.every(t => state.txSelected.has(t.id));
+    head.onchange = () => { pageItems.forEach(t => { if (head.checked) state.txSelected.add(t.id); else state.txSelected.delete(t.id); }); renderTxWebTable(); updateTxWebBulk(); };
+  }
+  /* Paginasi */
+  const rangeEl = [...txQAll('span')].find(el => /dari/.test(el.textContent) && el.classList.contains('tabular-nums'));
+  if (rangeEl) rangeEl.textContent = items.length ? `${start + 1}–${start + pageItems.length} dari ${items.length}` : '0 dari 0';
+  const allBtns = txQAll('button');
+  const prevBtn = allBtns.find(b => b.textContent.trim() === 'Sebelumnya');
+  const nextBtn = allBtns.find(b => b.textContent.trim() === 'Berikutnya');
+  const setBtn = (b, dis) => { if (!b) return; b.disabled = dis; b.className = 'px-2.5 py-1 rounded-sm text-body-sm tabular-nums ' + (dis ? 'border border-border bg-surface-soft text-on-surface-muted cursor-not-allowed' : 'border border-border text-on-surface hover:bg-surface-soft'); };
+  setBtn(prevBtn, state.txPage <= 1);
+  setBtn(nextBtn, state.txPage >= pages);
+  if (prevBtn) prevBtn.onclick = () => { state.txPage--; renderTxWebTable(); };
+  if (nextBtn) nextBtn.onclick = () => { state.txPage++; renderTxWebTable(); };
+  const btnBox = prevBtn?.parentElement;
+  if (btnBox && nextBtn) {
+    btnBox.querySelectorAll('[data-webpage]').forEach(b => b.remove());
+    [...btnBox.querySelectorAll('button')].filter(b => /^\d+$/.test(b.textContent.trim())).forEach(b => b.remove());
+    const nums = [];
+    const lo = Math.max(1, Math.min(state.txPage - 2, pages - 4));
+    for (let n = lo; n <= Math.min(pages, lo + 4); n++) nums.push(n);
+    nums.forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.webpage = n; b.textContent = n;
+      b.className = 'px-2.5 py-1 rounded-sm text-body-sm tabular-nums ' + (n === state.txPage ? 'bg-primary text-on-primary font-label text-label-sm' : 'border border-border text-on-surface hover:bg-surface-soft');
+      b.addEventListener('click', () => { state.txPage = n; renderTxWebTable(); });
+      btnBox.insertBefore(b, nextBtn);
+    });
+  }
+  updateTxWebBulk();
+}
+
+function updateTxWebBulk() {
+  const bar = txQ('[aria-label="Aksi massal transaksi terpilih"]');
+  if (!bar) return;
+  const n = state.txSelected.size;
+  bar.style.display = n ? '' : 'none';
+  const cnt = bar.querySelector('span');
+  if (cnt) cnt.textContent = n + ' dipilih';
+  if (!n) { webBulkMode = null; txQ('.tx-bulk-target')?.classList.add('hidden'); }
+}
+
+function renderTxWebRail(items) {
+  const rail = document.querySelector('.tx-web aside:not(.tx-panel)');
+  if (!rail) return;
+  let tin = 0, tout = 0;
+  const perCat = new Map();
+  items.forEach(t => {
+    if (t.transfer_group) return;
+    if (t.type === 'income') tin += Number(t.amount);
+    else { tout += Number(t.amount); const nm = t.category?.name || 'Lainnya'; perCat.set(nm, (perCat.get(nm) || 0) + Number(t.amount)); }
+  });
+  const cards = [...rail.children];
+  const sumCard = cards.find(c => /Ringkasan Periode/.test(c.textContent));
+  const catCard = cards.find(c => /Kategori Terbesar/.test(c.textContent));
+  if (sumCard) {
+    const setRow = (label, val) => {
+      [...sumCard.querySelectorAll('div')].filter(d => d.classList.contains('justify-between')).forEach(r => {
+        if (r.textContent.includes(label)) { const el = r.querySelector('span:last-child, strong:last-child'); if (el) el.textContent = val; }
+      });
+    };
+    setRow('Total Masuk', '+' + fmtRp(tin));
+    setRow('Total Keluar', '−' + fmtRp(tout));
+    setRow('Selisih Bersih', (tin - tout >= 0 ? '+' : '−') + fmtRp(Math.abs(tin - tout)));
+  }
+  if (catCard) {
+    const rows = [...catCard.querySelectorAll('div')].filter(d => d.classList.contains('justify-between'));
+    const top = [...perCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
+    rows.forEach((r, i) => {
+      if (i < top.length) {
+        r.style.display = '';
+        const nameEl = r.querySelector('span:first-child');
+        const amtEl = r.querySelector('span:last-child, strong:last-child');
+        if (nameEl) nameEl.textContent = top[i][0];
+        if (amtEl) amtEl.textContent = fmtRp(top[i][1]);
+      } else r.style.display = 'none';
+    });
+  }
+}
+
+function renderTxWebChips() {
+  const chipSample = txQAll('span.inline-flex').find(el => /Periode:|Dompet:/.test(el.textContent));
+  const box = chipSample?.parentElement;
+  if (!box) return;
+  const chips = [];
+  const from = $('#tx-from')?.value, to = $('#tx-to')?.value, month = $('#tx-filter-month')?.value;
+  const fmtD = (v) => new Date(v + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (from || to) chips.push({ label: `Periode: ${from ? fmtD(from) : '…'} – ${to ? fmtD(to) : '…'}`, clear: () => { $('#tx-from').value = ''; $('#tx-to').value = ''; } });
+  else if (month) chips.push({ label: 'Periode: ' + new Date(month + '-02').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }), clear: () => { $('#tx-filter-month').value = ''; } });
+  const wid = $('#tx-filter-wallet')?.value;
+  const wObj = state.wallets.find(w => String(w.id) === String(wid));
+  if (wObj) chips.push({ label: 'Dompet: ' + wObj.name, clear: () => { $('#tx-filter-wallet').value = ''; } });
+  if (state.txCategory) chips.push({ label: 'Kategori: ' + state.txCategory.name, clear: () => { state.txCategory = null; } });
+  const ty = $('#tx-filter-type')?.value;
+  if (ty) chips.push({ label: 'Jenis: ' + (ty === 'income' ? 'Masuk' : 'Keluar'), clear: () => { $('#tx-filter-type').value = ''; } });
+  const q = $('#tx-search')?.value.trim();
+  if (q) chips.push({ label: 'Cari: ' + q, clear: () => { $('#tx-search').value = ''; } });
+  const chipCls = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm';
+  box.innerHTML = chips.map((c, i) => `<span class="${chipCls}">${esc(c.label)} <button type="button" data-webchip="${i}" aria-label="Hapus filter" class="w-4 h-4 rounded-sm bg-card/70 inline-flex items-center justify-center text-[11px] leading-none">✕</button></span>`).join('')
+    + (chips.length ? '<button type="button" data-webchipall class="px-2.5 py-1 rounded-full border border-border bg-surface-soft font-label text-label-sm text-on-surface">Hapus semua</button>' : '');
+  box.querySelectorAll('[data-webchip]').forEach(b => b.addEventListener('click', () => { chips[Number(b.dataset.webchip)].clear(); loadTx(); }));
+  const all = box.querySelector('[data-webchipall]');
+  if (all) all.addEventListener('click', () => { $('#tx-clear-filters')?.click(); syncTxWebControls(); });
+}
+
+function syncTxWebControls() {
+  const s = txQ('input[type="search"]'); if (s && document.activeElement !== s) s.value = $('#tx-search')?.value || '';
+  const w = txQ('select[aria-label="Filter Dompet"]'); if (w) w.value = $('#tx-filter-wallet')?.value || '';
+  const c = txQ('select[aria-label="Filter Kategori"]'); if (c) c.value = state.txCategory ? String(state.txCategory.id) : '';
+  const t = txQ('select[aria-label="Filter Jenis"]'); if (t) t.value = $('#tx-filter-type')?.value || '';
+  const u = txQ('select[aria-label="Urutkan"]'); if (u) u.value = $('#tx-sort')?.value || 'newest';
+  const from = $('#tx-from')?.value, to = $('#tx-to')?.value;
+  const pillSpan = txQAll('button').find(b => b.querySelector('.material-symbols-outlined')?.textContent === 'calendar_today')?.querySelector('span:last-child');
+  if (pillSpan) {
+    const fmtD = (v) => new Date(v + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    pillSpan.textContent = (from || to) ? `${from ? fmtD(from) : '…'} – ${to ? fmtD(to) : '…'}` : 'Semua tanggal';
+  }
+  const pp = txQ('select[aria-label="Baris per halaman"]'); if (pp) pp.value = String(state.txPerPage);
+}
+
+/* --- Panel detail --- */
+function txPanelField(labelText) {
+  const panel = txQ('.tx-panel');
+  if (!panel) return null;
+  const lab = [...panel.querySelectorAll('label')].find(l => l.querySelector('span')?.textContent.trim().toUpperCase() === labelText);
+  return lab ? lab.querySelector('input, select') : null;
+}
+function openTxWebPanel(t) {
+  const panel = txQ('.tx-panel');
+  if (!panel) return;
+  webPanelTx = t;
+  const rail = document.querySelector('.tx-web aside:not(.tx-panel)');
+  if (rail) rail.style.display = 'none';
+  panel.classList.add('open');
+  const isTransfer = !!t.transfer_group;
+  const segs = [...panel.querySelectorAll('button')].filter(b => ['Keluar', 'Masuk', 'Pindah'].includes(b.textContent.trim()));
+  const setSeg = (type) => {
+    segs.forEach(b => {
+      const on = (type === 'expense' && b.textContent.trim() === 'Keluar') || (type === 'income' && b.textContent.trim() === 'Masuk') || (type === 'transfer' && b.textContent.trim() === 'Pindah');
+      b.className = 'flex-1 px-3 py-1.5 rounded-full font-label text-label-sm transition-colors ' + (on ? 'bg-card text-on-surface shadow-sm border border-border' : 'text-on-surface-muted hover:text-on-surface');
+      b.dataset.on = on ? '1' : '';
+    });
+    const catSel = txPanelField('KATEGORI');
+    if (catSel) catSel.innerHTML = state.categories.filter(c => c.type === type && !c.hidden).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  };
+  panel.dataset.type = isTransfer ? 'transfer' : t.type;
+  setSeg(panel.dataset.type);
+  segs.forEach(b => { b.onclick = () => { if (isTransfer) return; panel.dataset.type = b.textContent.trim() === 'Masuk' ? 'income' : b.textContent.trim() === 'Pindah' ? 'transfer' : 'expense'; setSeg(panel.dataset.type); }; });
+  const amt = txPanelField('NOMINAL'); if (amt) amt.value = Number(t.amount).toLocaleString('id-ID');
+  const cat = txPanelField('KATEGORI'); if (cat) cat.value = String(t.category_id ?? t.category?.id ?? '');
+  const wal = txPanelField('DOMPET');
+  if (wal) { wal.innerHTML = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join(''); wal.value = String(t.wallet_id ?? t.wallet?.id ?? ''); }
+  const tgl = txPanelField('TANGGAL'); if (tgl) tgl.value = String(t.date).slice(0, 10);
+  const note = txPanelField('CATATAN'); if (note) note.value = t.note || '';
+  const simpan = [...panel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Simpan');
+  if (simpan) {
+    simpan.disabled = isTransfer;
+    simpan.style.opacity = isTransfer ? '.5' : '';
+    simpan.onclick = async () => {
+      const body = {
+        wallet_id: Number(txPanelField('DOMPET')?.value),
+        category_id: Number(txPanelField('KATEGORI')?.value),
+        type: panel.dataset.type,
+        amount: Number(String(txPanelField('NOMINAL')?.value || '').replace(/[^\d]/g, '')),
+        date: txPanelField('TANGGAL')?.value,
+        note: txPanelField('CATATAN')?.value || '',
+      };
+      if (!body.amount || !body.category_id || !body.wallet_id || !body.date) { toast('Lengkapi nominal, kategori, dompet, dan tanggal.'); return; }
+      try {
+        await api('/transactions/' + webPanelTx.id, { method: 'PATCH', body });
+        closeTxWebPanel();
+        await loadWallets();
+        loadTx();
+        toast('Tersimpan: ' + (body.note || 'transaksi'));
+      } catch (err) { toast(err.message); }
+    };
+  }
+  const hapus = [...panel.querySelectorAll('button')].find(b => b.textContent.trim() === 'Hapus');
+  if (hapus) hapus.onclick = async () => {
+    if (!(await confirmDialog('Hapus transaksi ini?', 'Transaksi akan dihapus permanen dan saldo dompet ikut berubah.'))) return;
+    try {
+      await api('/transactions/' + webPanelTx.id, { method: 'DELETE' });
+      closeTxWebPanel();
+      await loadWallets();
+      loadTx();
+      toast('Transaksi dihapus.');
+    } catch (err) { toast(err.message); }
+  };
+  const tutup = panel.querySelector('button[aria-label="Tutup panel"]');
+  if (tutup) tutup.onclick = closeTxWebPanel;
+}
+function closeTxWebPanel() {
+  txQ('.tx-panel')?.classList.remove('open');
+  const rail = document.querySelector('.tx-web aside:not(.tx-panel)');
+  if (rail) rail.style.display = '';
+  webPanelTx = null;
+}
+
+/* --- Inisialisasi kontrol web --- */
+function initTxWeb() {
+  const root = document.querySelector('.tx-web');
+  if (!root) return;
+  const wSel = txQ('select[aria-label="Filter Dompet"]');
+  if (wSel) {
+    wSel.innerHTML = '<option value="">Dompet: Semua</option>' + state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+    wSel.addEventListener('change', () => { $('#tx-filter-wallet').value = wSel.value; state.txPage = 1; loadTx(); });
+  }
+  const cSel = txQ('select[aria-label="Filter Kategori"]');
+  if (cSel) {
+    const fillCats = () => { cSel.innerHTML = '<option value="">Kategori: Semua</option>' + state.categories.filter(c => !c.hidden).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); };
+    fillCats();
+    cSel.addEventListener('change', () => {
+      const c = state.categories.find(x => String(x.id) === cSel.value);
+      state.txCategory = c ? { id: c.id, name: c.name } : null;
+      state.txPage = 1; loadTx();
+    });
+  }
+  const tSel = txQ('select[aria-label="Filter Jenis"]');
+  if (tSel) {
+    tSel.innerHTML = '<option value="">Jenis: Semua</option><option value="expense">Keluar</option><option value="income">Masuk</option>';
+    tSel.addEventListener('change', () => { $('#tx-filter-type').value = tSel.value; state.txPage = 1; loadTx(); });
+  }
+  const uSel = txQ('select[aria-label="Urutkan"]');
+  if (uSel) {
+    uSel.innerHTML = '<option value="newest">Urut: Terbaru</option><option value="oldest">Urut: Terlama</option><option value="biggest">Urut: Terbesar</option><option value="smallest">Urut: Terkecil</option>';
+    uSel.addEventListener('change', () => { $('#tx-sort').value = uSel.value; state.txPage = 1; loadTx(); });
+  }
+  const search = txQ('input[type="search"]');
+  if (search) {
+    let deb = null;
+    search.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { $('#tx-search').value = search.value; state.txPage = 1; loadTx(); }, 300); });
+  }
+  const ppSel = txQ('select[aria-label="Baris per halaman"]');
+  if (ppSel) {
+    ppSel.innerHTML = '<option>10</option><option>25</option><option>50</option>';
+    ppSel.value = String(state.txPerPage);
+    ppSel.addEventListener('change', () => { state.txPerPage = Number(ppSel.value); state.txPage = 1; renderTxWebTable(); });
+  }
+  /* Popover tanggal */
+  const pill = txQAll('button').find(b => b.querySelector('.material-symbols-outlined')?.textContent === 'calendar_today');
+  const pop = txQ('.tx-date-pop');
+  if (pill && pop) {
+    pill.parentElement.classList.add('relative');
+    pill.addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('hidden'); pop.classList.toggle('flex', !pop.classList.contains('hidden')); });
+    document.addEventListener('click', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== pill) { pop.classList.add('hidden'); pop.classList.remove('flex'); } });
+    txQ('#web-tx-date-close')?.addEventListener('click', () => { pop.classList.add('hidden'); pop.classList.remove('flex'); });
+    txQ('#web-tx-date-clear')?.addEventListener('click', () => { $('#tx-from').value = ''; $('#tx-to').value = ''; txQ('#web-tx-from').value = ''; txQ('#web-tx-to').value = ''; state.txPage = 1; loadTx(); });
+    txQ('#web-tx-date-apply')?.addEventListener('click', () => { $('#tx-from').value = txQ('#web-tx-from').value; $('#tx-to').value = txQ('#web-tx-to').value; pop.classList.add('hidden'); pop.classList.remove('flex'); state.txPage = 1; loadTx(); });
+  }
+  /* Ekspor */
+  const expBtn = txQAll('button').find(b => /Ekspor CSV/.test(b.textContent));
+  if (expBtn) expBtn.addEventListener('click', () => $('#tx-export')?.click());
+  /* Bulk bar */
+  const bar = txQ('[aria-label="Aksi massal transaksi terpilih"]');
+  if (bar) {
+    bar.style.display = 'none';
+    const btns = [...bar.querySelectorAll('button')];
+    const bCat = btns.find(b => /Ubah kategori/.test(b.textContent));
+    const bWal = btns.find(b => /Pindah dompet/.test(b.textContent));
+    const bDel = btns.find(b => b.textContent.trim() === 'Hapus');
+    const openTarget = (mode) => {
+      webBulkMode = mode;
+      const sel = txQ('#web-bulk-select');
+      sel.innerHTML = mode === 'cat'
+        ? state.categories.filter(c => !c.hidden).map(c => `<option value="${c.id}">${esc(c.name)} (${c.type === 'income' ? 'Masuk' : 'Keluar'})</option>`).join('')
+        : state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+      txQ('.tx-bulk-target')?.classList.remove('hidden');
+    };
+    if (bCat) bCat.addEventListener('click', () => openTarget('cat'));
+    if (bWal) bWal.addEventListener('click', () => openTarget('wallet'));
+    if (bDel) bDel.addEventListener('click', () => $('#tx-bulk-delete')?.click());
+    txQ('#web-bulk-cancel')?.addEventListener('click', () => { webBulkMode = null; txQ('.tx-bulk-target')?.classList.add('hidden'); });
+    txQ('#web-bulk-apply')?.addEventListener('click', async () => {
+      const targetId = Number(txQ('#web-bulk-select')?.value);
+      const ids = [...state.txSelected];
+      if (!ids.length || !targetId) return;
+      const body = webBulkMode === 'cat' ? { category_id: targetId } : { wallet_id: targetId };
+      let ok = 0, fail = 0;
+      for (const id of ids) { try { await api('/transactions/' + id, { method: 'PATCH', body }); ok++; } catch { fail++; } }
+      state.txSelected.clear();
+      webBulkMode = null;
+      txQ('.tx-bulk-target')?.classList.add('hidden');
+      await loadWallets();
+      loadTx();
+      toast(fail ? `Selesai: ${ok} diubah, ${fail} gagal.` : `${ok} transaksi diubah.`);
+    });
+  }
+  /* Keadaan kosong: tombol-tombolnya */
+  const emptySec = txQ('.tx-web-empty');
+  if (emptySec) {
+    const eBtns = [...emptySec.querySelectorAll('button')];
+    if (eBtns[0]) eBtns[0].addEventListener('click', () => { $('#tx-clear-filters')?.click(); syncTxWebControls(); });
+    if (eBtns[1]) eBtns[1].addEventListener('click', () => showApp('tx-form'));
+  }
+}
+initTxWeb();

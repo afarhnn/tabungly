@@ -1026,6 +1026,11 @@
   background-color: rgb(15 93 78 / var(--tw-bg-opacity, 1));
 }
 
+.bg-primary-dark {
+  --tw-bg-opacity: 1;
+  background-color: rgb(10 61 51 / var(--tw-bg-opacity, 1));
+}
+
 .bg-primary-soft {
   --tw-bg-opacity: 1;
   background-color: rgb(182 242 215 / var(--tw-bg-opacity, 1));
@@ -1053,6 +1058,11 @@
 
 .bg-primary\/80 {
   background-color: rgb(15 93 78 / 0.8);
+}
+
+.bg-slate-muted {
+  --tw-bg-opacity: 1;
+  background-color: rgb(148 163 184 / var(--tw-bg-opacity, 1));
 }
 
 .bg-success {
@@ -1260,6 +1270,11 @@
 .py-4 {
   padding-top: 1rem;
   padding-bottom: 1rem;
+}
+
+.py-6 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
 }
 
 .py-8 {
