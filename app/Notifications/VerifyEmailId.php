@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
 
-/** Email verifikasi berbahasa Indonesia untuk pengguna MoneyLog. */
+/** Email verifikasi berbahasa Indonesia untuk pengguna Tabungly. */
 class VerifyEmailId extends VerifyEmail
 {
     protected function verificationUrl($notifiable): string
@@ -26,9 +26,9 @@ class VerifyEmailId extends VerifyEmail
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Verifikasi email MoneyLog Anda')
+            ->subject('Verifikasi email Tabungly Anda')
             ->greeting('Halo, '.$notifiable->name.'!')
-            ->line('Terima kasih sudah mendaftar di MoneyLog. Klik tombol di bawah untuk memverifikasi alamat email Anda.')
+            ->line('Terima kasih sudah mendaftar di Tabungly. Klik tombol di bawah untuk memverifikasi alamat email Anda.')
             ->action('Verifikasi Email', $this->verificationUrl($notifiable))
             ->line('Tautan berlaku 60 menit. Jika Anda tidak merasa mendaftar, abaikan email ini.');
     }

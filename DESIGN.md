@@ -1,3 +1,5 @@
+> **Rebrand 30 November 2026:** MoneyLog berganti nama menjadi **Tabungly** (tabungly.me). Dokumen dan catatan QA dari masa sebelum tanggal ini masih memakai nama MoneyLog.
+
 # MoneyLog — Sistem Desain
 
 Dokumen ini mencatat keputusan desain MoneyLog agar tampilan konsisten dan tidak

@@ -1839,7 +1839,7 @@ async function downloadCsv(month) {
   const blob = await res.blob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'moneylog-' + month + '.csv';
+  a.download = 'tabungly-' + month + '.csv';
   a.click();
   URL.revokeObjectURL(a.href);
   toast('Berkas CSV diunduh.');
@@ -2840,7 +2840,7 @@ async function downloadPdf(month) {
   const blob = await res.blob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'moneylog-' + month + '.pdf';
+  a.download = 'tabungly-' + month + '.pdf';
   a.click();
   URL.revokeObjectURL(a.href);
   toast('Berkas PDF diunduh.');
@@ -2867,7 +2867,7 @@ $('#split-go')?.addEventListener('click', () => {
     <div class="bill-row"><span>${esc(r.n)}</span><strong>${fmtRp(r.v)}</strong></div>`).join('') +
     `<button class="btn ghost" type="button" id="split-copy">Salin hasil</button>`;
   $('#split-copy').addEventListener('click', async () => {
-    const text = 'Split bill MoneyLog — total ' + fmtRp(total) + '\n' + rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
+    const text = 'Split bill Tabungly — total ' + fmtRp(total) + '\n' + rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
     try { await navigator.clipboard.writeText(text); toast('Hasil disalin — tinggal tempel ke chat.'); }
     catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
   });
@@ -3593,7 +3593,7 @@ $('#tx-export')?.addEventListener('click', async () => {
   const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = 'moneylog-transaksi-terfilter.csv';
+  a.download = 'tabungly-transaksi-terfilter.csv';
   a.click();
   URL.revokeObjectURL(a.href);
 });

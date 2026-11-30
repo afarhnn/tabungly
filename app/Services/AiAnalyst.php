@@ -86,13 +86,13 @@ class AiAnalyst
             ->timeout(90)
             ->withHeaders([
                 'HTTP-Referer' => config('app.url'),
-                'X-Title' => 'MoneyLog',
+                'X-Title' => 'Tabungly',
             ])
             ->post('https://openrouter.ai/api/v1/chat/completions', [
                 'model' => $model,
                 'temperature' => 0.4,
                 'messages' => [
-                    ['role' => 'system', 'content' => 'Kamu adalah analis keuangan pribadi untuk aplikasi MoneyLog (Indonesia). Tugasmu membaca data agregat keuangan satu bulan dan menulis analisis yang spesifik, jujur, dan bisa ditindaklanjuti. Gunakan Bahasa Indonesia yang natural. Sebut angka konkret dari data dalam format Rupiah (mis. Rp1.250.000). Jangan mengarang data yang tidak ada.'],
+                    ['role' => 'system', 'content' => 'Kamu adalah analis keuangan pribadi untuk aplikasi Tabungly (Indonesia). Tugasmu membaca data agregat keuangan satu bulan dan menulis analisis yang spesifik, jujur, dan bisa ditindaklanjuti. Gunakan Bahasa Indonesia yang natural. Sebut angka konkret dari data dalam format Rupiah (mis. Rp1.250.000). Jangan mengarang data yang tidak ada.'],
                     ['role' => 'user', 'content' => "Data keuangan bulan {$month} (JSON):\n".json_encode($data, JSON_PRETTY_PRINT)."\n\nBalas HANYA dengan JSON valid tanpa teks lain, format persis: {\"ringkasan\": \"2-3 kalimat ringkasan kondisi keuangan bulan ini\", \"pola\": [\"pola pengeluaran\", \"...\"], \"anomali\": [\"hal tidak biasa atau pengeluaran menonjol\", \"...\"], \"saran\": [\"saran konkret\", \"...\"]}. Masing-masing daftar berisi 2-4 butir singkat."],
                 ],
             ]);

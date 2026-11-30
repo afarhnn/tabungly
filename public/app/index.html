@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MoneyLog — Catat Keuangan</title>
+<title>Tabungly — Catat Keuangan</title>
 <meta name="theme-color" content="#1f1f1f">
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=3">
@@ -22,13 +22,13 @@
   <div class="auth-shell">
     <aside class="auth-visual">
       <div class="brand">
-        <div class="brand-logo"><img src="/app/icons/logo.svg" alt="Logo MoneyLog"></div>
-        <h1>Money<span class="wm-log">Log</span></h1>
+        <div class="brand-logo"><img src="/app/icons/logo.svg" alt="Logo Tabungly"></div>
+        <h1>Tabung<span class="wm-log">ly</span></h1>
         <p>Catat uang masuk dan keluar, semudah mengirim pesan.</p>
       </div>
       <div class="auth-visual-body">
         <h2 class="auth-visual-title">Catat uang semudah kirim chat</h2>
-        <p class="auth-visual-desc">Ketik seperti mengirim pesan singkat, MoneyLog langsung merapikan kategori, dompet, dan arus kas bulananmu.</p>
+        <p class="auth-visual-desc">Ketik seperti mengirim pesan singkat, Tabungly langsung merapikan kategori, dompet, dan arus kas bulananmu.</p>
         <div class="auth-mock-card">
           <div class="amc-top"><span>Dompet Utama · Bank</span><span class="status-chip ok">Aman</span></div>
           <p class="amc-label">Saldo tercatat</p>
@@ -45,7 +45,7 @@
     </aside>
     <div class="auth-main">
       <section id="view-login" class="card auth-card">
-        <h2>Masuk ke MoneyLog</h2>
+        <h2>Masuk ke Tabungly</h2>
         <p class="auth-sub muted">Lanjutkan catatan keuangan harianmu.</p>
         <form id="form-login">
           <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
@@ -67,7 +67,7 @@
       </section>
 
       <section id="view-register" class="card auth-card hidden">
-        <h2>Buat Akun MoneyLog</h2>
+        <h2>Buat Akun Tabungly</h2>
         <p class="auth-sub muted">Mulai rapikan arus kasmu dalam hitungan detik.</p>
         <form id="form-register">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -132,7 +132,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <aside class="sidebar">
-    <div class="side-brand"><img class="brand-mark small" src="/app/icons/logo.svg" alt=""><span>Money<span class="wm-log">Log</span></span></div>
+    <div class="side-brand"><img class="brand-mark small" src="/app/icons/logo.svg" alt=""><span>Tabung<span class="wm-log">ly</span></span></div>
     <div class="side-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
       <input type="search" id="side-search" placeholder="Cari transaksi… (Enter)">
@@ -171,7 +171,7 @@
   <main class="content">
     <header class="desk-head">
       <div class="crumb">
-        <p class="crumb-path">MoneyLog <span>/</span> <strong id="crumb-view">Beranda</strong></p>
+        <p class="crumb-path">Tabungly <span>/</span> <strong id="crumb-view">Beranda</strong></p>
       </div>
       <button class="cmdk-trigger" type="button" id="cmdk-open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -571,7 +571,7 @@
           <button class="btn ghost" id="report-export" type="button">Unduh CSV</button>
           <button class="btn ghost" id="report-export-pdf" type="button">Unduh PDF</button>
         </div>
-        <p class="muted small">Berkas tersimpan sebagai moneylog-&lt;bulan&gt; (mis. moneylog-2026-11).</p>
+        <p class="muted small">Berkas tersimpan sebagai tabungly-&lt;bulan&gt; (mis. tabungly-2026-11).</p>
       </div>
       <div class="card" id="split-card">
         <h3>Split Bill</h3>
@@ -1095,7 +1095,7 @@
       </div>
       <div class="card">
         <h3>Tampilan</h3>
-        <div class="setting-row"><div><strong>Mata uang utama</strong><p class="muted small">MoneyLog memakai Rupiah untuk semua catatan.</p></div><span class="setting-value">IDR (Rp)</span></div>
+        <div class="setting-row"><div><strong>Mata uang utama</strong><p class="muted small">Tabungly memakai Rupiah untuk semua catatan.</p></div><span class="setting-value">IDR (Rp)</span></div>
       </div>
     </section>
 
@@ -1113,7 +1113,7 @@
         <h2>Notifikasi</h2>
       </div>
       <div class="card">
-        <p class="muted">Pengingat tampil di dalam aplikasi (lonceng &amp; kartu Beranda). MoneyLog tidak mengirim notifikasi dorong ke perangkat Anda.</p>
+        <p class="muted">Pengingat tampil di dalam aplikasi (lonceng &amp; kartu Beranda). Tabungly tidak mengirim notifikasi dorong ke perangkat Anda.</p>
         <div class="setting-row"><div><strong>Pengingat tagihan rutin</strong><p class="muted small">Kartu Tagihan Mendatang &amp; lonceng pengingat.</p></div><label class="switch"><input type="checkbox" id="ntf-bills"><span></span></label></div>
         <div class="setting-row"><div><strong>Rekap mingguan</strong><p class="muted small">Kartu Rekap Minggu Ini di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-reports"><span></span></label></div>
         <div class="setting-row"><div><strong>Progres target tabungan</strong><p class="muted small">Kartu target teratas di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-goals"><span></span></label></div>

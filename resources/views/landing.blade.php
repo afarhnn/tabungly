@@ -68,9 +68,9 @@
 
 <section class="hero">
   <div>
-    <img src="/app/icons/logo.svg" alt="Logo MoneyLog" width="72" height="72">
+    <img src="/app/icons/logo.svg" alt="Logo Tabungly" width="72" height="72">
     <h1>Catat uang semudah kirim chat</h1>
-    <p class="sub">Cukup ketik pengeluaranmu seperti pesan singkat — misalnya “nasi padang 25rb”. MoneyLog otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.</p>
+    <p class="sub">Cukup ketik pengeluaranmu seperti pesan singkat — misalnya “nasi padang 25rb”. Tabungly otomatis mengenali nominal, kategori, dan dompetnya tanpa ribet mengisi banyak kolom.</p>
     <a class="btn orange" href="/app/">Mulai Mencatat — Gratis</a>
     <p class="free-note">Tanpa kartu kredit. Tanpa iklan. Semua fitur terbuka.</p>
     <div class="demo card">
@@ -144,7 +144,7 @@
 <section class="cta card">
   <h2>Siap menata uang Anda?</h2>
   <p style="color:var(--muted)">Gratis, tanpa iklan, dan bisa dipasang di HP seperti aplikasi biasa.</p>
-  <a class="btn orange" href="/app/">Buka MoneyLog</a>
+  <a class="btn orange" href="/app/">Buka Tabungly</a>
 </section>
 
 <section style="margin-top:2.6rem">

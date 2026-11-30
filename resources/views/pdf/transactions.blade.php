@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Laporan MoneyLog {{ $month }}</title>
+<title>Laporan Tabungly {{ $month }}</title>
 <style>
   body { font-family: "DejaVu Sans", sans-serif; color: #1f1f1f; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; }
@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-  <h1>Money<span>Log</span></h1>
+  <h1>Tabung<span>ly</span></h1>
   <div class="sub">Laporan transaksi {{ $month }} — {{ $user->name }} ({{ $user->email }})</div>
 
   <table>

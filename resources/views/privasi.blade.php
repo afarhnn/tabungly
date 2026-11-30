@@ -1,13 +1,13 @@
 @extends('layouts.public')
 
-@section('title', 'Kebijakan Privasi — MoneyLog')
+@section('title', 'Kebijakan Privasi — Tabungly')
 
 @section('content')
 <div class="prose">
   <h1>Kebijakan Privasi</h1>
   <p style="color:var(--muted)">Terakhir diperbarui: 27 November 2026</p>
 
-  <p>MoneyLog adalah aplikasi pencatat keuangan pribadi. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan kendali apa yang Anda punya atas data tersebut.</p>
+  <p>Tabungly adalah aplikasi pencatat keuangan pribadi. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan kendali apa yang Anda punya atas data tersebut.</p>
 
   <h2>Data yang kami simpan</h2>
   <ul>
@@ -30,7 +30,7 @@
   <p>Email hanya dipakai untuk verifikasi akun, pengaturan ulang kata sandi, dan balasan masukan bila Anda meminta. Kami tidak mengirim email pemasaran.</p>
 
   <h2>Keamanan</h2>
-  <p>Koneksi ke MoneyLog selalu terenkripsi (HTTPS). Kata sandi disimpan sebagai hash. Akses ke server dibatasi dan database dicadangkan secara berkala.</p>
+  <p>Koneksi ke Tabungly selalu terenkripsi (HTTPS). Kata sandi disimpan sebagai hash. Akses ke server dibatasi dan database dicadangkan secara berkala.</p>
 
   <h2>Kendali Anda</h2>
   <ul>

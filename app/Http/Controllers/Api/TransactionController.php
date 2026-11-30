@@ -97,7 +97,7 @@ class TransactionController extends Controller
             ->orderBy('date')
             ->get();
 
-        $filename = 'moneylog-' . $month . '.csv';
+        $filename = 'tabungly-' . $month . '.csv';
 
         return response()->streamDownload(function () use ($transactions) {
             $out = fopen('php://output', 'w');
@@ -137,7 +137,7 @@ class TransactionController extends Controller
             'totalOut' => (int) $transactions->where('type', 'expense')->sum('amount'),
         ]);
 
-        return $pdf->download('moneylog-' . $month . '.pdf');
+        return $pdf->download('tabungly-' . $month . '.pdf');
     }
 
     private function validatedTransaction(Request $request, bool $partial = false): array

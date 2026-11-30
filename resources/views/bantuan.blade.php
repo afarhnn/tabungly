@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Bantuan — MoneyLog')
+@section('title', 'Bantuan — Tabungly')
 
 @section('content')
 <h1>Bantuan</h1>
@@ -42,8 +42,8 @@
 </details>
 
 <details>
-  <summary>Bagaimana memasang MoneyLog di HP?</summary>
-  <p>Buka MoneyLog di browser HP, lalu pilih menu <strong>“Instal aplikasi”</strong> atau <strong>“Tambahkan ke Layar utama”</strong>. MoneyLog akan tampil seperti aplikasi biasa dengan ikonnya sendiri.</p>
+  <summary>Bagaimana memasang Tabungly di HP?</summary>
+  <p>Buka Tabungly di browser HP, lalu pilih menu <strong>“Instal aplikasi”</strong> atau <strong>“Tambahkan ke Layar utama”</strong>. Tabungly akan tampil seperti aplikasi biasa dengan ikonnya sendiri.</p>
 </details>
 
 <details>

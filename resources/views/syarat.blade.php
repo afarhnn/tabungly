@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Syarat Layanan — MoneyLog')
+@section('title', 'Syarat Layanan — Tabungly')
 
 @section('content')
 <div class="prose">
@@ -8,7 +8,7 @@
   <p style="color:var(--muted)">Terakhir diperbarui: 27 November 2026</p>
 
   <h2>Layanan</h2>
-  <p>MoneyLog adalah alat bantu pencatatan keuangan pribadi yang disediakan gratis dan apa adanya. Dengan mendaftar, Anda menyetujui syarat ini dan <a href="/privasi">Kebijakan Privasi</a> kami.</p>
+  <p>Tabungly adalah alat bantu pencatatan keuangan pribadi yang disediakan gratis dan apa adanya. Dengan mendaftar, Anda menyetujui syarat ini dan <a href="/privasi">Kebijakan Privasi</a> kami.</p>
 
   <h2>Akun</h2>
   <ul>
@@ -20,7 +20,7 @@
   <h2>Catatan keuangan Anda</h2>
   <ul>
     <li>Seluruh catatan yang Anda buat adalah milik Anda. Kami hanya menyimpannya agar aplikasi bisa bekerja.</li>
-    <li>Ketepatan catatan bergantung pada yang Anda masukkan; MoneyLog tidak terhubung ke bank sehingga tidak memverifikasi transaksi dunia nyata.</li>
+    <li>Ketepatan catatan bergantung pada yang Anda masukkan; Tabungly tidak terhubung ke bank sehingga tidak memverifikasi transaksi dunia nyata.</li>
   </ul>
 
   <h2>Analisis AI bukan nasihat keuangan</h2>

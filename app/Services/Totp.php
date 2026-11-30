@@ -69,9 +69,9 @@ class Totp
     /** URL otpauth:// untuk dimasukkan ke aplikasi authenticator. */
     public static function otpauthUrl(string $secret, string $email): string
     {
-        $label = rawurlencode('MoneyLog:' . $email);
+        $label = rawurlencode('Tabungly:' . $email);
 
-        return "otpauth://totp/{$label}?secret={$secret}&issuer=MoneyLog&digits=6&period=30";
+        return "otpauth://totp/{$label}?secret={$secret}&issuer=Tabungly&digits=6&period=30";
     }
 
     private static function base32Decode(string $encoded): string

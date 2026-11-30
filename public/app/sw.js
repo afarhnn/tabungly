@@ -1,4 +1,4 @@
-const CACHE = 'moneylog-v23';
+const CACHE = 'tabungly-v1';
 const SHELL = [
   '/app/',
   '/app/index.html',

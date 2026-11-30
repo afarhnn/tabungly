@@ -4,7 +4,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Halaman depan publik MoneyLog (aplikasi PWA tetap di /app/).
+// Halaman depan publik Tabungly (aplikasi PWA tetap di /app/).
 Route::view('/', 'landing')->name('home');
 Route::view('/privasi', 'privasi')->name('privasi');
 Route::view('/syarat', 'syarat')->name('syarat');

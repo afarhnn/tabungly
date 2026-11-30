@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@yield('title', 'MoneyLog — Catat Keuangan Semudah Mengirim Pesan')</title>
-<meta name="description" content="@yield('desc', 'MoneyLog membantu mencatat uang masuk dan keluar semudah mengirim pesan. Multi-dompet, analisis AI, target tabungan, dan transaksi berulang. Gratis.')">
+<title>@yield('title', 'Tabungly — Catat Keuangan Semudah Mengirim Pesan')</title>
+<meta name="description" content="@yield('desc', 'Tabungly membantu mencatat uang masuk dan keluar semudah mengirim pesan. Multi-dompet, analisis AI, target tabungan, dan transaksi berulang. Gratis.')">
 <meta name="theme-color" content="#261813">
 <link rel="icon" href="/app/icons/icon-192.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,8 +53,8 @@
 <body>
 <div class="wrap">
   <header class="site">
-    <a href="/"><img src="/app/icons/logo.svg" alt="Logo MoneyLog"></a>
-    <a class="brand" href="/">Money<span>Log</span></a>
+    <a href="/"><img src="/app/icons/logo.svg" alt="Logo Tabungly"></a>
+    <a class="brand" href="/">Tabung<span>ly</span></a>
     <nav>
       <a class="nav-sec" href="/#fitur">Fitur</a>
       <a class="nav-sec" href="/#cara-kerja">Cara Kerja</a>
@@ -76,7 +76,7 @@
       <a href="/syarat">Syarat Layanan</a>
       <a href="/app/">Aplikasi</a>
     </nav>
-    <div>MoneyLog — Track. Plan. Grow. Dibuat di Indonesia.</div>
+    <div>Tabungly — Track. Plan. Grow. Dibuat di Indonesia.</div>
   </footer>
 </div>
 @stack('scripts')
