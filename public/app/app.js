@@ -2511,10 +2511,13 @@ $('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'she
     const btn = pill.querySelector(`[data-nav="${order[drag.cur]}"]`);
     if (!bubble || !btn) return;
     const dx = e.clientX - drag.x0;
-    if (Math.abs(dx) > 6) drag.moved = true;
+    if (Math.abs(dx) > 2 && !drag.moved) {
+      drag.moved = true;
+      try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+    }
     if (!drag.moved) return;
-    const min = -btn.offsetLeft + 6;
-    const max = pill.clientWidth - btn.offsetLeft - btn.offsetWidth - 6;
+    const min = -(btn.offsetLeft - 8) + 4;
+    const max = pill.clientWidth - (btn.offsetLeft - 8) - (btn.offsetWidth + 16) - 4;
     bubble.style.transition = 'none';
     bubble.style.transform = `translateX(${Math.max(min, Math.min(max, dx))}px)`;
   });
@@ -2551,8 +2554,8 @@ function placeNavBubble() {
   const btn = pill.querySelector(`[data-nav="${state.view}"]`);
   if (!btn) { bubble.style.opacity = '0'; return; }
   bubble.style.opacity = '1';
-  bubble.style.left = btn.offsetLeft + 'px';
-  bubble.style.width = btn.offsetWidth + 'px';
+  bubble.style.left = (btn.offsetLeft - 8) + 'px';
+  bubble.style.width = (btn.offsetWidth + 16) + 'px';
 }
 window.addEventListener('resize', () => placeNavBubble());
 if (document.fonts?.ready) document.fonts.ready.then(() => placeNavBubble());
