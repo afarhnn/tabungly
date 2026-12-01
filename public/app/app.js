@@ -118,6 +118,7 @@ function formError(form, msg) {
   if (!el) return;
   el.textContent = msg || '';
   el.classList.toggle('hidden', !msg);
+  if (msg) window.dispatchEvent(new Event('tabungly:feedback'));
 }
 let toastTimer;
 function showToast() {
