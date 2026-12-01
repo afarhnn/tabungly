@@ -118,9 +118,11 @@ function formError(form, msg) {
   if (!el) return;
   el.textContent = msg || '';
   el.classList.toggle('hidden', !msg);
+  if (msg) window.dispatchEvent(new Event('tabungly:feedback'));
 }
 let toastTimer;
 function showToast() {
+  window.dispatchEvent(new Event('tabungly:feedback'));
   const el = $('#toast');
   el.classList.remove('hidden');
   requestAnimationFrame(() => el.classList.add('show'));
@@ -151,13 +153,14 @@ function toastAction(msg, label, fn) {
   toastTimer = setTimeout(hideToast, 6000);
 }
 
-function confirmDialog(title, text, okLabel = 'Hapus') {
+function confirmDialog(title, text, okLabel = 'Hapus', danger = true) {
   return new Promise((resolve) => {
     const overlay = $('#modal');
     $('#modal-title').textContent = title;
     $('#modal-text').textContent = text;
     const okBtn = $('#modal-ok');
     okBtn.textContent = okLabel;
+    okBtn.className = danger ? 'btn danger-solid' : 'btn primary';
     overlay.classList.remove('hidden');
     const done = (v) => {
       overlay.classList.add('hidden');
@@ -175,14 +178,35 @@ function setBusy(form, on, busyLabel) {
   const btn = form.querySelector('button[type="submit"]');
   if (!btn) return;
   if (on) {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
     btn.dataset.label = btn.textContent;
     btn.disabled = true;
     btn.textContent = busyLabel || 'Memproses…';
   } else {
+    if (!btn.dataset.busy) return;
+    delete btn.dataset.busy;
     btn.disabled = false;
     if (btn.dataset.label) btn.textContent = btn.dataset.label;
   }
 }
+
+// UX (audit B3): cegah kirim ganda di semua form. Tombol kirim
+// dinonaktifkan selama proses; aktif lagi saat umpan balik (toast/pesan
+// error) muncul atau maksimal 3 detik. setBusy kini idempoten sehingga
+// aman berdampingan dengan pemanggilan setBusy eksplisit di form auth.
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  setBusy(form, true);
+  const off = () => setBusy(form, false);
+  window.addEventListener('tabungly:feedback', function h() {
+    window.removeEventListener('tabungly:feedback', h);
+    off();
+  });
+  setTimeout(off, 3000);
+}, true);
+
 
 const parseMoney = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
 function moneyify(input) {
@@ -208,7 +232,7 @@ function formSuccess(form, msg) {
 const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
 const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -492,9 +516,13 @@ $('#form-reset').addEventListener('submit', async (e) => {
   } catch (err) { formError(form, err.message); setBusy(form, false); }
 });
 
-$('#btn-logout').addEventListener('click', () => logout(true));
+// UX (audit C1): keluar adalah aksi destruktif — wajib konfirmasi dulu.
+async function confirmLogout() {
+  if (await confirmDialog('Keluar dari Tabungly?', 'Anda perlu masuk lagi untuk melihat data keuangan Anda.', 'Keluar', false)) logout(true);
+}
+$('#btn-logout').addEventListener('click', confirmLogout);
 const sideLogout = $('#btn-logout-side');
-if (sideLogout) sideLogout.addEventListener('click', () => logout(true));
+if (sideLogout) sideLogout.addEventListener('click', confirmLogout);
 
 const sideSearch = $('#side-search');
 if (sideSearch) sideSearch.addEventListener('keydown', (e) => {
@@ -1333,6 +1361,13 @@ async function openTxForEdit(id) {
     $('#tx-delete').classList.remove('hidden');
   } catch (err) { toast(err.message); }
 }
+
+// UX (audit E1): transaksi tidak boleh bertanggal masa depan (berbeda
+// dengan Berulang/Target yang tenggatnya memang di masa depan).
+(() => {
+  const today = new Date().toLocaleDateString('en-CA');
+  document.querySelectorAll('#form-tx [name="date"], .txform-web input[type="date"]').forEach((i) => { i.max = today; });
+})();
 
 $('#form-tx').addEventListener('submit', async (e) => {
   e.preventDefault();

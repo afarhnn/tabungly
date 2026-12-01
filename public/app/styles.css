@@ -158,7 +158,7 @@ input:focus, select:focus { outline: 2px solid rgba(15,93,78,.5); }
   box-shadow: var(--shadow);
 }
 .btn.primary { background: var(--dark); color: #fff; font-weight: 600; }
-.btn.primary:active { background: #000; }
+.btn.primary:active { background: #0A3D33; }
 .btn.primary:disabled { opacity: .55; }
 .btn.big { font-size: 1.05rem; padding: 1rem; margin-bottom: 1rem; }
 .btn.danger { background: var(--red-soft); color: var(--red); box-shadow: none; }
@@ -541,7 +541,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chip.clickable:hover { border-color: #0F5D4E; }
 
 :focus-visible { outline: 2px solid #0F5D4E; outline-offset: 2px; }
-button:active, .btn:active { transform: scale(.985); }
+@media (prefers-reduced-motion: no-preference) { button:active, .btn:active { transform: scale(.97); } }
 
 /* Isian kata sandi dengan tombol Lihat */
 .pw-wrap { position: relative; display: block; }
@@ -2582,4 +2582,196 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .home-hero #wallet-carousel { padding-bottom: 14px; }
   .home-hero .wc-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 8px 16px -6px rgba(6, 32, 26, .30); }
   .home-hero .wc-dots { margin-top: 0; }
+}
+
+/* ============================================================
+   WEB FLUID (1 Des 2026, brief Sir): lapisan responsif penutup.
+   Satu codebase web yang menyesuaikan diri di semua viewport:
+   token rem, skala root fluid (1920px = 16px persis -> acuan beku
+   tidak berubah), kepadatan mengikuti tinggi layar, komponen
+   mengikuti wadahnya (container query). Lapisan mobile <1024px
+   TIDAK disentuh oleh blok ini. */
+
+@media (min-width: 1024px) {
+  :root {
+    --gap: 1.25rem;        /* satu-satunya jarak antar kartu (= gap-gap-grid kini) */
+    --card-pad: 1.25rem;   /* = p-5 kini */
+    --header-h: 4rem;      /* = h-16 kini */
+    --nav-item-h: 2.5rem;  /* = tinggi item sidebar kini */
+    --gutter: 1.5rem;      /* = padding konten kini (24px @root 16) */
+    --sidebar-w: 15rem;    /* = 240px @root 16 */
+  }
+  /* Skala fluid: seluruh UI rem mengecil/membesar proporsional.
+     8px + 0,4167vw -> tepat 16,00px pada lebar 1920 (acuan beku). */
+  html { font-size: clamp(12.5px, 8px + 0.4167vw, 18px); }
+
+  /* Geometri shell dalam rem agar ikut skala (dulu px kaku). */
+  #app .sidebar { width: var(--sidebar-w); }
+  #app .content { margin-left: var(--sidebar-w); padding: 0 var(--gutter) 2.5rem; }
+  #app .desk-head { height: var(--header-h); }
+  #app [class*="gap-gap-grid"] { gap: var(--gap); }
+  #app .web-nav-item { min-height: var(--nav-item-h); }
+
+  /* Cacat #6: tombol Catat berbingkai ganda — tepi hitamnya adalah border
+     bawaan browser (preflight mati, tombol ini tanpa kelas border).
+     Jadikan transparan; ring hanya dari :focus-visible (sudah ada). */
+  #btn-catat-desk { border: 2px solid transparent; }
+  /* Cacat #7: lonceng lingkaran penuh dengan tepi tegas. */
+  #btn-bell-desk { border-radius: 9999px; border-color: #C9D8D1; }
+
+  /* Scrollbar tipis membulat (Firefox + Chromium/Safari). */
+  .sidebar, .sidebar nav { scrollbar-width: thin; scrollbar-color: rgba(15, 93, 78, .35) transparent; }
+  .sidebar::-webkit-scrollbar, .sidebar nav::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb, .sidebar nav::-webkit-scrollbar-thumb { background: rgba(15, 93, 78, .35); border-radius: 999px; }
+
+  /* Kepadatan mengikuti tinggi layar: token diperkecil bertingkat. */
+  @media (max-height: 760px) {
+    :root { --gap: 1rem; --card-pad: 1rem; --nav-item-h: 2.25rem; --header-h: 3.5rem; }
+    #app .web-nav-item { padding-top: .4375rem; padding-bottom: .4375rem; }
+    #app .sidebar nav { gap: .875rem; }
+    #app [class*="bg-card/75"][class*="rounded-lg"],
+    #app [class*="bg-card/80"][class*="rounded-lg"],
+    #app [class*="bg-card/70"][class*="rounded-lg"] { padding: var(--card-pad); }
+  }
+  @media (max-height: 620px) {
+    :root { --gap: .75rem; --card-pad: .875rem; --nav-item-h: 2.125rem; --header-h: 3.25rem; }
+    #app .web-nav-item { padding-top: .375rem; padding-bottom: .375rem; }
+    #app .sidebar nav { gap: .625rem; }
+  }
+  @media (max-height: 580px) {
+    :root { --gap: .625rem; --card-pad: .75rem; --nav-item-h: 2.125rem; --header-h: 3rem; }
+    #app .sidebar nav { gap: .5rem; }
+  }
+
+  /* Input sentuh: target minimal 44px hanya untuk pointer kasar. */
+  @media (pointer: coarse) {
+    #btn-bell-desk { width: 2.75rem; height: 2.75rem; }
+    #app .web-nav-item { min-height: 2.75rem; }
+  }
+}
+
+/* ===== WEB FLUID tahap 2: shell (sidebar 100dvh, ringkas, header) ===== */
+@media (min-width: 1024px) {
+  /* Cacat #4: sidebar dulu min-h 1024px warisan ekspor -> kini setinggi
+     viewport; area menu scroll sendiri, blok profil/Keluar selalu terlihat. */
+  #app .sidebar {
+    position: fixed; top: 0; left: 0; z-index: 30;
+    height: 100dvh; min-height: 0 !important;
+  }
+  #app .sidebar > div:first-of-type { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #app .sidebar > div:last-of-type { flex: none; }
+  /* Slot kiri header boleh menyusut dengan ellipsis, slot kanan tidak. */
+  .desk-head > div:first-child { min-width: 0; }
+  .desk-head > div:first-child span { white-space: nowrap; }
+  #crumb-view { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Sidebar ringkas (ikon saja) + search jadi tombol ikon di 1024-1279px. */
+@media (min-width: 1024px) and (max-width: 1279.5px) {
+  :root { --sidebar-w: 4.5rem; }
+  #app .sidebar .web-nav-item {
+    justify-content: center; padding-left: 0; padding-right: 0; font-size: 0;
+  }
+  #app .sidebar .web-nav-item .material-symbols-outlined { font-size: 1.375rem; }
+  #app .sidebar nav > div > p,
+  #app .sidebar nav > p { display: none; }
+  #app .sidebar > div:first-of-type > div:first-child span { display: none; }
+  #app .sidebar > div:last-of-type > div > div { display: none; }
+  #app .sidebar > div:last-of-type > div { justify-content: center; background: transparent; border-color: transparent; padding: .25rem; }
+  #app .sidebar > div:last-of-type a,
+  #app .sidebar > div:last-of-type button { justify-content: center; font-size: 0; width: 100%; }
+  #app .sidebar > div:last-of-type a .material-symbols-outlined,
+  #app .sidebar > div:last-of-type button .material-symbols-outlined { font-size: 1.375rem; }
+  #cmdk-open {
+    width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; border-radius: 9999px;
+  }
+  #cmdk-open input, #cmdk-open > span:last-child { display: none; }
+  #cmdk-open .material-symbols-outlined { position: static; }
+}
+
+/* ===== WEB FLUID tahap 3: dashboard mengikuti wadahnya ===== */
+@media (min-width: 1024px) {
+  .home-web { container-type: inline-size; }
+  .home-web .grid > * { min-width: 0; }
+
+  /* Cacat #2: kartu Sisa — margin bawaan <p> (preflight mati) meregangkan
+     isi; rapatkan angka + info, progress tetap di bawah. */
+  .home-web section[aria-label^="Ringkasan"] > :first-child p { margin: 0; }
+  .home-web section[aria-label^="Ringkasan"] > :first-child { justify-content: flex-start; }
+  .home-web section[aria-label^="Ringkasan"] > :first-child > :last-child { margin-top: auto; }
+
+  /* Catat Cepat: input boleh menyusut, tombol kirim tidak, chip membungkus. */
+  .home-web section[aria-label^="Ringkasan"] > :nth-child(2) input { min-width: 0; }
+
+  /* Wadah >= 70rem: tinggi baris hero dipertahankan seperti acuan
+     (kartu Sisa tidak lagi meregang isinya, tapi kotaknya tetap). */
+  @container (min-width: 70rem) {
+    .home-web section[aria-label^="Ringkasan"] > :first-child { min-height: 17.5rem; }
+  }
+  /* Wadah 44-70rem: dua kolom; Sisa & Catat Cepat selebar baris. */
+  @container (min-width: 44rem) and (max-width: 69.99rem) {
+    .home-web [class*="lg:grid-cols-3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-web section[aria-label^="Ringkasan"] > :nth-child(2) { grid-column: span 2; }
+  }
+  /* Wadah di bawah 44rem: satu kolom. */
+  @container (max-width: 43.99rem) {
+    .home-web [class*="lg:grid-cols-3"] { grid-template-columns: minmax(0, 1fr); }
+    .home-web [class*="lg:col-span-2"] { grid-column: span 1; }
+  }
+  /* Wadah >= 76rem: rail di samping (300px -> rem), apa pun lebar viewport-nya. */
+  @container (min-width: 76rem) {
+    .home-web > div { flex-direction: row; }
+    .home-web > div > aside { width: 18.75rem; flex: none; }
+  }
+  /* Wadah 44-76rem: rail di bawah sebagai kisi dua kolom. */
+  @container (min-width: 44rem) and (max-width: 75.99rem) {
+    .home-web > div > aside { display: grid; grid-template-columns: 1fr 1fr; align-items: start; width: 100%; }
+  }
+}
+
+/* Rail menyempit (di bawah 230px lebar isi): padding bawaan <ul>/<ol> dari
+   browser (preflight mati) memakan lebar baris tagihan — matikan di
+   wadah sempit saja; pada 1920 (rail 300px) aturan ini tidak aktif. */
+@media (min-width: 1024px) {
+  .home-web > div > aside { container-type: inline-size; }
+  @container (max-width: 230px) {
+    .home-web aside ul, .home-web aside ol { padding-inline-start: 0; }
+  }
+}
+
+/* Margin bleed semua view web mengikuti token gutter (dulu -24px kaku;
+   menyimpang dari padding rem saat root fluid mengecil -> elemen keluar
+   layar 1-3px di lebar 1024-1680). Pada root 16px nilainya tetap 24px. */
+@media (min-width: 1024px) {
+  #app .desk-head,
+  #app #view-home, #app #view-tx, #app #view-wallets, #app #view-report,
+  #app #view-ai, #app #view-goals, #app #view-recurring, #app #view-categories,
+  #app #view-profile { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+}
+
+/* UX Fitts (1 Des 2026, audit A1-A5): target sentuh minimum 48px pada
+   perangkat sentuh untuk kontrol warisan yang sebelumnya 36-47px, dan
+   chip interaktif desktop minimum 40px. Hanya ukuran target; tampilan
+   visual (warna/radius/jarak antar elemen) tidak berubah. */
+@media (pointer: coarse) and (max-width: 1023.98px) {
+  .view-back, .month-btn, .sheet-x { min-width: 48px; min-height: 48px; }
+  #app .bell-btn, #app #profile-edit-btn, #app .legend-row-btn { min-height: 48px; }
+  #app .bell-btn { min-width: 48px; }
+  .btn.small-btn, .tx-more-toggle { min-height: 48px; }
+  .tx-more-toggle { display: inline-flex; align-items: center; }
+  #fitur-all { min-height: 48px; display: inline-flex; align-items: center; }
+  #view-categories .chip { min-height: 48px; display: inline-flex; align-items: center; }
+  #view-goals .btn, #view-recurring .btn { min-height: 48px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select, textarea { min-height: 48px; }
+}
+@media (min-width: 1024px) {
+  .cat-chip, .chip-btn, .filter-chip { min-height: 40px; }
+}
+
+/* UX (audit D3): titik pemilih dompet web adalah tombol kecil; pada
+   perangkat sentuh area sentuhnya diperluas tanpa mengubah tampilan. */
+@media (pointer: coarse) and (min-width: 1024px) {
+  .wallet-dot { position: relative; }
+  .wallet-dot::after { content: ''; position: absolute; inset: -16px -6px; }
 }
