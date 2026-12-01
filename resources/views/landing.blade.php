@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="/landing-tw.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
+    /* Fluid (1 Des 2026): gumpalan ambient dekoratif tidak boleh melebarkan
+       halaman; tanpa ini header landing terdorong keluar layar di HP. */
+    html, body { overflow-x: clip; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: #FAFAF8; }
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
