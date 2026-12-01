@@ -153,13 +153,14 @@ function toastAction(msg, label, fn) {
   toastTimer = setTimeout(hideToast, 6000);
 }
 
-function confirmDialog(title, text, okLabel = 'Hapus') {
+function confirmDialog(title, text, okLabel = 'Hapus', danger = true) {
   return new Promise((resolve) => {
     const overlay = $('#modal');
     $('#modal-title').textContent = title;
     $('#modal-text').textContent = text;
     const okBtn = $('#modal-ok');
     okBtn.textContent = okLabel;
+    okBtn.className = danger ? 'btn danger-solid' : 'btn primary';
     overlay.classList.remove('hidden');
     const done = (v) => {
       overlay.classList.add('hidden');
@@ -515,9 +516,13 @@ $('#form-reset').addEventListener('submit', async (e) => {
   } catch (err) { formError(form, err.message); setBusy(form, false); }
 });
 
-$('#btn-logout').addEventListener('click', () => logout(true));
+// UX (audit C1): keluar adalah aksi destruktif — wajib konfirmasi dulu.
+async function confirmLogout() {
+  if (await confirmDialog('Keluar dari Tabungly?', 'Anda perlu masuk lagi untuk melihat data keuangan Anda.', 'Keluar', false)) logout(true);
+}
+$('#btn-logout').addEventListener('click', confirmLogout);
 const sideLogout = $('#btn-logout-side');
-if (sideLogout) sideLogout.addEventListener('click', () => logout(true));
+if (sideLogout) sideLogout.addEventListener('click', confirmLogout);
 
 const sideSearch = $('#side-search');
 if (sideSearch) sideSearch.addEventListener('keydown', (e) => {
