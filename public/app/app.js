@@ -232,7 +232,7 @@ function formSuccess(form, msg) {
 const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
 const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target Tabungan', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -1361,6 +1361,13 @@ async function openTxForEdit(id) {
     $('#tx-delete').classList.remove('hidden');
   } catch (err) { toast(err.message); }
 }
+
+// UX (audit E1): transaksi tidak boleh bertanggal masa depan (berbeda
+// dengan Berulang/Target yang tenggatnya memang di masa depan).
+(() => {
+  const today = new Date().toLocaleDateString('en-CA');
+  document.querySelectorAll('#form-tx [name="date"], .txform-web input[type="date"]').forEach((i) => { i.max = today; });
+})();
 
 $('#form-tx').addEventListener('submit', async (e) => {
   e.preventDefault();
