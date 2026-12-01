@@ -158,7 +158,7 @@ input:focus, select:focus { outline: 2px solid rgba(15,93,78,.5); }
   box-shadow: var(--shadow);
 }
 .btn.primary { background: var(--dark); color: #fff; font-weight: 600; }
-.btn.primary:active { background: #000; }
+.btn.primary:active { background: #0A3D33; }
 .btn.primary:disabled { opacity: .55; }
 .btn.big { font-size: 1.05rem; padding: 1rem; margin-bottom: 1rem; }
 .btn.danger { background: var(--red-soft); color: var(--red); box-shadow: none; }
@@ -541,7 +541,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chip.clickable:hover { border-color: #0F5D4E; }
 
 :focus-visible { outline: 2px solid #0F5D4E; outline-offset: 2px; }
-button:active, .btn:active { transform: scale(.985); }
+@media (prefers-reduced-motion: no-preference) { button:active, .btn:active { transform: scale(.97); } }
 
 /* Isian kata sandi dengan tombol Lihat */
 .pw-wrap { position: relative; display: block; }

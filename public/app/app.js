@@ -121,6 +121,7 @@ function formError(form, msg) {
 }
 let toastTimer;
 function showToast() {
+  window.dispatchEvent(new Event('tabungly:feedback'));
   const el = $('#toast');
   el.classList.remove('hidden');
   requestAnimationFrame(() => el.classList.add('show'));
@@ -175,14 +176,35 @@ function setBusy(form, on, busyLabel) {
   const btn = form.querySelector('button[type="submit"]');
   if (!btn) return;
   if (on) {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
     btn.dataset.label = btn.textContent;
     btn.disabled = true;
     btn.textContent = busyLabel || 'Memproses…';
   } else {
+    if (!btn.dataset.busy) return;
+    delete btn.dataset.busy;
     btn.disabled = false;
     if (btn.dataset.label) btn.textContent = btn.dataset.label;
   }
 }
+
+// UX (audit B3): cegah kirim ganda di semua form. Tombol kirim
+// dinonaktifkan selama proses; aktif lagi saat umpan balik (toast/pesan
+// error) muncul atau maksimal 3 detik. setBusy kini idempoten sehingga
+// aman berdampingan dengan pemanggilan setBusy eksplisit di form auth.
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  setBusy(form, true);
+  const off = () => setBusy(form, false);
+  window.addEventListener('tabungly:feedback', function h() {
+    window.removeEventListener('tabungly:feedback', h);
+    off();
+  });
+  setTimeout(off, 3000);
+}, true);
+
 
 const parseMoney = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
 function moneyify(input) {
