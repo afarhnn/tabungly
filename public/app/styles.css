@@ -2583,3 +2583,69 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .home-hero .wc-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 8px 16px -6px rgba(6, 32, 26, .30); }
   .home-hero .wc-dots { margin-top: 0; }
 }
+
+/* ============================================================
+   WEB FLUID (1 Des 2026, brief Sir): lapisan responsif penutup.
+   Satu codebase web yang menyesuaikan diri di semua viewport:
+   token rem, skala root fluid (1920px = 16px persis -> acuan beku
+   tidak berubah), kepadatan mengikuti tinggi layar, komponen
+   mengikuti wadahnya (container query). Lapisan mobile <1024px
+   TIDAK disentuh oleh blok ini. */
+
+@media (min-width: 1024px) {
+  :root {
+    --gap: 1.25rem;        /* satu-satunya jarak antar kartu (= gap-gap-grid kini) */
+    --card-pad: 1.25rem;   /* = p-5 kini */
+    --header-h: 4rem;      /* = h-16 kini */
+    --nav-item-h: 2.5rem;  /* = tinggi item sidebar kini */
+    --gutter: 1.5rem;      /* = padding konten kini (24px @root 16) */
+    --sidebar-w: 15rem;    /* = 240px @root 16 */
+  }
+  /* Skala fluid: seluruh UI rem mengecil/membesar proporsional.
+     8px + 0,4167vw -> tepat 16,00px pada lebar 1920 (acuan beku). */
+  html { font-size: clamp(12.5px, 8px + 0.4167vw, 18px); }
+
+  /* Geometri shell dalam rem agar ikut skala (dulu px kaku). */
+  #app .sidebar { width: var(--sidebar-w); }
+  #app .content { margin-left: var(--sidebar-w); padding: 0 var(--gutter) 2.5rem; }
+  #app .desk-head { height: var(--header-h); }
+  #app [class*="gap-gap-grid"] { gap: var(--gap); }
+  #app .web-nav-item { min-height: var(--nav-item-h); }
+
+  /* Cacat #6: tombol Catat berbingkai ganda — tepi hitamnya adalah border
+     bawaan browser (preflight mati, tombol ini tanpa kelas border).
+     Jadikan transparan; ring hanya dari :focus-visible (sudah ada). */
+  #btn-catat-desk { border: 2px solid transparent; }
+  /* Cacat #7: lonceng lingkaran penuh dengan tepi tegas. */
+  #btn-bell-desk { border-radius: 9999px; border-color: #C9D8D1; }
+
+  /* Scrollbar tipis membulat (Firefox + Chromium/Safari). */
+  .sidebar, .sidebar nav { scrollbar-width: thin; scrollbar-color: rgba(15, 93, 78, .35) transparent; }
+  .sidebar::-webkit-scrollbar, .sidebar nav::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb, .sidebar nav::-webkit-scrollbar-thumb { background: rgba(15, 93, 78, .35); border-radius: 999px; }
+
+  /* Kepadatan mengikuti tinggi layar: token diperkecil bertingkat. */
+  @media (max-height: 760px) {
+    :root { --gap: 1rem; --card-pad: 1rem; --nav-item-h: 2.25rem; --header-h: 3.5rem; }
+    #app .web-nav-item { padding-top: .4375rem; padding-bottom: .4375rem; }
+    #app .sidebar nav { gap: .875rem; }
+    #app [class*="bg-card/75"][class*="rounded-lg"],
+    #app [class*="bg-card/80"][class*="rounded-lg"],
+    #app [class*="bg-card/70"][class*="rounded-lg"] { padding: var(--card-pad); }
+  }
+  @media (max-height: 620px) {
+    :root { --gap: .75rem; --card-pad: .875rem; --nav-item-h: 2.125rem; --header-h: 3.25rem; }
+    #app .web-nav-item { padding-top: .375rem; padding-bottom: .375rem; }
+    #app .sidebar nav { gap: .625rem; }
+  }
+  @media (max-height: 580px) {
+    :root { --gap: .625rem; --card-pad: .75rem; --nav-item-h: 2.125rem; --header-h: 3rem; }
+    #app .sidebar nav { gap: .5rem; }
+  }
+
+  /* Input sentuh: target minimal 44px hanya untuk pointer kasar. */
+  @media (pointer: coarse) {
+    #btn-bell-desk { width: 2.75rem; height: 2.75rem; }
+    #app .web-nav-item { min-height: 2.75rem; }
+  }
+}
