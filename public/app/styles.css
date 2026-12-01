@@ -2748,3 +2748,23 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #app #view-ai, #app #view-goals, #app #view-recurring, #app #view-categories,
   #app #view-profile { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
 }
+
+/* UX Fitts (1 Des 2026, audit A1-A5): target sentuh minimum 48px pada
+   perangkat sentuh untuk kontrol warisan yang sebelumnya 36-47px, dan
+   chip interaktif desktop minimum 40px. Hanya ukuran target; tampilan
+   visual (warna/radius/jarak antar elemen) tidak berubah. */
+@media (pointer: coarse) and (max-width: 1023.98px) {
+  .view-back, .month-btn, .sheet-x { min-width: 48px; min-height: 48px; }
+  #app .bell-btn, #app #profile-edit-btn, #app .legend-row-btn { min-height: 48px; }
+  #app .bell-btn { min-width: 48px; }
+  .btn.small-btn, .tx-more-toggle { min-height: 48px; }
+  .tx-more-toggle { display: inline-flex; align-items: center; }
+  #fitur-all { min-height: 48px; display: inline-flex; align-items: center; }
+  #view-categories .chip { min-height: 48px; display: inline-flex; align-items: center; }
+  #view-goals .btn, #view-recurring .btn { min-height: 48px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select, textarea { min-height: 48px; }
+}
+@media (min-width: 1024px) {
+  .cat-chip, .chip-btn, .filter-chip { min-height: 40px; }
+}
