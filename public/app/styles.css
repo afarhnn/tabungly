@@ -2738,3 +2738,13 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
     .home-web aside ul, .home-web aside ol { padding-inline-start: 0; }
   }
 }
+
+/* Margin bleed semua view web mengikuti token gutter (dulu -24px kaku;
+   menyimpang dari padding rem saat root fluid mengecil -> elemen keluar
+   layar 1-3px di lebar 1024-1680). Pada root 16px nilainya tetap 24px. */
+@media (min-width: 1024px) {
+  #app .desk-head,
+  #app #view-home, #app #view-tx, #app #view-wallets, #app #view-report,
+  #app #view-ai, #app #view-goals, #app #view-recurring, #app #view-categories,
+  #app #view-profile { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+}
