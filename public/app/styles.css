@@ -2688,3 +2688,53 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   #cmdk-open input, #cmdk-open > span:last-child { display: none; }
   #cmdk-open .material-symbols-outlined { position: static; }
 }
+
+/* ===== WEB FLUID tahap 3: dashboard mengikuti wadahnya ===== */
+@media (min-width: 1024px) {
+  .home-web { container-type: inline-size; }
+  .home-web .grid > * { min-width: 0; }
+
+  /* Cacat #2: kartu Sisa — margin bawaan <p> (preflight mati) meregangkan
+     isi; rapatkan angka + info, progress tetap di bawah. */
+  .home-web section[aria-label^="Ringkasan"] > :first-child p { margin: 0; }
+  .home-web section[aria-label^="Ringkasan"] > :first-child { justify-content: flex-start; }
+  .home-web section[aria-label^="Ringkasan"] > :first-child > :last-child { margin-top: auto; }
+
+  /* Catat Cepat: input boleh menyusut, tombol kirim tidak, chip membungkus. */
+  .home-web section[aria-label^="Ringkasan"] > :nth-child(2) input { min-width: 0; }
+
+  /* Wadah >= 70rem: tinggi baris hero dipertahankan seperti acuan
+     (kartu Sisa tidak lagi meregang isinya, tapi kotaknya tetap). */
+  @container (min-width: 70rem) {
+    .home-web section[aria-label^="Ringkasan"] > :first-child { min-height: 17.5rem; }
+  }
+  /* Wadah 44-70rem: dua kolom; Sisa & Catat Cepat selebar baris. */
+  @container (min-width: 44rem) and (max-width: 69.99rem) {
+    .home-web [class*="lg:grid-cols-3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-web section[aria-label^="Ringkasan"] > :nth-child(2) { grid-column: span 2; }
+  }
+  /* Wadah di bawah 44rem: satu kolom. */
+  @container (max-width: 43.99rem) {
+    .home-web [class*="lg:grid-cols-3"] { grid-template-columns: minmax(0, 1fr); }
+    .home-web [class*="lg:col-span-2"] { grid-column: span 1; }
+  }
+  /* Wadah >= 76rem: rail di samping (300px -> rem), apa pun lebar viewport-nya. */
+  @container (min-width: 76rem) {
+    .home-web > div { flex-direction: row; }
+    .home-web > div > aside { width: 18.75rem; flex: none; }
+  }
+  /* Wadah 44-76rem: rail di bawah sebagai kisi dua kolom. */
+  @container (min-width: 44rem) and (max-width: 75.99rem) {
+    .home-web > div > aside { display: grid; grid-template-columns: 1fr 1fr; align-items: start; width: 100%; }
+  }
+}
+
+/* Rail menyempit (di bawah 230px lebar isi): padding bawaan <ul>/<ol> dari
+   browser (preflight mati) memakan lebar baris tagihan — matikan di
+   wadah sempit saja; pada 1920 (rail 300px) aturan ini tidak aktif. */
+@media (min-width: 1024px) {
+  .home-web > div > aside { container-type: inline-size; }
+  @container (max-width: 230px) {
+    .home-web aside ul, .home-web aside ol { padding-inline-start: 0; }
+  }
+}
