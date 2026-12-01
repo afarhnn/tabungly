@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Screenshot hasil render QA tidak ikut commit (besar & dapat dibuat ulang)
+design/ux/render/
