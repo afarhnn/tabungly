@@ -2768,3 +2768,10 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (min-width: 1024px) {
   .cat-chip, .chip-btn, .filter-chip { min-height: 40px; }
 }
+
+/* UX (audit D3): titik pemilih dompet web adalah tombol kecil; pada
+   perangkat sentuh area sentuhnya diperluas tanpa mengubah tampilan. */
+@media (pointer: coarse) and (min-width: 1024px) {
+  .wallet-dot { position: relative; }
+  .wallet-dot::after { content: ''; position: absolute; inset: -16px -6px; }
+}
