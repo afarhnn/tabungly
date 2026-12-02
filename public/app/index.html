@@ -9,10 +9,10 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css">
+<link rel="stylesheet" href="/app/styles.css?v=81">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="/app/tw.css">
-  <link rel="stylesheet" href="/app/tw-web.css">
+<link rel="stylesheet" href="/app/tw.css?v=81">
+  <link rel="stylesheet" href="/app/tw-web.css?v=81">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -1213,21 +1213,8 @@
           </div>
         </div>
       </div>
-        <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
-        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex flex-col gap-1">
-              <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
-              <p id="home-sisa" class="serif-big font-display text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</p>
-            </div>
-            <span class="status-chip ok px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0" id="sisa-chip"><span class="material-symbols-outlined text-[15px]" id="sisa-chip-icon">check_circle</span><span id="sisa-chip-text">Aman</span></span>
-          </div>
-          <p class="hs-perday font-body text-body-md text-light-on-surface-variant" id="sisa-perday">—</p>
-          <div class="hs-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Pemakaian anggaran bulan ini">
-            <div class="hs-bar-fill h-full rounded-full bg-light-income" id="sisa-bar-fill" style="width:0%"></div>
-          </div>
-        </article>
-      </div>
+      <div class="home-carousel-wrap mx-4">
+        <div id="home-carousel" class="home-carousel no-scrollbar">
         <div class="card stitch mx-4" id="home-quick-card">
         <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="qc-head flex items-center justify-between gap-2">
@@ -1252,16 +1239,21 @@
         </article>
       </div>
 
-      <div class="card hidden stitch mx-4" id="home-bills-card">
+        <div class="hero-sisa clickable stitch px-4" data-nav="report" title="Buka laporan bulan ini">
         <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
-          <header class="panel-head flex items-center justify-between gap-2">
-            <h3 class="font-display text-title-lg text-light-on-surface">Tagihan Mendatang</h3>
-            <span class="font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
-          </header>
-          <div id="home-bills" class="flex flex-col divide-y divide-light-outline-variant"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <span class="hs-label font-label text-label-lg text-light-on-surface-variant">Sisa bulan ini</span>
+              <p id="home-sisa" class="serif-big font-display text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</p>
+            </div>
+            <span class="status-chip ok px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0" id="sisa-chip"><span class="material-symbols-outlined text-[15px]" id="sisa-chip-icon">check_circle</span><span id="sisa-chip-text">Aman</span></span>
+          </div>
+          <p class="hs-perday font-body text-body-md text-light-on-surface-variant" id="sisa-perday">—</p>
+          <div class="hs-bar w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="Pemakaian anggaran bulan ini">
+            <div class="hs-bar-fill h-full rounded-full bg-light-income" id="sisa-bar-fill" style="width:0%"></div>
+          </div>
         </article>
       </div>
-
       <div class="card hidden clickable stitch mx-4" id="home-rekap-card" data-nav="rekap">
         <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
           <header class="flex items-center justify-between gap-2">
@@ -1303,7 +1295,10 @@
         </article>
       </div>
 
-      <div class="card desktop-only" id="home-flow-card">
+              </div>
+        <div id="home-carousel-dots" class="home-carousel-dots" role="group" aria-label="Indikator kartu beranda"></div>
+      </div>
+<div class="card desktop-only" id="home-flow-card">
         <div class="panel-head">
           <h3>Arus Kas</h3>
           <div class="flow-toggle" id="flow-toggle">
@@ -1316,6 +1311,16 @@
         <div id="home-flow"><p class="muted">Belum ada data bulan ini.</p></div>
         <p class="muted small" id="home-flow-summary"></p>
         <p class="muted small" id="home-flow-note"></p>
+      </div>
+
+      <div class="card hidden stitch mx-4" id="home-bills-card">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Tagihan Mendatang</h3>
+            <span class="font-label text-label-md text-light-on-surface-variant" id="bills-count">0 tagihan</span>
+          </header>
+          <div id="home-bills" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </article>
       </div>
 
       <div class="card hidden stitch mx-4" id="home-cats-card">
@@ -1729,7 +1734,7 @@
         <h2>Transaksi <span class="muted small" id="tx-count"></span></h2>
         <div class="row-btns">
           <button class="btn ghost small-btn" type="button" id="tx-export">⤓ Ekspor CSV</button>
-          <button class="btn primary small-btn" data-nav="tx-form">＋ Catat</button>
+          <button class="btn primary small-btn" type="button" id="btn-catat-head" data-nav="tx-form">＋ Catat</button>
         </div>
       </div>
       <div class="card tx-filters stitch-filters">
@@ -1801,6 +1806,7 @@
           <button class="link-btn" type="button" id="tx-bulk-cancel">Batal</button>
         </span>
       </div>
+      <button class="add-row-btn" type="button" id="btn-catat-bottom" data-nav="tx-form">＋ Catat transaksi</button>
     </section>
 
     <!-- Formulir transaksi -->
@@ -1910,7 +1916,7 @@
         </div>
         <form id="form-tx">
           <input type="hidden" name="id">
-          <div class="seg stitch grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container">
+          <div class="seg seg-glass stitch grid grid-cols-3 gap-1 p-1 rounded-full"><span class="seg-bubble" aria-hidden="true"></span>
             <button type="button" class="seg-btn active min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="expense">Keluar</button>
             <button type="button" class="seg-btn min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="income">Masuk</button>
             <button type="button" class="seg-btn min-h-[36px] px-3 py-1 rounded-full font-label text-label-md" data-type="transfer" id="tx-seg-transfer">Pindah</button>
@@ -2195,6 +2201,7 @@
       </div>
       <div id="wallet-list"></div>
       <p class="muted small center-note">Saldo dihitung dari saldo awal + semua transaksi.</p>
+      <button class="add-row-btn" type="button" id="btn-wallet-add-bottom">＋ Tambah dompet</button>
     </section>
 
     <!-- Detail dompet -->
@@ -2221,10 +2228,6 @@
         <div id="wd-history"><p class="muted">Belum ada riwayat.</p></div>
       </div>
       <button class="btn primary" type="button" id="wd-transfer">⇅ Pindah Saldo</button>
-      <div class="card danger-zone">
-        <button class="btn danger" type="button" id="wd-delete">Hapus dompet</button>
-        <p class="muted small" id="wd-delete-note">Dompet yang punya transaksi tidak bisa dihapus.</p>
-      </div>
     </section>
 
     <!-- Laporan -->
@@ -3067,10 +3070,9 @@
       </form>
     </div>
   </div>
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Target</h2><button class="btn primary small-btn" type="button" id="btn-goal-add-head">＋ Target</button></div>
       <div id="goals-list"></div>
-      <button class="add-row-btn" type="button" id="goal-add-btn">＋ Buat target baru</button>
-      <div class="card">
+      <div class="card form-collapsed">
         <h3 id="goal-form-title">Buat target baru</h3>
         <form id="form-goal">
           <input type="hidden" name="id">
@@ -3082,6 +3084,7 @@
           <button class="btn ghost hidden" type="button" id="goal-cancel-edit">Batal ubah</button>
         </form>
       </div>
+      <button class="add-row-btn" type="button" id="goal-add-btn">＋ Buat target baru</button>
     </section>
 
     <!-- Detail target -->
@@ -3560,10 +3563,9 @@
       </form>
     </div>
   </div>
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Berulang</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Berulang</h2><button class="btn primary small-btn" type="button" id="btn-rec-add-head">＋ Pola</button></div>
       <h3 class="section-title">Pola Berulang</h3>
       <div id="rec-list"></div>
-          <button class="add-row-btn" type="button" id="rec-add-btn">＋ Buat pola baru</button>
       <div class="rec-side">
         <div class="card" id="rec-calendar-card">
           <div class="panel-head">
@@ -3580,7 +3582,7 @@
           <div id="rec-upcoming"><p class="muted">Tidak ada yang mendekat.</p></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card form-collapsed">
         <h3 id="rec-form-title">Buat pola baru</h3>
         <form id="form-recurring">
           <input type="hidden" name="id">
@@ -3626,6 +3628,7 @@
           <button class="btn ghost hidden" type="button" id="rec-cancel-edit">Batal ubah</button>
         </form>
       </div>
+      <button class="add-row-btn" type="button" id="rec-add-btn">＋ Buat pola baru</button>
     </section>
 
     <!-- Kategori -->
@@ -3917,7 +3920,7 @@
       </form>
     </div>
   </div>
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Kategori</h2></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Kategori</h2><button class="btn primary small-btn" type="button" id="btn-cat-add-head">＋ Kategori</button></div>
       <div class="cats-cols">
       <div class="card">
         <h3>Pengeluaran <span class="muted small" id="cat-count-expense"></span></h3>
@@ -3925,7 +3928,6 @@
         <div id="cat-default-expense" class="cat-list"></div>
         <p class="muted small">Buatan saya</p>
         <div id="cat-mine-expense" class="cat-list"></div>
-        <button class="add-row-btn" type="button" data-add-cat="expense">＋ Tambah kategori</button>
       </div>
       <div class="card">
         <h3>Pemasukan <span class="muted small" id="cat-count-income"></span></h3>
@@ -3933,12 +3935,11 @@
         <div id="cat-default-income" class="cat-list"></div>
         <p class="muted small">Buatan saya</p>
         <div id="cat-mine-income" class="cat-list"></div>
-        <button class="add-row-btn" type="button" data-add-cat="income">＋ Tambah kategori</button>
       </div>
       </div>
       <div class="hidden" id="cat-default"></div>
       <div class="hidden" id="cat-mine"></div>
-      <div class="card">
+      <div class="card form-collapsed">
         <h3 id="cat-form-title">Tambah kategori</h3>
         <form id="form-category">
           <input type="hidden" name="id">
@@ -3955,6 +3956,7 @@
           <p class="muted small">Ketuk chip kategori buatan sendiri untuk mengubah namanya.</p>
         </form>
       </div>
+      <button class="add-row-btn" type="button" id="cat-add-btn">＋ Tambah kategori</button>
     </section>
 
     <!-- Profil -->
@@ -4457,6 +4459,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v81</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4465,7 +4468,7 @@
             </span>
             <span class="material-symbols-outlined text-[20px] text-light-expense">chevron_right</span>
           </button>
-          <p class="muted">Menghapus akun akan menghapus seluruh dompet, kategori, dan transaksi Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p>
+          <p class="muted hidden" id="del-account-note">Menghapus akun akan menghapus seluruh dompet, kategori, dan transaksi Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p>
           <div id="del-account-box" class="hidden" style="margin-top:.8rem">
           <label>Kata sandi Anda (untuk memastikan ini benar Anda)
             <span class="pw-wrap"><input type="password" id="del-account-pw" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
@@ -4672,6 +4675,8 @@
       </div>
       <div class="sheet-grid">
         <button class="qa" data-nav="tx-form"><span class="qa-ic"><span class="material-symbols-outlined">edit_note</span></span>Catat transaksi</button>
+        <button class="qa" data-qa="income"><span class="qa-ic"><span class="material-symbols-outlined">south_west</span></span>Catat masuk</button>
+        <button class="qa" data-qa="expense"><span class="qa-ic"><span class="material-symbols-outlined">north_east</span></span>Catat keluar</button>
         <button class="qa" data-nav="tx"><span class="qa-ic"><span class="material-symbols-outlined">receipt_long</span></span>Transaksi</button>
         <button class="qa" data-nav="wallets"><span class="qa-ic"><span class="material-symbols-outlined">account_balance_wallet</span></span>Dompet</button>
         <button class="qa" data-nav="report"><span class="qa-ic"><span class="material-symbols-outlined">bar_chart</span></span>Laporan</button>
@@ -4762,7 +4767,7 @@
         <h3>Pindah Saldo</h3>
         <button class="sheet-x" type="button" data-close-sheet="transfer-sheet" aria-label="Tutup">✕</button>
       </div>
-      <div class="tr-seg" role="tablist" aria-label="Jenis transaksi">
+      <div class="tr-seg seg-glass" role="tablist" aria-label="Jenis transaksi"><span class="seg-bubble" aria-hidden="true"></span>
         <button type="button" data-trseg="expense">Keluar</button>
         <button type="button" data-trseg="income">Masuk</button>
         <button type="button" class="active" data-trseg="transfer">Pindah</button>
@@ -5022,6 +5027,6 @@
   </nav>
 </div>
 
-<script src="/app/app.js"></script>
+<script src="/app/app.js?v=81"></script>
 </body>
 </html>

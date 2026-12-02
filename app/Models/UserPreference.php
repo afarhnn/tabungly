@@ -14,7 +14,7 @@ class UserPreference extends Model
         'hidden_categories',
         'monthly_income', 'reminder_time', 'quiet_start', 'quiet_end',
         'notify_reminder', 'ai_scope_categories', 'ai_scope_wallets',
-        'theme', 'number_format', 'onboarded_at',
+        'theme', 'number_format', 'onboarded_at', 'notif_seen',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class UserPreference extends Model
             'ai_scope_categories' => 'array',
             'ai_scope_wallets' => 'array',
             'onboarded_at' => 'datetime',
+            'notif_seen' => 'array',
         ];
     }
 

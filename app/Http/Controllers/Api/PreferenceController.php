@@ -36,6 +36,8 @@ class PreferenceController extends Controller
             'theme' => ['sometimes', 'in:terang,gelap,sistem'],
             'number_format' => ['sometimes', 'in:penuh,ringkas'],
             'onboarded' => ['sometimes', 'boolean'],
+            'notif_seen' => ['sometimes', 'nullable', 'array'],
+            'notif_seen.*' => ['string', 'max:120'],
         ]);
 
         // Penanda onboarding diubah menjadi cap waktu (atau dikosongkan).

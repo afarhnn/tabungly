@@ -1423,23 +1423,24 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.16),
         0 16px 32px -10px rgba(13, 38, 32, 0.28); }
-.floating-nav-glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.36) 100%);
+.floating-nav-glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.16) 100%);
       backdrop-filter: blur(40px) saturate(240%);
       -webkit-backdrop-filter: blur(40px) saturate(240%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 1),
         inset 0 -1px 2px rgba(15, 93, 78, 0.10),
-        inset 0 -10px 18px rgba(182, 242, 215, 0.28),
+        inset 0 -10px 18px rgba(182, 242, 215, 0.38),
         inset 0 10px 18px rgba(255, 255, 255, 0.35),
         0 18px 38px -10px rgba(15, 23, 42, 0.22);
       touch-action: none;
       -webkit-touch-callout: none;
       -webkit-user-select: none;
       user-select: none; }
-.nav-add-glass { background: linear-gradient(145deg, rgba(15, 93, 78, 0.92) 0%, rgba(52, 168, 83, 0.85) 100%);
-      backdrop-filter: blur(20px) saturate(200%);
-      -webkit-backdrop-filter: blur(20px) saturate(200%);
+.floating-nav-glass .nav-btn { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.nav-add-glass { background: linear-gradient(145deg, rgba(15, 93, 78, 0.84) 0%, rgba(52, 168, 83, 0.72) 100%);
+      backdrop-filter: blur(8px) saturate(200%);
+      -webkit-backdrop-filter: blur(8px) saturate(200%);
       border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
@@ -1876,7 +1877,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 
 @media (max-width: 1023.98px) {
   /* Navbar: pil dan tombol + sama tinggi (60px), ikon + putih tegas */
-  .bottomnav { padding: 0 1rem calc(.6rem + env(safe-area-inset-bottom)); }
+  .bottomnav { padding: 0 .35rem calc(.6rem + env(safe-area-inset-bottom)); }
   .floating-nav-glass { height: 60px; }
   .bottomnav .nav-btn.add { width: 60px; height: 60px; color: #fff; }
   .bottomnav .nav-btn.add .material-symbols-outlined { font-size: 30px; color: #fff; }
@@ -1908,12 +1909,17 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
   .floating-nav-glass .nav-btn { position: relative; z-index: 1; }
   .bottomnav .nav-btn.active { background: transparent; border-color: transparent; box-shadow: none; }
 }
-.nav-bubble { position: absolute; top: 8px; bottom: 8px; left: 6px; width: 60px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(182, 242, 215, 0.55) 100%);
+.nav-bubble { position: absolute; top: 5px; bottom: 5px; left: 6px; width: 60px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(182, 242, 215, 0.42) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(15, 93, 78, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.12);
-  transition: left .3s cubic-bezier(.2, 0, 0, 1), width .3s cubic-bezier(.2, 0, 0, 1), transform .3s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
+  transition: left .3s cubic-bezier(.2, 0, 0, 1), width .3s cubic-bezier(.2, 0, 0, 1), transform .3s cubic-bezier(.2, 0, 0, 1), scale .25s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
   pointer-events: none; opacity: 0; }
+.floating-nav-glass .nav-btn { transition: transform .18s ease; }
+.floating-nav-glass .nav-btn.mag { transform: scale(1.12); }
+.bottomnav .nav-btn span.nav-ic { font-size: 18px; }
+.bottomnav .nav-btn span.nav-label { font-size: 10px; }
+.floating-nav-glass.dragging .nav-bubble { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(15, 93, 78, 0.12), 0 12px 26px -6px rgba(15, 23, 42, 0.28); }
 
 /* ===== Desain Web v1 (Stitch) — Shell: token, sidebar, topbar ===== */
 @media (min-width: 1024px) {
@@ -2780,4 +2786,477 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: var(--rin
 @media (pointer: coarse) and (min-width: 1024px) {
   .wallet-dot { position: relative; }
   .wallet-dot::after { content: ''; position: absolute; inset: -16px -6px; }
+}
+
+/* ===== Optimasi kaca HP (v52, persetujuan Sir 1 Des 2026) =====
+   Blur hidup hanya dipertahankan pada elemen yang benar-benar melayang
+   di atas konten bergerak: pil navbar (radius diturunkan 40 -> 20),
+   tombol +, topbar, sheet, dan modal. Kartu yang duduk di atas latar
+   polos tampilannya identik tanpa blur - latar polos yang diburamkan
+   hasilnya tetap polos - jadi blur-nya dimatikan demi kelancaran HP. */
+@media (max-width: 1023.98px) {
+  .fitur-card, .fitur-ic, .liquid-glass-card, .liquid-glass-pill,
+  .liquid-glass-primary, .day-group, .wd-awal, .goal-item,
+  #rec-list .bill-row,
+  #view-home .card, #view-report .card, #view-ai .card, #view-rekap .card,
+  #view-goals .card, #view-goal-detail .card, #view-recurring .card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .floating-nav-glass {
+    backdrop-filter: blur(8px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(200%) !important;
+  }
+}
+
+/* ===== Sheet Catat & Pindah terpadu (v53, permintaan Sir 1 Des 2026) =====
+   Satu geometri untuk panel Catat dan sheet Pindah Saldo: tinggi tetap
+   92dvh, padding sisi sama, radius sama, baris judul + tombol X yang sama,
+   dan tab Keluar/Masuk/Pindah memakai komponen seg-glass yang sama persis
+   karakternya dengan navbar (rel kaca mint, gelembung kaca yang bisa
+   digeser dan membesar saat digeser). */
+@media (max-width: 1023.98px) {
+  #view-tx-form.panel-view { height: 92dvh; max-height: 92dvh; }
+  #view-tx-form.panel-view > .card {
+    background: #fff;
+    height: 100%; max-height: none; display: flex; flex-direction: column;
+    border-radius: 26px 26px 0 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+  #view-tx-form #form-tx { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #transfer-sheet .sheet {
+    height: 92dvh; max-height: 92dvh; display: flex; flex-direction: column;
+    border-radius: 26px 26px 0 0; padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+  #transfer-sheet .sheet::before {
+    content: ''; display: block; flex: none; width: 40px; height: 4px;
+    border-radius: 999px; background: #DCE9E0; margin: 2px auto 8px;
+  }
+  #transfer-sheet #form-transfer { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #transfer-sheet .sheet-head { flex: none; align-items: center; margin-bottom: 0; min-height: 40px; }
+  #transfer-sheet .sheet-head h3 { font-family: 'Poppins', sans-serif; font-size: 20px; line-height: 24px; font-weight: 700; margin: 0; }
+  #tx-close {
+    margin-right: 0; background: #fff; border: 1px solid var(--line); color: var(--muted);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, .10); flex: none;
+    width: 48px; height: 48px;
+  }
+  #tx-form-title { margin: 0; font-size: 20px; line-height: 24px; }
+  #transfer-sheet .sheet-x {
+    width: 48px; height: 48px; background: #fff; border: 1px solid var(--line); color: var(--muted);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, .10); font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  /* --- komponen tab kaca bersama --- */
+  .seg-glass {
+    position: relative; flex: none; margin: 10px 0 14px;
+    background: linear-gradient(180deg, rgba(182, 242, 215, .50), rgba(182, 242, 215, .30));
+    border: 1px solid rgba(15, 93, 78, .10); border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -8px 14px rgba(182, 242, 215, .28);
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .seg-glass > button {
+    position: relative; z-index: 1; background: transparent !important; border: 0 !important;
+    box-shadow: none !important; color: var(--muted) !important; font-weight: 600;
+    border-radius: 999px; min-height: 40px; transition: transform .18s ease;
+  }
+  .seg-glass > button.active { color: var(--green) !important; font-weight: 700; }
+  .seg-glass > button.mag { transform: scale(1.1); }
+  .seg-bubble {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: 100px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .95) 0%, rgba(182, 242, 215, .55) 100%);
+    border: 1px solid rgba(255, 255, 255, .95);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 2px rgba(15, 93, 78, .10), 0 4px 12px -2px rgba(15, 23, 42, .14);
+    transition: left .32s cubic-bezier(.2, 0, 0, 1), width .32s cubic-bezier(.2, 0, 0, 1),
+      transform .32s cubic-bezier(.2, 0, 0, 1), scale .25s cubic-bezier(.2, 0, 0, 1), opacity .2s;
+    pointer-events: none; opacity: 0; z-index: 0;
+  }
+  /* --- perapian isi formulir --- */
+  #form-tx [class*="grid-cols-[1fr_auto]"] { grid-template-columns: 1fr 1fr !important; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] > label { width: 100%; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] input[type="date"] { flex: 1 1 auto; width: auto; min-width: 0; }
+  #tx-cats { gap: 8px; }
+  #tx-cats .cat-chip { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; }
+  #form-transfer .tr-field { padding: 12px 16px; border-radius: 20px; }
+  #form-transfer .tr-ic { width: 44px; height: 44px; font-size: 22px; }
+  #form-transfer .tr-swap { width: 40px; height: 40px; margin: -8px auto; border-color: #C9D8D1; }
+  #form-tx .btn.primary, #form-transfer .btn.primary { min-height: 52px; border-radius: 999px; }
+  #form-tx .btn.ghost:not(.tr-swap), #form-transfer .btn.ghost:not(.tr-swap) {
+    border: 1px solid #C9D8D1; background: #fff; color: var(--green);
+    border-radius: 999px; min-height: 48px; font-weight: 600;
+  }
+}
+
+/* ===== Perapian menyeluruh v54 (permintaan Sir 2 Des 2026) ===== */
+@media (max-width: 1023.98px) {
+  /* Detail dompet: tombol kembali bulat sempurna, ikon pas di tengah */
+  #view-wallet-detail .wd-back { width: 48px; height: 48px; min-height: 48px; font-size: 0; }
+  #view-wallet-detail .wd-back::before {
+    content: 'arrow_back'; font-family: 'Material Symbols Outlined'; font-size: 22px;
+    line-height: 1; color: var(--green);
+  }
+  /* Ubah: pil dengan efek kaca air */
+  #wd-edit {
+    border-radius: 999px !important; min-height: 44px; padding: 0 18px !important;
+    font-weight: 700; color: var(--green) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(182, 242, 215, .48)) !important;
+    border: 1px solid rgba(255, 255, 255, .95) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -8px 12px rgba(182, 242, 215, .45), 0 6px 14px -6px rgba(15, 93, 78, .25);
+  }
+  /* Jarak Pindah Saldo dengan zona Hapus dompet */
+  #view-wallet-detail .danger-zone { margin-top: 20px; }
+  /* Kartu filter Transaksi: isi sejajar kanan-kiri di dalam kartu */
+  .tx-filters.stitch-filters { padding: 16px; }
+  .tx-filters .tx-main-row > select { flex: 1 1 0; min-width: 0; }
+  .tx-filters .tx-secondary > select, .tx-filters .tx-secondary > input { flex: 1 1 0; min-width: 0; }
+  #tx-search { min-height: 48px; }
+  .tx-filters select, .tx-filters input[type="month"], .tx-filters input[type="date"] { min-height: 48px; }
+  .tx-more-toggle { padding-left: 0; padding-right: 0; }
+  /* Form Catat: pil Dompet & Tanggal sama ukuran persis */
+  #form-tx [class*="grid-cols-[1fr_auto]"] { align-items: stretch; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] > select, #form-tx [class*="grid-cols-[1fr_auto]"] > label { margin: 0; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] > select { height: 52px; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] > label { height: 52px; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] input[type="date"] { height: 100%; }
+  /* Tombol Simpan / Pindahkan menempel di bawah sheet di semua mode */
+  #view-tx-form #form-tx { display: flex; flex-direction: column; }
+  #view-tx-form #form-tx > * { flex: none; }
+  #view-tx-form #form-tx > .btn.primary { margin-top: auto; }
+  #view-tx-form #form-transfer { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #view-tx-form #form-transfer:not(.hidden) { display: flex; flex-direction: column; }
+  #view-tx-form #form-transfer > * { flex: none; }
+  #view-tx-form #form-transfer > .btn.primary { margin-top: auto; }
+}
+
+/* ===== Navbar memakai resep seg-glass (v55, permintaan Sir 2 Des 2026) =====
+   Rel pil navbar kini kaca mint seperti rel tab Keluar/Masuk/Pindah:
+   gradien mint tembus cahaya + sorotan atas + cahaya mint di bawah, dan
+   gelembung aktif memakai gradien putih-mint yang sama persis dengan
+   gelembung seg-glass. Mekanik geser tidak berubah. */
+@media (max-width: 1023.98px) {
+  .floating-nav-glass {
+    background: linear-gradient(180deg, rgba(182, 242, 215, .15), rgba(182, 242, 215, .06));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -8px 14px rgba(182, 242, 215, .28),
+      inset 0 10px 18px rgba(255, 255, 255, .30), 0 18px 36px -12px rgba(13, 38, 32, .35);
+  }
+  .nav-bubble {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .82) 0%, rgba(182, 242, 215, .34) 100%);
+  }
+  .bottomnav .nav-btn.active { color: var(--green); font-weight: 700; }
+}
+
+/* ===== Perbaikan pil tanggal + ikon transfer (v56, permintaan Sir 2 Des 2026) =====
+   Input tanggal mewarisi gaya input umum (latar mint --soft, padding besar,
+   min-height 48px) sehingga tampil sebagai kotak sendiri yang menimpa pil;
+   kini transparan penuh dan menyatu dengan pilnya. Ikon Dari/Ke dipaksa
+   tepat di tengah lingkarannya. */
+@media (max-width: 1023.98px) {
+  #form-tx [class*="grid-cols-[1fr_auto]"] > label { overflow: hidden; }
+  #form-tx [class*="grid-cols-[1fr_auto]"] input[type="date"] {
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    padding: 0; margin: 0; min-height: 0; height: 100%;
+  }
+  #form-transfer .tr-ic {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    font-size: 22px !important; transform: none; overflow: hidden;
+  }
+}
+
+/* ===== Kaca statis berwarna (v57, permintaan Sir 2 Des 2026) =====
+   Menjawab keluhan Sir: setelah blur dimatikan (v52) kartu terlihat
+   putih polos menyatu dengan latar. Kini rasa kaca air dikembalikan
+   LEWAT WARNA, tanpa blur hidup tambahan (tetap ringan di HP): kartu
+   memakai gradien putih -> mint yang tembus cahaya, tepi specular,
+   cahaya mint di sisi bawah, dan bayangan bertinta hijau; latar
+   halaman diberi ambient hijau lembut agar kaca punya kontras. */
+@media (max-width: 1023.98px) {
+  body {
+    background:
+      radial-gradient(90% 42% at 88% -6%, rgba(182, 242, 215, .50), rgba(182, 242, 215, 0) 62%),
+      radial-gradient(75% 38% at -14% 34%, rgba(52, 168, 83, .14), rgba(52, 168, 83, 0) 58%),
+      radial-gradient(80% 40% at 108% 78%, rgba(15, 93, 78, .10), rgba(15, 93, 78, 0) 60%),
+      linear-gradient(168deg, #FAFCF9 0%, #EDF6F0 52%, #E2F1E7 100%);
+    background-attachment: fixed;
+  }
+  .fitur-card, .liquid-glass-card, .liquid-glass-pill, .day-group, .wd-awal,
+  .goal-item, .ai-sec, #rec-list .bill-row,
+  #view-home .card, #view-report .card, #view-ai .card, #view-rekap .card,
+  #view-goals .card, #view-goal-detail .card, #view-recurring .card,
+  #view-tx .card, #view-profile .card, #view-wallet-detail .card,
+  #view-wallets .card:not(.wallet-liquid-glass) {
+    background: linear-gradient(165deg, rgba(255, 255, 255, .97) 0%, rgba(244, 251, 247, .94) 54%, rgba(220, 247, 233, .90) 100%);
+    border: 1px solid rgba(255, 255, 255, .95);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -12px 20px rgba(182, 242, 215, .16), 0 12px 28px -12px rgba(15, 93, 78, .16);
+  }
+  #view-home #home-recent-card, #view-home #home-quick-card, #view-home #home-bills-card,
+  #view-home #home-rekap-card, #view-home #home-goal-card, #view-home #home-cats-card {
+    background: linear-gradient(165deg, rgba(255, 255, 255, .97) 0%, rgba(244, 251, 247, .94) 54%, rgba(220, 247, 233, .90) 100%);
+    border: 1px solid rgba(255, 255, 255, .95);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -12px 20px rgba(182, 242, 215, .16), 0 12px 28px -12px rgba(15, 93, 78, .16);
+  }
+  /* Catatan zona bahaya: rata kanan-kiri, sejajar isi kartu */
+  #del-account-note { text-align: justify; line-height: 1.55; padding: 0 4px; margin-top: 12px; }
+}
+
+/* ===== Sapuan audit HP (v59, atas perintah Sir 2 Des 2026) =====
+   Temuan sapuan malam: beberapa target sentuh di bawah 44px pada
+   kondisi pointer kasar sungguhan (chip contoh Catat Cepat 36px,
+   baris legenda kategori 32px, segmen Berulang 39px, stepper
+   pengingat 40px, tombol kembali pil 40px) dan teks pilihan filter
+   Transaksi terpotong ("Semua dompe...", "Tanggal terbar..."). */
+@media (max-width: 1023.98px) {
+  #view-home .try-chip { min-height: 44px; }
+  #view-home .legend-row { min-height: 44px; }
+  #view-recurring .rec-seg button { min-height: 44px; }
+  #rec-remind-min, #rec-remind-plus { min-width: 44px; min-height: 44px; }
+  .wd-back { min-height: 44px; }
+  .tx-main-row > select { font-size: 13px; padding-left: 14px; padding-right: 18px; }
+}
+
+/* ===== Tombol + kaca hijau tembus cahaya (v66) =====
+   Aturan lama .bottomnav .nav-btn.add { background: #0F5D4E } (0,3,0)
+   selama ini mengalahkan gradien .nav-add-glass (0,1,0) sehingga
+   tombol + tampil hijau padat; kini gradien hijaunya yang menang:
+   tembus cahaya, blur 8px sama seperti rel navbar. */
+@media (max-width: 1023.98px) {
+  .bottomnav .nav-btn.add.nav-add-glass {
+    background: linear-gradient(145deg, rgba(15, 93, 78, 0.84) 0%, rgba(52, 168, 83, 0.72) 100%);
+  }
+}
+
+/* ===== Semua kartu membulat + pil Rekap diperpendek (v68, permintaan Sir 2 Des 2026) =====
+   Sensus terukur menemukan kartu Beranda (Catat Cepat, Tagihan, Rekap,
+   Target, Kategori), kepala Profil, dan zona bahaya beradius 0 - sudut
+   tajam. Kini semua kartu/kelompok dipaksa membulat 26px; baris legenda
+   Laporan 16px. Pil tren Rekap tidak lagi membungkus teks dan judul
+   Rekap Minggu Ini muat satu baris. */
+@media (max-width: 1023.98px) {
+  .card, .liquid-glass-card, .day-group, .goal-item, .bill-row, .ai-sec {
+    border-radius: 26px;
+  }
+  #view-report .legend-row-btn { border-radius: 16px; }
+  /* Bingkai luar kartu Beranda dikunci aturan lama .card.stitch (1,2,0)
+     beradius 0 - dikalahkan di sini pada level ID (2,0,0). */
+  #view-home #home-quick-card, #view-home #home-bills-card, #view-home #home-rekap-card,
+  #view-home #home-goal-card, #view-home #home-cats-card { border-radius: 26px; }
+  #view-profile .card.profile-head, #view-profile .card.danger-zone { border-radius: 26px; }
+  #home-rekap-card header h3 { white-space: nowrap; }
+  #home-rekap-card #rekap-card-trend { white-space: nowrap; flex: none; }
+}
+
+/* ===== Perbaikan paket Sir 2 Des siang (v69) =====
+   Nominal pengeluaran di Transaksi Terakhir kini merah seperti daftar
+   Transaksi; kunci gulir badan saat panel terbuka; rantai gulir
+   berhenti di panel Catat. */
+.amt-expense { color: var(--expense); }
+body.panel-open { overflow: hidden; }
+@media (max-width: 1023.98px) {
+  /* Catat Cepat: isian putih bertepi jelas (terpisah dari latar kartu),
+     tinggi 52 sama dengan tombol kirim yang kini bulat sempurna. */
+  #home-quick-card #form-quick #quick-text {
+    height: 52px; min-height: 52px; background: #FFFFFF; margin: 0;
+    border: 1.5px solid #C9D8D1; border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(13, 38, 32, .05);
+  }
+  #form-quick button[type="submit"] {
+    width: 52px; height: 52px; min-width: 52px; min-height: 52px;
+    border-radius: 50%; flex: none;
+  }
+  /* Kartu Total Semua Dompet: bantalan dipulihkan (aturan lama
+     menyisakan 3px sehingga teks menempel ke tepi kiri). */
+  #view-wallets .card.total-card { padding: 20px 22px; }
+  /* Dropdown sekunder (Semua kategori / Semua jenis) sejajar ukuran
+     huruf baris utama - sebelumnya 16px sehingga teks terpotong. */
+  .tx-filters .tx-secondary > select { font-size: 13px; padding-left: 14px; padding-right: 18px; }
+  /* Seretan di dalam panel tidak lagi merembes ke halaman belakang. */
+  #view-tx-form.panel-view, #view-tx-form .card, #view-tx-form form { overscroll-behavior: contain; }
+}
+
+/* ===== Kepala lengket + tombol tambah dasar (v70, permintaan Sir 2 Des 2026) =====
+   Kepala halaman Dompet & Transaksi tidak ikut tergulir (bilah kaca
+   lengket), tombol-tombol tambahnya diseragamkan, dan tombol atas
+   bersembunyi selama tombol tambah dasar di bawah terlihat. */
+#btn-wallet-add, #btn-catat-head { transition: opacity .18s ease, visibility .18s; }
+#btn-wallet-add.head-add-hidden, #btn-catat-head.head-add-hidden { opacity: 0; visibility: hidden; }
+@media (max-width: 1023.98px) {
+  #view-wallets .view-head, #view-tx .view-head {
+    position: sticky; top: 8px; z-index: 40;
+    margin-left: -6px; margin-right: -6px; padding: 8px 8px 8px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(244, 251, 247, .80));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: 20px;
+    box-shadow: 0 12px 26px -14px rgba(13, 38, 32, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  #view-wallets .view-head .btn.primary, #view-tx .view-head .btn.primary {
+    min-height: 48px; padding: 0 20px; border-radius: 999px;
+  }
+  #view-tx .add-row-btn { width: 100%; min-height: 64px; margin-top: 20px; }
+}
+
+/* ===== Ukuran tombol disamakan + kepala pas (v71, koreksi Sir 2 Des 2026) =====
+   Tombol dasar Dompet ternyata 54px (aturan 64px lamanya terjebak di
+   blok desktop) sedangkan Transaksi 64px - kini keduanya dikunci
+   64px dan membulat penuh. Kepala Transaksi membengkak karena judul
+   + hitungan transaksi membungkus dua baris sehingga tombolnya tidak
+   di tengah - kepala kini tinggi tetap 66px, judul satu baris. */
+@media (max-width: 1023.98px) {
+  #view-wallets .view-head, #view-tx .view-head { height: 66px; box-sizing: border-box; }
+  #view-wallets .view-head h2, #view-tx .view-head h2 {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; line-height: 1.2;
+  }
+  #view-wallets .view-head .btn, #view-tx .view-head .btn { border-radius: 999px; }
+  #view-tx .view-head .row-btns { margin-top: 0; }
+  #view-wallets .add-row-btn, #view-tx .add-row-btn {
+    height: 64px; min-height: 64px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; font-size: .95rem;
+  }
+}
+
+/* ===== Koreksi audit Luis + kepala lengket Target & Berulang (v72) =====
+   Semua tombol baris tambah (.add-row-btn) kini satu standar di semua
+   halaman HP: 64px, membulat penuh, teks di tengah. Tombol kembali
+   .wd-back disamakan 48x48 (sebelumnya 40x44, agak lonjong). Kepala
+   Target & Berulang ikut lengket seperti Dompet & Transaksi. */
+@media (max-width: 1023.98px) {
+  .add-row-btn {
+    height: 64px; min-height: 64px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; font-size: .95rem;
+  }
+  .wd-back { width: 48px; height: 48px; min-height: 48px; }
+  #view-goals .view-head, #view-recurring .view-head {
+    position: sticky; top: 8px; z-index: 40;
+    height: 66px; box-sizing: border-box;
+    margin-left: -6px; margin-right: -6px; padding: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(244, 251, 247, .80));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: 20px;
+    box-shadow: 0 12px 26px -14px rgba(13, 38, 32, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+}
+
+/* ===== Form tersembunyi Target & Berulang + tombol kepala (v73, permintaan Sir 2 Des 2026) =====
+   Form buat target/pola kini bersembunyi di balik tombolnya dan baru
+   muncul saat tombol diklik (kelas .form-collapsed, hanya berlaku di
+   HP); tombol buat pindah ke paling bawah halaman; kepala Target &
+   Berulang mendapat tombol tambah dengan logika sembunyi/muncul yang
+   sama seperti Dompet & Transaksi. */
+#btn-goal-add-head, #btn-rec-add-head { transition: opacity .18s ease, visibility .18s; }
+#btn-goal-add-head.head-add-hidden, #btn-rec-add-head.head-add-hidden { opacity: 0; visibility: hidden; }
+@media (max-width: 1023.98px) {
+  .form-collapsed { display: none; }
+  #view-goals .view-head, #view-recurring .view-head { justify-content: flex-start; }
+  #view-goals .view-head .btn.primary, #view-recurring .view-head .btn.primary {
+    min-height: 48px; padding: 0 20px; border-radius: 999px; margin-left: auto;
+  }
+}
+
+/* ===== Perbaikan audit v74 (2 Des 2026) =====
+   Jaring pengaman: isian Saldo awal di form dompet selalu lebar penuh
+   (perilaku menyusut mengikuti teks dimatikan dari sisi JS di
+   moneyify - bidang ini isian formulir biasa, bukan isian sebaris). */
+@media (max-width: 1023.98px) {
+  #form-wallet [name="initial_balance"] { width: 100%; }
+}
+
+/* ===== Kepala lengket halaman detail (v75, permintaan Sir 2 Des 2026) =====
+   Kepala detail dompet (.wd-head) dan detail target (.gd-head) kini
+   memakai bilah kaca lengket yang sama seperti halaman daftar:
+   sticky 8px, tinggi 66px, judul satu baris, tombol Ubah 48px
+   membulat penuh dan pas di tengah. */
+@media (max-width: 1023.98px) {
+  #view-wallet-detail .view-head, #view-goal-detail .view-head {
+    position: sticky; top: 8px; z-index: 40;
+    height: 66px; box-sizing: border-box;
+    margin-left: -6px; margin-right: -6px; padding: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(244, 251, 247, .80));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: 20px;
+    box-shadow: 0 12px 26px -14px rgba(13, 38, 32, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  #view-wallet-detail .view-head h2, #view-goal-detail .view-head h2 {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; line-height: 1.2;
+  }
+  #view-wallet-detail .view-head .btn, #view-goal-detail .view-head .btn { border-radius: 999px; }
+  #view-wallet-detail #wd-edit, #view-goal-detail #gd-edit { min-height: 48px; padding: 0 20px; }
+}
+
+/* ===== Kepala lengket semua halaman bertombol kembali (v76, permintaan Sir 2 Des 2026) =====
+   Logika bilah kaca lengket yang sama kini berlaku umum: kepala
+   halaman mana pun yang punya tombol kembali (.view-back/.wd-back)
+   menjadi bilah lengket 66px - Analisis AI, Laporan, Rekap, Kategori,
+   Kirim Masukan, dan semua halaman Pengaturan. Kepala yang sudah
+   punya aturan khusus per halaman (Dompet, Transaksi, Target,
+   Berulang, kedua detail) nilainya sama dan tetap didahulukan. */
+@media (max-width: 1023.98px) {
+  .view-head:has(.view-back, .wd-back) {
+    position: sticky; top: 8px; z-index: 40;
+    height: 66px; box-sizing: border-box;
+    margin-left: -6px; margin-right: -6px; padding: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(244, 251, 247, .80));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .9); border-radius: 20px;
+    box-shadow: 0 12px 26px -14px rgba(13, 38, 32, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
+  .view-head:has(.view-back, .wd-back) h2 {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; line-height: 1.2;
+  }
+  .view-head:has(.view-back, .wd-back) .rk-title { flex: 1; min-width: 0; }
+  .view-head:has(.view-back, .wd-back) .view-back {
+    width: 48px; height: 48px; min-height: 48px; flex: none;
+  }
+  .view-head:has(.view-back, .wd-back) .btn { border-radius: 999px; }
+}
+
+/* ===== Kategori satu tombol tambah (v77, permintaan Sir 2 Des 2026) =====
+   Dua tombol tambah per kelompok (Pengeluaran/Pemasukan) dihapus -
+   tinggal satu di paling bawah halaman plus satu di kepala, dengan
+   logika sembunyi/muncul yang sama seperti halaman lain; form
+   tambah kategori bersembunyi di balik tombolnya. Arah kategori
+   dipilih dari isian Arah di dalam form. */
+#btn-cat-add-head { transition: opacity .18s ease, visibility .18s; }
+#btn-cat-add-head.head-add-hidden { opacity: 0; visibility: hidden; }
+@media (max-width: 1023.98px) {
+  #view-categories .view-head .btn.primary { min-height: 48px; padding: 0 20px; border-radius: 999px; }
+}
+
+/* ===== Temuan audit v78 (2 Des 2026) =====
+   Dua target sentuh di bawah standar yang tersisa dari sapuan audit
+   menyeluruh: tautan "Lihat semua" di kartu Transaksi Terakhir
+   (95x20px) dan tombol Lihat kata sandi (.pw-eye, 48x24px - area
+   sentuhnya diperluas tanpa mengubah tampilan, pola yang sama
+   seperti titik carousel dulu). */
+@media (max-width: 1023.98px) {
+  #home-recent-card .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+}
+.pw-eye::after { content: ''; position: absolute; inset: -10px -4px; }
+
+/* ===== Lencana lonceng v80 (2 Des 2026) =====
+   Ketiga lencana (lonceng hero, lonceng topbar lengket, lonceng web)
+   kini pil angka, bukan titik: mint berteks hutan di atas permukaan
+   gelap, merah berteks putih di topbar web yang terang. */
+#bell-badge, #bell-badge-desk, #bell-badge-top {
+  width: auto; min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px; font-size: .66rem; font-weight: 700; line-height: 1;
+  align-items: center; justify-content: center;
+}
+#bell-badge:not(.hidden), #bell-badge-desk:not(.hidden), #bell-badge-top:not(.hidden) { display: flex; }
+#bell-badge, #bell-badge-top { background: #B6F2D7; color: #0A3D33; }
+#bell-badge-desk { background: var(--red); color: #fff; }
+
+/* ===== Carousel kartu Beranda v81 (2 Des 2026) =====
+   Catat Cepat, Sisa Bulan Ini, Rekap, dan Target menjadi slide satu
+   rel geser: lebar penuh, tinggi seragam mengikuti slide tertinggi
+   yang tampil, titik navigator memanjang di posisi aktif seperti
+   carousel Dompet. */
+@media (max-width: 1023.98px) {
+  .home-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; scroll-padding-left: 2px; scrollbar-width: none; }
+  .home-carousel::-webkit-scrollbar { display: none; }
+  .home-carousel > .card, .home-carousel > .hero-sisa { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
+  .home-carousel > .hero-sisa { padding: 0; }
+  .home-carousel > * > article { height: 100%; box-sizing: border-box; }
+  #home-quick-card article { justify-content: center; }
+  .home-carousel-dots { display: flex; gap: 6px; justify-content: center; align-items: center; min-height: 6px; }
 }

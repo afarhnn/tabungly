@@ -209,14 +209,16 @@ document.addEventListener('submit', (e) => {
 
 
 const parseMoney = (v) => Number(String(v ?? '').replace(/\D/g, '')) || 0;
-function moneyify(input) {
+function moneyify(input, auto = true) {
   if (!input || input.dataset.money) return;
   input.dataset.money = '1';
   input.addEventListener('input', () => {
     const d = input.value.replace(/\D/g, '');
     input.value = d ? Number(d).toLocaleString('id-ID') : '';
-    input.size = Math.max(1, input.value.length || 1);
-    input.style.width = 'calc(' + Math.max(1, input.value.length || 1) + 'ch + 4px)';
+    if (auto) {
+      input.size = Math.max(1, input.value.length || 1);
+      input.style.width = 'calc(' + Math.max(1, input.value.length || 1) + 'ch + 4px)';
+    }
   });
 }
 const fmtMoneyInput = (n) => (Number(n) ? Number(n).toLocaleString('id-ID') : '');
@@ -309,6 +311,7 @@ function showApp(view) {
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   placeNavBubble();
+  placeSegBubbles();
   $$('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   const crumb = $('#crumb-view');
   if (crumb) crumb.textContent = view === 'home' ? 'Beranda' : 'Tabungly';
@@ -833,6 +836,39 @@ function renderHomeCarousel() {
   fillWalletMonths();
 }
 
+/* Carousel kartu Beranda (HP): Catat Cepat, Sisa Bulan Ini, Rekap
+   Minggu Ini, dan Target dalam satu rel geser dengan titik navigator
+   seperti carousel Dompet. Titik dibangun dari slide yang sedang
+   tampil saja (Rekap/Target bisa sembunyi mengikuti data & preferensi)
+   dan mengikuti posisi geseran. */
+function initHomeCarousel() {
+  const scroller = $('#home-carousel');
+  const dotsBox = $('#home-carousel-dots');
+  if (!scroller || !dotsBox) return;
+  const slides = [...scroller.children];
+  const visible = () => slides.filter(sl => !sl.classList.contains('hidden'));
+  function paintDots() {
+    const vis = visible();
+    if (!vis.length) { dotsBox.innerHTML = ''; return; }
+    const base = vis[0].offsetLeft;
+    const sl = scroller.scrollLeft;
+    let active = 0, best = Infinity;
+    vis.forEach((slEl, i) => {
+      const d = Math.abs((slEl.offsetLeft - base) - sl);
+      if (d < best) { best = d; active = i; }
+    });
+    dotsBox.innerHTML = vis.map((_, i) =>
+      `<span class="wallet-dot rounded-full transition-colors ${i === active ? 'w-5 h-1.5 bg-light-primary' : 'w-1.5 h-1.5 bg-light-outline-variant'}"></span>`).join('');
+  }
+  let ticking = false;
+  scroller.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; paintDots(); }); }
+  }, { passive: true });
+  slides.forEach(sl => new MutationObserver(paintDots).observe(sl, { attributes: true, attributeFilter: ['class'] }));
+  paintDots();
+}
+initHomeCarousel();
+
 /* Rel Dompet di Beranda web (desain): satu kartu dompet + pengalih 1/N. */
 function renderHomeWalletRail() {
   const hero = $('#home-wallet');
@@ -908,7 +944,7 @@ function renderRecentStitch(txs) {
           <span class="font-body text-body-md text-light-on-surface-variant">${sub}</span>
         </div>
       </div>
-      <span class="font-money text-money-sm tabular-nums ${isIn ? 'text-light-income' : 'text-light-on-surface'}">${amt}</span>
+      <span class="font-money text-money-sm tabular-nums ${isIn ? 'text-light-income' : isTr ? 'text-light-on-surface' : 'amt-expense'}">${amt}</span>
     </div>`;
   }).join('');
 }
@@ -958,13 +994,13 @@ async function loadHomeRekapCard() {
     const PILLCLS = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-label-md ';
     if (prevOut > 0) {
       const pct = Math.round((curOut - prevOut) / prevOut * 100);
-      if (pct > 0) { pill.className = PILLCLS + 'bg-light-expense-container text-light-on-expense-container'; icon.textContent = 'trending_up'; text.textContent = `Pengeluaran naik ${pct}%`; }
-      else if (pct < 0) { pill.className = PILLCLS + 'bg-light-income-container text-light-on-income-container'; icon.textContent = 'trending_down'; text.textContent = `Pengeluaran turun ${Math.abs(pct)}%`; }
-      else { pill.className = PILLCLS + 'bg-light-primary-container text-light-on-primary-container'; icon.textContent = 'trending_flat'; text.textContent = 'Sama seperti minggu lalu'; }
+      if (pct > 0) { pill.className = PILLCLS + 'bg-light-expense-container text-light-on-expense-container'; icon.textContent = 'trending_up'; text.textContent = `Naik ${pct}%`; }
+      else if (pct < 0) { pill.className = PILLCLS + 'bg-light-income-container text-light-on-income-container'; icon.textContent = 'trending_down'; text.textContent = `Turun ${Math.abs(pct)}%`; }
+      else { pill.className = PILLCLS + 'bg-light-primary-container text-light-on-primary-container'; icon.textContent = 'trending_flat'; text.textContent = 'Tetap sama'; }
     } else {
       pill.className = PILLCLS + 'bg-light-primary-container text-light-on-primary-container';
       icon.textContent = 'trending_flat';
-      text.textContent = 'Minggu pertama tercatat';
+      text.textContent = 'Minggu pertama';
     }
     $('#rekap-card-in').textContent = '+' + fmtRingkas(sumType(cur.data, 'income'));
     $('#rekap-card-out').textContent = '−' + fmtRingkas(curOut);
@@ -1300,16 +1336,174 @@ function renderTxCatChips() {
 
 $('#tx-parse-focus')?.addEventListener('click', () => $('#form-tx').amount.focus());
 $('#tx-close')?.addEventListener('click', () => showApp(state.deskUnder || 'home'));
+
+// Seret panel Catat untuk menutupnya, seperti sheet bawaan aplikasi
+// lain (permintaan Sir 2 Des 2026). Panel MENGIKUTI JARI dua arah -
+// turun dan naik lagi - selama diseret dari gagang, baris judul, atau
+// rel tab (khusus seretan vertikal; seretan horizontal tetap milik
+// penggeser tab). Saat dilepas panel hanya menutup bila sudah
+// terseret jauh (> 60% tingginya), selain itu memantul balik.
+(() => {
+  const panel = document.getElementById('view-tx-form');
+  if (!panel) return;
+  const card = panel.querySelector(':scope > .card');
+  const backdrop = document.getElementById('panel-backdrop');
+  const handle = panel.querySelector('.sheet-handle');
+  const headRow = document.getElementById('tx-close')?.closest('div');
+  const segTrack = panel.querySelector('.seg-glass');
+  if (!card) return;
+  const zones = [
+    { el: handle, viaSeg: false },
+    { el: headRow, viaSeg: false },
+    { el: segTrack, viaSeg: true },
+    { el: card, form: true },
+    { el: panel, self: true },
+  ].filter(z => z.el);
+  if (!zones.length) return;
+  zones.forEach(z => { if (!z.self && !z.form) z.el.style.touchAction = 'none'; });
+  let drag = null;
+  let touchUntil = 0;
+  const setY = (y) => {
+    panel.style.transition = 'none';
+    panel.style.transform = y ? 'translateY(' + y + 'px)' : '';
+    if (backdrop && drag) backdrop.style.opacity = String(Math.max(0, 1 - y / (drag.sheetH * 1.3)));
+  };
+  const clearY = () => {
+    panel.style.transition = ''; panel.style.transform = ''; panel.style.willChange = '';
+    if (backdrop) backdrop.style.opacity = '';
+  };
+  const finish = () => {
+    if (!drag) return;
+    const dy = drag.pending ? 0 : drag.dy;
+    const sheetH = drag.sheetH;
+    if (drag.raf) cancelAnimationFrame(drag.raf);
+    drag = null;
+    if (dy > sheetH * 0.6) {
+      panel.style.transition = 'transform .22s cubic-bezier(.3, 0, 1, 1)';
+      panel.style.transform = 'translateY(105%)';
+      setTimeout(() => { showApp(state.deskUnder || 'home'); clearY(); }, 215);
+    } else {
+      panel.style.transition = 'transform .24s cubic-bezier(.2, 0, 0, 1)';
+      panel.style.transform = '';
+      if (backdrop) backdrop.style.opacity = '';
+      setTimeout(clearY, 250);
+    }
+  };
+  const start = (x, y, id, zone, el, target) => {
+    if (drag) return;
+    if (!window.matchMedia('(max-width: 1023.98px)').matches) return;
+    if (panel.classList.contains('hidden')) return;
+    if (zone.self && target !== panel) return;
+    if (zone.form) {
+      const sc = panel.querySelector('#form-tx:not(.hidden), #form-transfer:not(.hidden)');
+      if (sc && sc.scrollTop > 0) return;
+    } else if (card.scrollTop > 0) return;
+    // Kelas .enter membawa animasi fadeUp ber-fill "both" yang menahan
+    // transform di "none" selamanya - panel tidak akan pernah bergerak
+    // mengikuti jari selama kelas ini terpasang. Animasinya sudah lama
+    // selesai saat pengguna menyeret, jadi aman dilepas di sini;
+    // showApp memasangnya lagi saat panel dibuka kembali.
+    panel.classList.remove('enter');
+    panel.style.willChange = 'transform';
+    drag = { id, startX: x, startY: y, dy: 0, sheetH: card.offsetHeight || 600, pending: !!(zone.viaSeg || zone.form), form: !!zone.form, el, raf: 0 };
+  };
+  const move = (x, y, ev) => {
+    if (!drag) return;
+    const dx = x - drag.startX;
+    const dy = y - drag.startY;
+    if (drag.form && drag.pending && dy > 2 && ev.cancelable) ev.preventDefault();
+    if (drag.pending) {
+      if (dy > 8 && dy > Math.abs(dx) * 1.2) drag.pending = false;
+      else if (drag.form && dy < -8) { drag = null; return; }
+      else if (Math.abs(dx) > 8) { drag = null; return; }
+      else return;
+    }
+    if (dy > 4 && ev.cancelable) ev.preventDefault();
+    drag.dy = Math.min(Math.max(0, dy), drag.sheetH);
+    if (!drag.raf) drag.raf = requestAnimationFrame(() => { if (drag) { drag.raf = 0; setY(drag.dy); } });
+    if (drag.el && drag.id !== 'touch' && ev.pointerId !== undefined) {
+      try { drag.el.setPointerCapture(ev.pointerId); } catch (_) {}
+    }
+  };
+  zones.forEach((z) => {
+    const el = z.el;
+    el.addEventListener('pointerdown', (e) => { if (Date.now() >= touchUntil) start(e.clientX, e.clientY, e.pointerId, z, el, e.target); });
+    el.addEventListener('pointermove', (e) => { if (drag && drag.id === e.pointerId) move(e.clientX, e.clientY, e); });
+    el.addEventListener('pointerup', (e) => { if (drag && drag.id === e.pointerId) finish(); });
+    el.addEventListener('pointercancel', (e) => { if (drag && drag.id === e.pointerId) finish(); });
+    // Jalur sentuh selalu mengambil alih: pada zona tanpa
+    // touch-action none (isi kartu), peramban membatalkan jalur
+    // pointer untuk menggulir, jadi seretan pointer yang baru lahir
+    // (dy masih 0) diganti seretan sentuh di sini.
+    el.addEventListener('touchstart', (e) => { touchUntil = Date.now() + 700; if (e.touches.length === 1) { if (drag && drag.id !== 'touch') { if (drag.raf) cancelAnimationFrame(drag.raf); drag = null; } start(e.touches[0].clientX, e.touches[0].clientY, 'touch', z, el, e.target); } }, { passive: true });
+    el.addEventListener('touchmove', (e) => { if (drag && drag.id === 'touch') move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    el.addEventListener('touchend', () => { if (drag && drag.id === 'touch') finish(); });
+    el.addEventListener('touchcancel', () => { if (drag && drag.id === 'touch') finish(); });
+  });
+})();
+
+// Kunci gulir halaman belakang selama panel Catat yang melayang
+// terbuka - tanpa ini halaman di belakang ikut bergeser saat pengguna
+// menyeret area kosong panel (permintaan Sir). Halaman detail dompet
+// dan detail target TIDAK ikut dikunci: keduanya halaman biasa yang
+// isinya harus bisa digulir (kunci lama membekukan keduanya - bug
+// yang ditemukan Sir 2 Des 2026).
+(() => {
+  const ids = ['view-tx-form'];
+  const sync = () => {
+    const open = ids.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+    document.body.classList.toggle('panel-open', open);
+  };
+  const obs = new MutationObserver(sync);
+  ids.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+  sync();
+})();
+
+// Tombol tambah di kepala halaman (Dompet & Transaksi) hanya muncul
+// saat tombol tambah utama di dasar halaman sedang tidak terlihat;
+// selama tombol dasar terlihat, tombol atas disembunyikan
+// (permintaan Sir 2 Des 2026).
+(() => {
+  const pairs = [
+    ['btn-wallet-add-bottom', 'btn-wallet-add'],
+    ['btn-catat-bottom', 'btn-catat-head'],
+    ['goal-add-btn', 'btn-goal-add-head'],
+    ['rec-add-btn', 'btn-rec-add-head'],
+    ['cat-add-btn', 'btn-cat-add-head'],
+  ];
+  const headOf = new Map();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      const head = headOf.get(en.target);
+      if (head) head.classList.toggle('head-add-hidden', en.isIntersecting);
+    });
+  }, { threshold: 0.05 });
+  pairs.forEach(([bottomId, headId]) => {
+    const bottom = document.getElementById(bottomId);
+    const head = document.getElementById(headId);
+    if (bottom && head) { headOf.set(bottom, head); io.observe(bottom); }
+  });
+})();
 function setTxType(type) {
-  // Segmen "Pindah" membuka sheet Pindah Saldo (mode ketiga pada desain).
+  // Segmen "Pindah": di HP menjadi mode di dalam sheet Catat yang sama
+  // (isian berganti di tempat, tanpa keluar halaman); di desktop membuka
+  // sheet Pindah Saldo seperti sebelumnya.
   if (type === 'transfer') {
+    if (inPanelTransfer()) { activateTransfer(); return; }
     $$('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === state.txType));
     openTransfer();
     return;
   }
   state.txType = type;
   $$('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  const tfIn = document.querySelector('#view-tx-form #form-transfer');
+  if (tfIn && !tfIn.classList.contains('hidden')) {
+    tfIn.classList.add('hidden');
+    $('#form-tx').classList.remove('hidden');
+    $('#tx-form-title').textContent = state.editingTx ? 'Ubah Transaksi' : 'Catat Transaksi';
+  }
   fillTxSelects();
+  placeSegBubbles();
 }
 $$('.seg-btn').forEach(b => b.addEventListener('click', () => setTxType(b.dataset.type)));
 
@@ -1512,6 +1706,7 @@ function openWalletSheet(wallet) {
 function closeWalletSheet() { $('#wallet-sheet').classList.add('hidden'); }
 
 $('#btn-wallet-add')?.addEventListener('click', () => openWalletSheet(null));
+$('#btn-wallet-add-bottom')?.addEventListener('click', () => openWalletSheet(null));
 
 $('#form-wallet').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1588,22 +1783,9 @@ $('#wd-edit')?.addEventListener('click', () => {
   if (w) openWalletSheet(w);
 });
 $('#wd-transfer')?.addEventListener('click', () => openTransfer(state.walletDetailId));
-$('#wd-delete')?.addEventListener('click', async () => {
-  const w = state.wallets.find(x => x.id === state.walletDetailId);
-  if (!w) return;
-  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompetmu.'))) return;
-  try {
-    await api('/wallets/' + w.id, { method: 'DELETE' });
-    state.walletDetailId = null;
-    await loadWallets();
-    showApp('wallets');
-    toast('Dompet dihapus.');
-  } catch (err) { toast(err.message); }
-});
-
 /* ================= Pindah saldo ================= */
-function openTransfer(fromId) {
-  if (state.wallets.length < 2) { toast('Butuh minimal 2 dompet untuk pindah saldo.'); return; }
+function inPanelTransfer() { return !!document.querySelector('#view-tx-form #form-transfer'); }
+function fillTransferForm(fromId) {
   const opts = (sel) => state.wallets.map(w =>
     `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.name)} (${fmtRp(w.balance)})</option>`).join('');
   const from = fromId || state.wallets[0].id;
@@ -1616,9 +1798,34 @@ function openTransfer(fromId) {
   $('#tr-to').value = to;
   formError(form, '');
   syncTransferIcons();
+}
+/* Mode Pindah di dalam sheet Catat (HP): hanya isian yang berganti. */
+function activateTransfer(fromId) {
+  if (state.wallets.length < 2) { toast('Butuh minimal 2 dompet untuk pindah saldo.'); return; }
+  state.txType = 'transfer';
+  $$('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === 'transfer'));
+  fillTransferForm(fromId);
+  $('#form-tx').classList.add('hidden');
+  $('#form-transfer').classList.remove('hidden');
+  $('#tx-form-title').textContent = 'Pindah Saldo';
+  placeSegBubbles();
+}
+function openTransfer(fromId) {
+  if (state.wallets.length < 2) { toast('Butuh minimal 2 dompet untuk pindah saldo.'); return; }
+  if (inPanelTransfer()) {
+    if (state.view !== 'tx-form') showApp('tx-form');
+    activateTransfer(fromId);
+    return;
+  }
+  fillTransferForm(fromId);
   $('#transfer-sheet').classList.remove('hidden');
+  requestAnimationFrame(() => placeSegBubbles());
 }
 function closeTransfer() { $('#transfer-sheet').classList.add('hidden'); }
+function closeTransferFlow() {
+  if (inPanelTransfer()) { showApp(state.deskUnder || 'home'); return; }
+  closeTransfer();
+}
 $$('[data-trseg]').forEach(btn => btn.addEventListener('click', () => {
   const t = btn.dataset.trseg;
   if (t === 'transfer') return;
@@ -1658,7 +1865,7 @@ $('#form-transfer')?.addEventListener('submit', async (e) => {
   setBusy(form, true, 'Memindahkan…');
   try {
     const res = await api('/transfers', { method: 'POST', body: payload });
-    closeTransfer();
+    closeTransferFlow();
     await loadWallets();
     renderWallets();
     if (state.walletDetailId) fillWalletDetail();
@@ -1684,6 +1891,92 @@ $$('[data-close-sheet]').forEach(btn => btn.addEventListener('click', () => {
   const el = document.getElementById(id);
   el?.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
 });
+
+/* Geser ke bawah untuk menutup sheet (Dompet, Setor, Avatar, Semua
+   Fitur) - perilaku yang sama seperti panel Catat: sheet mengikuti
+   jari dua arah, latar memudar mengikuti jauhnya seretan, menutup
+   hanya bila dilepas sesudah terseret lebih dari 60% tingginya.
+   Hanya di HP, hanya saat isi sheet sedang di paling atas, dan tidak
+   pernah mulai dari isian formulir. Animasi sheetUp dimatikan saat
+   seretan mulai (fill both-nya menahan transform, pelajaran v63). */
+(() => {
+  const IDS = ['wallet-sheet', 'goal-deposit-card', 'avatar-sheet', 'sheet-overlay'];
+  let suppressUntil = 0;
+  document.addEventListener('click', (e) => {
+    if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  IDS.forEach(id => {
+    const overlay = document.getElementById(id);
+    const sheet = overlay?.querySelector('.sheet');
+    if (!overlay || !sheet) return;
+    let drag = null, touchUntil = 0;
+    function start(x, y, pid, target) {
+      if (window.innerWidth > 1023.98) return;
+      if (overlay.classList.contains('hidden')) return;
+      if (sheet.scrollTop > 0) return;
+      if (target.closest('input, select, textarea, [contenteditable]')) return;
+      const m = getComputedStyle(overlay).backgroundColor.match(/[\d.]+/g);
+      drag = { id: pid, startY: y, startX: x, dy: 0, engaged: false,
+               base: m ? m.map(Number) : [11, 36, 32, 0.48], h: sheet.offsetHeight };
+    }
+    function move(x, y, ev) {
+      if (!drag) return;
+      const dy = y - drag.startY, dx = x - drag.startX;
+      if (!drag.engaged) {
+        if (dy > 8 && dy > Math.abs(dx) * 1.2) {
+          drag.engaged = true;
+          sheet.style.animation = 'none';
+          sheet.style.willChange = 'transform';
+        } else { if (dy < -8 || Math.abs(dx) > 10) drag = null; return; }
+      }
+      if (sheet.scrollTop > 0) { settle(false); return; }
+      drag.dy = Math.max(0, dy);
+      sheet.style.transform = `translateY(${drag.dy}px)`;
+      const b = drag.base;
+      overlay.style.backgroundColor = `rgba(${b[0]}, ${b[1]}, ${b[2]}, ${Math.max(0, (b[3] ?? 0.48) * (1 - drag.dy / (drag.h * 1.3)))})`;
+      if (ev && ev.cancelable) ev.preventDefault();
+    }
+    function cleanup() {
+      sheet.style.transform = ''; sheet.style.transition = ''; sheet.style.animation = '';
+      sheet.style.willChange = ''; overlay.style.backgroundColor = '';
+    }
+    function settle(close) {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.engaged) return;
+      if (close) { suppressUntil = Date.now() + 350;
+        sheet.style.transition = 'transform .22s ease-in';
+        sheet.style.transform = 'translateY(105%)';
+        setTimeout(() => { overlay.classList.add('hidden'); cleanup(); }, 230);
+      } else {
+        sheet.style.transition = 'transform .25s ease';
+        sheet.style.transform = 'translateY(0)';
+        overlay.style.backgroundColor = '';
+        setTimeout(cleanup, 260);
+      }
+    }
+    sheet.addEventListener('pointerdown', (e) => {
+      if (Date.now() < touchUntil) return;
+      start(e.clientX, e.clientY, e.pointerId, e.target);
+    });
+    sheet.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (drag.engaged && e.cancelable) e.preventDefault();
+      move(e.clientX, e.clientY, e);
+    });
+    sheet.addEventListener('pointerup', (e) => { if (drag && drag.id === e.pointerId) settle(drag.dy > drag.h * 0.6); });
+    sheet.addEventListener('pointercancel', (e) => { if (drag && drag.id === e.pointerId) settle(false); });
+    sheet.addEventListener('touchstart', (e) => {
+      touchUntil = Date.now() + 700;
+      if (e.touches.length !== 1) return;
+      if (drag && drag.id !== 'touch') drag = null;
+      start(e.touches[0].clientX, e.touches[0].clientY, 'touch', e.target);
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => { if (drag && drag.id === 'touch') move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    sheet.addEventListener('touchend', () => { if (drag && drag.id === 'touch') settle(drag.dy > drag.h * 0.6); });
+    sheet.addEventListener('touchcancel', () => { if (drag && drag.id === 'touch') settle(false); });
+  });
+})();
 
 /* ================= Kategori ================= */
 function renderCategories() {
@@ -1729,6 +2022,8 @@ function renderCategories() {
     form.type.value = cat.type;
     $('#cat-submit').textContent = 'Simpan perubahan';
     $('#cat-cancel-edit').classList.remove('hidden');
+    form.closest('.card')?.classList.remove('form-collapsed');
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     form.name.focus();
   }));
   $$('#view-categories [data-vis-cat]').forEach(btn => btn.addEventListener('click', async () => {
@@ -1763,25 +2058,39 @@ function resetCategoryForm() {
   form.id.value = '';
   $('#cat-submit').textContent = 'Tambah kategori';
   $('#cat-cancel-edit').classList.add('hidden');
+  form.closest('.card')?.classList.add('form-collapsed');
 }
 /* Tombol "＋ Tambah kategori" per bagian (desain web): arah terisi awal. */
 $('#goal-add-btn')?.addEventListener('click', () => {
+  const mauBuka = goalFormCardEl()?.classList.contains('form-collapsed');
+  $('#goal-cancel-edit').click();
+  if (!mauBuka) return;
+  goalFormCardEl()?.classList.remove('form-collapsed');
   const form = $('#form-goal');
   form.scrollIntoView({ behavior: 'smooth', block: 'center' });
   form.name.focus();
 });
 $('#rec-add-btn')?.addEventListener('click', () => {
+  const mauBuka = $('#form-recurring')?.closest('.card')?.classList.contains('form-collapsed');
+  $('#rec-cancel-edit').click();
+  if (!mauBuka) return;
+  $('#form-recurring')?.closest('.card')?.classList.remove('form-collapsed');
   const form = $('#form-recurring');
   form.scrollIntoView({ behavior: 'smooth', block: 'center' });
   form.note.focus();
 });
-$$('#view-categories [data-add-cat]').forEach(btn => btn.addEventListener('click', () => {
+$('#btn-goal-add-head')?.addEventListener('click', () => $('#goal-add-btn')?.click());
+$('#btn-rec-add-head')?.addEventListener('click', () => $('#rec-add-btn')?.click());
+$('#cat-add-btn')?.addEventListener('click', () => {
+  const mauBuka = $('#form-category')?.closest('.card')?.classList.contains('form-collapsed');
   resetCategoryForm();
+  if (!mauBuka) return;
+  $('#form-category')?.closest('.card')?.classList.remove('form-collapsed');
   const form = $('#form-category');
-  form.type.value = btn.dataset.addCat;
   form.scrollIntoView({ behavior: 'smooth', block: 'center' });
   form.name.focus();
-}));
+});
+$('#btn-cat-add-head')?.addEventListener('click', () => $('#cat-add-btn')?.click());
 $('#cat-cancel-edit').addEventListener('click', resetCategoryForm);
 
 $('#form-category').addEventListener('submit', async (e) => {
@@ -2089,9 +2398,19 @@ function openTxFromDraft(draft) {
 
 /* ================= Mulai ================= */
 moneyify($('#form-tx').amount);
-moneyify($('#form-wallet').initial_balance);
+moneyify($('#form-wallet').initial_balance, false);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/app/sw.js').catch(() => {});
+  /* Saat service worker versi baru mengambil alih, muat ulang halaman
+     sekali saja agar kode terbaru langsung berjalan - tanpa ritual
+     tutup-buka manual. Bendera sesi mencegah putaran muat ulang. */
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swReloaded || sessionStorage.getItem('sw-reloaded')) return;
+    swReloaded = true;
+    try { sessionStorage.setItem('sw-reloaded', '1'); } catch (err) {}
+    location.reload();
+  });
 }
 
 (async function boot() {
@@ -2382,10 +2701,12 @@ $('#profile-export').addEventListener('click', async () => {
 });
 
 $('#btn-delete-account').addEventListener('click', () => {
+  $('#del-account-note')?.classList.remove('hidden');
   $('#del-account-box').classList.remove('hidden');
   $('#del-account-pw').focus();
 });
 $('#del-account-cancel').addEventListener('click', () => {
+  $('#del-account-note')?.classList.add('hidden');
   $('#del-account-box').classList.add('hidden');
   $('#del-account-pw').value = '';
   const dt = $('#del-account-text'); if (dt) dt.value = '';
@@ -2494,53 +2815,112 @@ $('#sheet-close')?.addEventListener('click', closeSheet);
 $('#sheet-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'sheet-overlay') closeSheet(); });
 
 (() => {
-  /* Seret gelembung kaca navbar (permintaan Sir): tekan item aktif lalu geser —
-     gelembung kacanya mengikuti jari, lepas di tetangga untuk berpindah. */
+  /* Seret gelembung kaca navbar: geser langsung tanpa menahan - gelembung
+     mengikuti jari, lepas di tetangga untuk berpindah. Dua jalur peristiwa
+     (sentuh + pointer) agar jalan di semua peramban; jalur sentuh dengan
+     preventDefault adalah yang paling andal di Firefox Android, yang
+     peristiwa pointernya kerap diambil alih gestur bawaan peramban. */
   const order = ['home', 'wallets', 'tx', 'profile'];
   const pill = $('.floating-nav-glass');
   if (!pill) return;
-  let drag = null, suppressClick = false;
-  pill.addEventListener('pointerdown', (e) => {
+  let drag = null, suppressClick = false, touchUntil = 0;
+  const getBubble = () => $('#nav-bubble');
+  const curBtn = () => (drag ? pill.querySelector(`[data-nav="${order[drag.cur]}"]`) : null);
+  function start(x) {
     const cur = order.indexOf(state.view);
-    if (cur < 0) return;
-    drag = { x0: e.clientX, cur, moved: false };
-  });
-  pill.addEventListener('pointermove', (e) => {
+    if (cur < 0) { drag = null; return; }
+    drag = { x0: x, cur, moved: false };
+  }
+  function move(x) {
     if (!drag) return;
-    const bubble = $('#nav-bubble');
-    const btn = pill.querySelector(`[data-nav="${order[drag.cur]}"]`);
-    if (!bubble || !btn) return;
-    const dx = e.clientX - drag.x0;
+    const b = getBubble(), btn = curBtn();
+    if (!b || !btn) return;
+    const dx = x - drag.x0;
     if (Math.abs(dx) > 2 && !drag.moved) {
       drag.moved = true;
-      try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+      /* Efek kaca pembesar: gelembung membesar selama diseret */
+      pill.classList.add('dragging');
+      b.style.scale = '1.15';
     }
     if (!drag.moved) return;
-    const min = -(btn.offsetLeft - 8) + 4;
-    const max = pill.clientWidth - (btn.offsetLeft - 8) - (btn.offsetWidth + 16) - 4;
-    bubble.style.transition = 'none';
-    bubble.style.transform = `translateX(${Math.max(min, Math.min(max, dx))}px)`;
-  });
-  const endDrag = (e) => {
-    if (!drag) return;
-    const bubble = $('#nav-bubble');
-    const btn = pill.querySelector(`[data-nav="${order[drag.cur]}"]`);
-    const dx = e.clientX - drag.x0;
-    const wasDrag = drag.moved;
-    drag = null;
-    if (bubble) { bubble.style.transition = ''; bubble.style.transform = ''; }
-    if (!wasDrag || !btn) return;
-    suppressClick = true;
-    setTimeout(() => { suppressClick = false; }, 50);
+    /* Klem memperhitungkan gelembung yang membesar dari titik tengahnya:
+       tepi gelembung hasil pembesaran tidak boleh keluar dari latar pil
+       navbar, selalu sisa ruang 2px di tepi. */
+    const baseLeft = btn.offsetLeft - 1;
+    const restW = btn.offsetWidth + 2;
+    const effW = restW * 1.15;
+    const min = 2 - baseLeft + (effW - restW) / 2;
+    const max = pill.clientWidth - 2 - baseLeft - (restW + effW) / 2;
+    b.style.transition = 'none';
+    b.style.transform = `translateX(${Math.max(min, Math.min(max, dx))}px)`;
     const btns = pill.querySelectorAll('.nav-btn');
     const pitch = btns.length > 1 ? btns[1].offsetLeft - btns[0].offsetLeft : btn.offsetWidth;
-    const step = Math.round(dx / pitch);
-    const nxt = Math.max(0, Math.min(order.length - 1, order.indexOf(state.view) + step));
-    if (nxt !== order.indexOf(state.view)) showApp(order[nxt]);
+    const hov = Math.max(0, Math.min(order.length - 1, drag.cur + Math.round(dx / pitch)));
+    btns.forEach((el, i) => el.classList.toggle('mag', i === hov));
+  }
+  function end(x) {
+    if (!drag) return;
+    const btn = curBtn();
+    const dx = x - drag.x0;
+    const wasDrag = drag.moved;
+    const cur = drag.cur;
+    drag = null;
+    const b = getBubble();
+    pill.classList.remove('dragging');
+    pill.querySelectorAll('.nav-btn.mag').forEach((el) => el.classList.remove('mag'));
+    if (b) { b.style.transition = ''; b.style.transform = ''; b.style.scale = ''; }
+    if (!wasDrag || !btn) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 80);
+    const btns = pill.querySelectorAll('.nav-btn');
+    const pitch = btns.length > 1 ? btns[1].offsetLeft - btns[0].offsetLeft : btn.offsetWidth;
+    const adx = Math.abs(dx);
+    const step = adx > pitch * 0.35 ? Math.sign(dx) * Math.max(1, Math.round(adx / pitch)) : 0;
+    const nxt = Math.max(0, Math.min(order.length - 1, cur + step));
+    if (nxt !== cur) showApp(order[nxt]);
     else placeNavBubble();
-  };
-  pill.addEventListener('pointerup', endDrag);
-  pill.addEventListener('pointercancel', () => { drag = null; const b = $('#nav-bubble'); if (b) { b.style.transition = ''; b.style.transform = ''; } });
+  }
+  function cancel() {
+    drag = null;
+    pill.classList.remove('dragging');
+    pill.querySelectorAll('.nav-btn.mag').forEach((el) => el.classList.remove('mag'));
+    const b = getBubble();
+    if (b) { b.style.transition = ''; b.style.transform = ''; b.style.scale = ''; }
+  }
+  /* Jalur sentuh */
+  pill.addEventListener('touchstart', (e) => {
+    touchUntil = Date.now() + 700;
+    if (e.touches.length === 1) start(e.touches[0].clientX);
+  }, { passive: true });
+  pill.addEventListener('touchmove', (e) => {
+    if (!drag || !e.touches.length) return;
+    if (Math.abs(e.touches[0].clientX - drag.x0) > 2) e.preventDefault();
+    move(e.touches[0].clientX);
+  }, { passive: false });
+  pill.addEventListener('touchend', (e) => {
+    touchUntil = Date.now() + 700;
+    if (drag && e.changedTouches.length) end(e.changedTouches[0].clientX);
+  });
+  pill.addEventListener('touchcancel', cancel);
+  /* Jalur pointer */
+  pill.addEventListener('pointerdown', (e) => {
+    if (Date.now() < touchUntil) return;
+    start(e.clientX);
+  });
+  pill.addEventListener('pointermove', (e) => {
+    if (!drag || Date.now() < touchUntil) return;
+    const wasMoved = drag.moved;
+    move(e.clientX);
+    if (drag && drag.moved && !wasMoved) {
+      try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  pill.addEventListener('pointerup', (e) => {
+    if (Date.now() < touchUntil) return;
+    end(e.clientX);
+  });
+  pill.addEventListener('pointercancel', () => { if (Date.now() >= touchUntil) cancel(); });
+  pill.addEventListener('contextmenu', (e) => e.preventDefault());
   pill.addEventListener('click', (e) => {
     if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
   }, true);
@@ -2554,10 +2934,112 @@ function placeNavBubble() {
   const btn = pill.querySelector(`[data-nav="${state.view}"]`);
   if (!btn) { bubble.style.opacity = '0'; return; }
   bubble.style.opacity = '1';
-  bubble.style.left = (btn.offsetLeft - 8) + 'px';
-  bubble.style.width = (btn.offsetWidth + 16) + 'px';
+  bubble.style.left = (btn.offsetLeft - 1) + 'px';
+  bubble.style.width = (btn.offsetWidth + 2) + 'px';
 }
-window.addEventListener('resize', () => placeNavBubble());
+/* ===== Tab geser kaca (seg-glass): Catat + Pindah Saldo =====
+   Karakternya sama persis dengan navbar: gelembung kaca mengikuti jari,
+   membesar saat digeser (dengan ikon tab di bawahnya), lalu berhenti di
+   tab tujuan. Satu mesin dipakai bersama oleh segmen Catat dan segmen di
+   sheet Pindah Saldo. */
+const segTracks = [];
+let segSuppressUntil = 0;
+function placeSegBubbles() {
+  segTracks.forEach((st) => {
+    if (!st.track.offsetParent) return;
+    const active = st.btns.find((b) => b.classList.contains('active')) || st.btns[0];
+    st.bubble.style.opacity = '1';
+    st.bubble.style.left = active.offsetLeft + 'px';
+    st.bubble.style.width = active.offsetWidth + 'px';
+    st.bubble.style.transform = '';
+    st.bubble.style.scale = '';
+  });
+}
+document.addEventListener('click', (e) => {
+  if (Date.now() < segSuppressUntil && e.target.closest('.seg-glass')) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    segSuppressUntil = 0;
+  }
+}, true);
+function initSegGlass(track) {
+  const btns = [...track.querySelectorAll(':scope > button')];
+  const bubble = track.querySelector('.seg-bubble');
+  if (!btns.length || !bubble) return;
+  const st = { track, btns, bubble, dragging: false, moved: false, startX: 0, dx: 0, activeIdx: 0, touchUntil: 0 };
+  segTracks.push(st);
+  const pitchOf = () => (btns.length > 1 ? btns[1].offsetLeft - btns[0].offsetLeft : btns[0].offsetWidth);
+  function onStart(x) {
+    st.dragging = true; st.moved = false; st.startX = x; st.dx = 0;
+    st.activeIdx = Math.max(0, btns.findIndex((b) => b.classList.contains('active')));
+  }
+  function onMove(x, ev) {
+    if (!st.dragging) return;
+    st.dx = x - st.startX;
+    if (!st.moved && Math.abs(st.dx) > 2) {
+      st.moved = true;
+      bubble.style.scale = '1.12';
+    }
+    if (!st.moved) return;
+    if (ev) ev.preventDefault();
+    const active = btns[st.activeIdx];
+    const minT = 4 - active.offsetLeft;
+    const maxT = track.clientWidth - 4 - active.offsetWidth - active.offsetLeft;
+    const t = Math.max(minT, Math.min(maxT, st.dx));
+    bubble.style.transform = `translateX(${t}px)`;
+    const idx = Math.max(0, Math.min(btns.length - 1, st.activeIdx + Math.round(t / pitchOf())));
+    btns.forEach((b, i) => b.classList.toggle('mag', i === idx && idx !== st.activeIdx));
+  }
+  function onEnd() {
+    if (!st.dragging) return;
+    st.dragging = false;
+    bubble.style.scale = '';
+    btns.forEach((b) => b.classList.remove('mag'));
+    if (!st.moved) { placeSegBubbles(); return; }
+    const pitch = pitchOf();
+    const adx = Math.abs(st.dx);
+    let idx = st.activeIdx;
+    if (adx > pitch * 0.35) idx = st.activeIdx + Math.sign(st.dx) * Math.max(1, Math.round(adx / pitch));
+    idx = Math.max(0, Math.min(btns.length - 1, idx));
+    if (idx !== st.activeIdx) btns[idx].click(); else placeSegBubbles();
+    segSuppressUntil = Date.now() + 350;
+  }
+  track.addEventListener('touchstart', (e) => { st.touchUntil = Date.now() + 700; onStart(e.touches[0].clientX); }, { passive: true });
+  track.addEventListener('touchmove', (e) => { if (st.dragging) onMove(e.touches[0].clientX, e); }, { passive: false });
+  track.addEventListener('touchend', () => { st.touchUntil = Date.now() + 700; onEnd(); });
+  track.addEventListener('touchcancel', () => { st.touchUntil = Date.now() + 700; onEnd(); });
+  track.addEventListener('pointerdown', (e) => { if (Date.now() < st.touchUntil) return; onStart(e.clientX); });
+  track.addEventListener('pointermove', (e) => {
+    if (Date.now() < st.touchUntil || !st.dragging) return;
+    if (!st.moved && Math.abs(e.clientX - st.startX) > 2) { try { track.setPointerCapture(e.pointerId); } catch (_) {} }
+    onMove(e.clientX, e);
+  });
+  track.addEventListener('pointerup', () => { if (Date.now() >= st.touchUntil) onEnd(); });
+  track.addEventListener('pointercancel', () => { if (Date.now() >= st.touchUntil) onEnd(); });
+  track.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+(function () {
+  /* Segmen Catat dipindah keluar <form> agar tetap terjepit di bawah judul
+     saat isi formulir digulir (form menjadi satu-satunya area gulir). */
+  const form = document.querySelector('#form-tx');
+  const seg = form ? form.querySelector('.seg') : null;
+  if (seg && window.matchMedia('(max-width: 1023.98px)').matches) form.parentNode.insertBefore(seg, form);
+  /* Di HP formulir Pindah Saldo tinggal di dalam sheet Catat yang sama:
+     tab Pindah hanya menukar isian, tidak membuka lembar lain. */
+  const tfMove = document.querySelector('#form-transfer');
+  const txCard = document.querySelector('#view-tx-form .card.stitch-sheet');
+  if (tfMove && txCard && window.matchMedia('(max-width: 1023.98px)').matches) {
+    txCard.appendChild(tfMove);
+    tfMove.classList.add('hidden');
+    const batalTf = tfMove.querySelector('[data-close-sheet]');
+    if (batalTf) {
+      batalTf.removeAttribute('data-close-sheet');
+      batalTf.addEventListener('click', () => showApp(state.deskUnder || 'home'));
+    }
+  }
+  document.querySelectorAll('.seg-glass').forEach(initSegGlass);
+})();
+window.addEventListener('resize', () => { placeNavBubble(); placeSegBubbles(); });
 if (document.fonts?.ready) document.fonts.ready.then(() => placeNavBubble());
 
 /* ================= Beranda: tagihan mendatang + verifikasi ================= */
@@ -2576,18 +3058,12 @@ async function loadHomeExtras() {
   try {
     const items = await api('/recurrings/upcoming');
     state.upcoming = items;
-    const total = items.length;
-    // Lonceng pengingat di topbar
-    const badge = $('#bell-badge');
-    if (badge) {
-      badge.textContent = '';
-      badge.classList.toggle('hidden', !total);
-    }
-    const badgeDesk = $('#bell-badge-desk');
-    if (badgeDesk) {
-      badgeDesk.textContent = '';
-      badgeDesk.classList.toggle('hidden', !total);
-    }
+    // Lonceng: lencana angka = jumlah tagihan yang belum dilihat.
+    // Kunci tiap tagihan: id pola + tanggal jalan berikutnya. Begitu
+    // panel dibuka, kunci tersimpan sebagai preferensi notif_seen dan
+    // lencana padam sampai ada tagihan baru atau tanggalnya berubah.
+    state.notifKeys = items.map(r => `${r.id}:${String(r.next_run).slice(0, 10)}`);
+    paintBellBadges();
     const bellList = $('#bell-list');
     if (bellList) {
       bellList.innerHTML = ((items.length ? items.map(r => `
@@ -2624,6 +3100,31 @@ async function loadHomeExtras() {
   } catch { /* diamkan: kartu hanya pelengkap */ }
 }
 
+/* Lencana lonceng: angka tagihan mendatang yang belum dilihat */
+function bellUnseenCount() {
+  const seen = new Set([...(state.prefs?.notif_seen || []), ...(state.notifSeenLocal || [])]);
+  return (state.notifKeys || []).filter(k => !seen.has(k)).length;
+}
+function paintBellBadges() {
+  const n = bellUnseenCount();
+  ['bell-badge', 'bell-badge-desk', 'bell-badge-top'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = n ? (n > 9 ? '9+' : String(n)) : '';
+    el.classList.toggle('hidden', !n);
+  });
+}
+async function markNotifSeen() {
+  const keys = state.notifKeys || [];
+  state.notifSeenLocal = keys;
+  paintBellBadges();
+  if (!keys.length) return;
+  try {
+    const r = await api('/preferences', { method: 'PUT', body: { notif_seen: keys } });
+    if (r) state.prefs = r;
+  } catch { /* lencana sudah padam lokal; sinkron menyusul */ }
+}
+
 /* Lonceng: buka/tutup panel pengingat */
 function closeBell() { $('#bell-panel')?.classList.add('hidden'); }
 $('#home-avatar')?.addEventListener('click', () => showApp('profile'));
@@ -2640,6 +3141,11 @@ document.addEventListener('click', (e) => {
   const panel = $('#bell-panel');
   if (panel && !panel.classList.contains('hidden') && !e.target.closest('#bell-panel, #btn-bell, #btn-bell-desk')) closeBell();
 });
+/* Panel lonceng terbuka = semua tagihan dianggap sudah dilihat */
+new MutationObserver(() => {
+  const panel = $('#bell-panel');
+  if (panel && !panel.classList.contains('hidden')) markNotifSeen();
+}).observe($('#bell-panel'), { attributes: true, attributeFilter: ['class'] });
 
 async function resendVerification(btn) {
   btn.disabled = true;
@@ -2677,11 +3183,12 @@ function goalFormCardEl() { return $('#form-goal')?.closest('.card'); }
 function moveGoalFormHome() {
   if (isDesktop()) return;
   const card = goalFormCardEl(); const add = $('#goal-add-btn');
-  if (card && add && add.nextElementSibling !== card) add.after(card);
+  if (card && add && add.previousElementSibling !== card) add.before(card);
 }
 function moveGoalFormInto(goalId) {
   if (isDesktop()) return;
   const card = goalFormCardEl();
+  card?.classList.remove('form-collapsed');
   const item = document.querySelector('[data-goal-card="' + goalId + '"]');
   if (card && item) item.appendChild(card);
 }
@@ -2858,6 +3365,7 @@ $('#goal-deposits')?.addEventListener('click', async (e) => {
 
 $('#goal-cancel-edit')?.addEventListener('click', () => {
   moveGoalFormHome();
+  goalFormCardEl()?.classList.add('form-collapsed');
   $('#form-goal').reset();
   $('#form-goal').elements.id.value = '';
   $('#goal-form-title').textContent = 'Buat target baru';
@@ -3053,6 +3561,7 @@ $('#rec-list')?.addEventListener('click', async (e) => {
     syncRecFormUI();
     $('#rec-submit').textContent = 'Simpan perubahan';
     $('#rec-cancel-edit').classList.remove('hidden');
+    $('#form-recurring')?.closest('.card')?.classList.remove('form-collapsed');
     f.scrollIntoView({ behavior: 'smooth' });
   }
   if (del) {
@@ -3068,6 +3577,7 @@ $('#rec-list')?.addEventListener('click', async (e) => {
 });
 
 $('#rec-cancel-edit')?.addEventListener('click', () => {
+  $('#form-recurring')?.closest('.card')?.classList.add('form-collapsed');
   $('#form-recurring').reset();
   $('#form-recurring').elements.id.value = '';
   $('#rec-form-title').textContent = 'Buat pola baru';
