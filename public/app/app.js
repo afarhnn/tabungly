@@ -540,7 +540,7 @@ async function loadWallets() {
   state.wallets = await api('/wallets');
   const sel = $('#tx-filter-wallet');
   sel.innerHTML = '<option value="">Semua dompet</option>' +
-    state.wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+    state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
 }
 async function loadCategories() {
   state.categories = await api('/categories');
@@ -1203,7 +1203,7 @@ async function loadTx() {
       renderTxGrouped(container, items, '');
     }
   } catch (err) {
-    $('#tx-list').innerHTML = `<div class="card"><p class="error">${err.message}</p></div>`;
+    $('#tx-list').innerHTML = `<div class="card"><p class="error">${esc(err.message)}</p></div>`;
   }
 }
 
@@ -1307,7 +1307,7 @@ function fillTxSelects() {
   form.wallet_id.innerHTML = state.wallets.map(w => `<option value="${w.id}">Dompet: ${esc(w.name)}</option>`).join('');
   form.category_id.innerHTML = state.categories
     .filter(c => c.type === state.txType && !c.hidden)
-    .map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    .map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   renderTxCatChips();
   const catFilter = $('#tx-filter-category');
   if (catFilter) {
