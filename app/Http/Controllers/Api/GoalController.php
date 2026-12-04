@@ -55,6 +55,14 @@ class GoalController extends Controller
         return response()->json(['message' => 'Target tabungan dihapus.']);
     }
 
+    public function restore(Request $request, int $id): JsonResponse
+    {
+        $goal = $request->user()->savingsGoals()->withTrashed()->findOrFail($id);
+        $goal->restore();
+
+        return response()->json(['message' => 'Target tabungan dipulihkan.']);
+    }
+
     public function storeDeposit(Request $request, int $id): JsonResponse
     {
         $goal = $this->owned($request, $id);
@@ -77,6 +85,15 @@ class GoalController extends Controller
         $goal = $this->owned($request, $id);
         $deposit = $goal->deposits()->findOrFail($depositId);
         $deposit->delete();
+
+        return response()->json($goal->fresh()->load('deposits'));
+    }
+
+    public function restoreDeposit(Request $request, int $id, int $depositId): JsonResponse
+    {
+        $goal = $this->owned($request, $id);
+        $deposit = $goal->deposits()->withTrashed()->findOrFail($depositId);
+        $deposit->restore();
 
         return response()->json($goal->fresh()->load('deposits'));
     }

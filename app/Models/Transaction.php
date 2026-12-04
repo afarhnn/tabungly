@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type',
         'amount', 'date', 'note', 'raw_text', 'transfer_group',

@@ -85,8 +85,11 @@ class CategoryController extends Controller
     {
         $category = $this->editableCategory($request, $id);
 
-        $used = $category->transactions()->exists()
-            || \App\Models\RecurringTransaction::where('category_id', $id)->exists();
+        // Transaksi terhapus-lunak ikut dihitung: kunci asing kategori
+        // memakai cascadeOnDelete, jadi baris bertanda deleted_at pun
+        // akan ikut terhapus permanen bila tidak dipindahkan dulu.
+        $used = $category->transactions()->withTrashed()->exists()
+            || \App\Models\RecurringTransaction::withTrashed()->where('category_id', $id)->exists();
 
         if ($used) {
             $data = $request->validate([
@@ -105,8 +108,8 @@ class CategoryController extends Controller
                     'message' => 'Kategori pengganti tidak valid.',
                 ], 422);
             }
-            $category->transactions()->update(['category_id' => $replacement->id]);
-            \App\Models\RecurringTransaction::where('category_id', $id)
+            $category->transactions()->withTrashed()->update(['category_id' => $replacement->id]);
+            \App\Models\RecurringTransaction::withTrashed()->where('category_id', $id)
                 ->update(['category_id' => $replacement->id]);
         }
 

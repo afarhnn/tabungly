@@ -10,10 +10,10 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=83">
+<link rel="stylesheet" href="/app/styles.css?v=84">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="/app/tw.css?v=83">
-  <link rel="stylesheet" href="/app/tw-web.css?v=83">
+<link rel="stylesheet" href="/app/tw.css?v=84">
+  <link rel="stylesheet" href="/app/tw-web.css?v=84">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -2570,6 +2570,7 @@
         <div class="row-btns">
           <button class="btn ghost" id="report-export" type="button">Unduh CSV</button>
           <button class="btn ghost" id="report-export-pdf" type="button">Unduh PDF</button>
+          <button class="btn ghost" id="report-share" type="button">Bagikan rekap</button>
         </div>
         <p class="muted small">Berkas tersimpan sebagai tabungly-&lt;bulan&gt; (mis. tabungly-2026-11).</p>
       </div>
@@ -3078,7 +3079,7 @@
         <form id="form-goal">
           <input type="hidden" name="id">
           <label>Nama target <input type="text" name="name" required maxlength="100" placeholder="Laptop baru"></label>
-          <label>Jumlah target (Rp) <input type="number" name="target_amount" required min="1" step="any" placeholder="5000000"></label>
+          <label>Jumlah target (Rp) <input type="text" name="target_amount" required inputmode="numeric" placeholder="5.000.000"></label>
           <label>Tenggat (opsional) <input type="date" name="deadline"></label>
           <p class="error hidden"></p>
           <button class="btn primary" type="submit" id="goal-submit">Buat target</button>
@@ -3103,6 +3104,7 @@
           </svg>
           <div class="gd-pct" id="gd-percent">0%</div>
         </div>
+        <div class="goal-tube gd-tube"><div class="goal-tube-fill" id="gd-tube-fill" style="width:0%"></div></div>
         <p id="gd-amounts">—</p>
         <p class="muted small" id="gd-meta">—</p>
       </div>
@@ -3592,7 +3594,7 @@
             <button type="button" data-rectype="income">Masuk</button>
           </div>
           <label>Nama/catatan <input type="text" name="note" required maxlength="255" placeholder="misal: Kos bulanan"></label>
-          <label>Nominal (Rp) <input type="number" name="amount" required min="1" step="any" placeholder="1500000"></label>
+          <label>Nominal (Rp) <input type="text" name="amount" required inputmode="numeric" placeholder="1.500.000"></label>
           <label class="rec-native">Arah
             <select name="type" id="rec-type">
               <option value="expense">Keluar</option>
@@ -4460,7 +4462,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v83</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v84</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4747,7 +4749,7 @@
       </div>
       <form id="form-deposit">
         <input type="hidden" name="goal_id">
-        <label>Nominal setoran <input type="number" name="amount" required min="1" step="any" placeholder="100000"></label>
+        <label>Nominal setoran <input type="text" name="amount" required inputmode="numeric" placeholder="100.000"></label>
         <div class="quick-amounts">
           <button type="button" class="chip-btn" data-amount="50000">+Rp50.000</button>
           <button type="button" class="chip-btn" data-amount="100000">+Rp100.000</button>
@@ -4779,7 +4781,7 @@
         <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-from-ic">account_balance</span><span class="tr-fields"><span class="tr-lab">Dari</span><select name="from_wallet_id" id="tr-from" required></select></span></label>
         <button class="btn ghost tr-swap" type="button" id="tr-swap" aria-label="Tukar arah"><span class="material-symbols-outlined">swap_vert</span><span class="tr-swap-label">Tukar arah</span></button>
         <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-to-ic">account_balance_wallet</span><span class="tr-fields"><span class="tr-lab">Ke</span><select name="to_wallet_id" id="tr-to" required></select></span></label>
-        <label class="tr-amount"><span class="tr-lab2">Nominal</span><span class="tr-amt-box"><span class="rp">Rp</span><input type="number" name="amount" required min="1" step="any" placeholder="100.000"></span></label>
+        <label class="tr-amount"><span class="tr-lab2">Nominal</span><span class="tr-amt-box"><span class="rp">Rp</span><input type="text" name="amount" required inputmode="numeric" placeholder="100.000"></span></label>
         <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="misal: Top up GoPay mingguan"></label>
         <p class="tr-info">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran.</p>
         <p class="error hidden"></p>
@@ -5030,6 +5032,17 @@
   </nav>
 </div>
 
-<script src="/app/app.js?v=83"></script>
+  <!-- Bagikan rekap bulanan sebagai gambar -->
+  <div id="share-overlay" class="sheet-overlay hidden">
+    <div class="sheet share-sheet" role="dialog" aria-label="Bagikan rekap bulanan">
+      <div class="sheet-head"><h3>Rekap untuk dibagikan</h3><button class="sheet-x" id="share-close" type="button" aria-label="Tutup">✕</button></div>
+      <div id="share-preview" class="share-preview"></div>
+      <div class="share-actions">
+        <button class="btn primary" id="share-send" type="button">Bagikan</button>
+        <button class="btn ghost" id="share-download" type="button">Unduh gambar</button>
+      </div>
+    </div>
+  </div>
+<script src="/app/app.js?v=84"></script>
 </body>
 </html>

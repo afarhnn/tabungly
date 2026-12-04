@@ -64,6 +64,14 @@ class RecurringController extends Controller
         return response()->json(['message' => 'Transaksi berulang dihapus.']);
     }
 
+    public function restore(Request $request, int $id): JsonResponse
+    {
+        $recurring = $request->user()->recurringTransactions()->withTrashed()->findOrFail($id);
+        $recurring->restore();
+
+        return response()->json(['message' => 'Transaksi berulang dipulihkan.']);
+    }
+
     private function validated(Request $request, bool $partial = false): array
     {
         $user = $request->user();

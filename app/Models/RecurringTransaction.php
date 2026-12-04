@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 class RecurringTransaction extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type', 'amount', 'note',
         'frequency', 'day_of_month', 'next_run', 'remind_days_before', 'is_active',

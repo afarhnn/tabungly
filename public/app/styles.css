@@ -3537,3 +3537,122 @@ body.panel-open { overflow: hidden; }
     box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
   }
 }
+
+/* ===== Bagikan rekap bulanan (v84) ===== */
+.share-preview { display: flex; justify-content: center; padding: .2rem 0 .4rem; }
+.share-preview svg { width: min(280px, 78vw); height: auto; border-radius: 18px; box-shadow: 0 18px 40px -14px rgba(11, 36, 32, .35); }
+.share-actions { display: flex; gap: .6rem; margin-top: .8rem; }
+.share-actions .btn { flex: 1; }
+
+/* ===== Tabung kaca progres target (v84) ===== */
+.goal-tube { position: relative; height: 16px; border-radius: 99px; overflow: hidden; margin: .55rem 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(223, 245, 231, .38));
+  border: 1px solid rgba(15, 93, 78, .16);
+  box-shadow: inset 0 2px 5px rgba(15, 93, 78, .13), inset 0 -1px 2px rgba(255, 255, 255, .65); }
+.goal-tube-fill { position: relative; height: 100%; border-radius: 99px; overflow: hidden; transition: width .6s ease;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 48%), linear-gradient(90deg, #2E9E63, #34A853 55%, #57C785);
+  box-shadow: inset 0 -3px 6px rgba(7, 80, 60, .32), inset 0 2px 3px rgba(255, 255, 255, .35), 3px 0 9px rgba(52, 168, 83, .35); }
+.goal-tube-fill::after { content: ""; position: absolute; top: 0; bottom: 0; width: 34%; left: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+  animation: tubeShine 3.4s ease-in-out infinite; }
+@keyframes tubeShine { 0% { transform: translateX(-110%); } 55%, 100% { transform: translateX(320%); } }
+@media (prefers-reduced-motion: reduce) { .goal-tube-fill::after { animation: none; } }
+.gd-tube { max-width: 340px; margin-left: auto; margin-right: auto; }
+/* Beranda: batang target yang ada diperlakukan sebagai tabung */
+#home-goal-card .goal-bar { height: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(223, 245, 231, .38)); border: 1px solid rgba(15, 93, 78, .16); box-shadow: inset 0 2px 5px rgba(15, 93, 78, .13), inset 0 -1px 2px rgba(255, 255, 255, .65); }
+#hgoal-bar { background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 48%), linear-gradient(90deg, #2E9E63, #34A853 55%, #57C785); box-shadow: inset 0 -3px 6px rgba(7, 80, 60, .32), 3px 0 9px rgba(52, 168, 83, .35); }
+html[data-theme="dark"] .goal-tube, html[data-theme="dark"] #home-goal-card .goal-bar { background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .04)); border-color: rgba(182, 242, 215, .18); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35); }
+
+/* ===== Mode gelap WEB (v84, >=1024px) =====
+   Pasangan blok HP: aktif bila data-theme="dark". Memetakan ulang
+   token tw-web + token terang bersama, membalik variabel, dan
+   menggelapkan komponen khusus desktop (panel, cmdk, formulir). */
+@media (min-width: 1024px) {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0A1F19;
+    --bg-outer: #061511;
+    --ink: #EAF4EE;
+    --ink-soft: #C9DCD2;
+    --muted: #9DB4A8;
+    --card: #12291F;
+    --line: #224237;
+    --soft: #173527;
+    --green: #3CB179;
+    --olive: #3CB179;
+    --red: #D64541;
+    --expense: #F0766B;
+    --red-soft: #3B201C;
+    --pale: #1C3A2D;
+    --shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  }
+  html[data-theme="dark"] body { background: linear-gradient(168deg, #0C231B, #081A14 52%, #061511); }
+  html[data-theme="dark"] .web-bg { opacity: .4; }
+
+  /* --- token tw-web --- */
+  html[data-theme="dark"] .bg-surface { background-color: #0A1F19; }
+  html[data-theme="dark"] .bg-card { background-color: #12291F; }
+  html[data-theme="dark"] .bg-card\/75 { background-color: rgba(18, 41, 31, .88); }
+  html[data-theme="dark"] .bg-surface-soft { background-color: #1C3A2D; }
+  html[data-theme="dark"] .bg-white { background-color: #12291F; }
+  html[data-theme="dark"] .bg-primary-soft { background-color: #173D2B; }
+  html[data-theme="dark"] .bg-error-soft { background-color: #3B201C; }
+  html[data-theme="dark"] .bg-success-soft { background-color: #173D2B; }
+  html[data-theme="dark"] .bg-warning-soft { background-color: #3A2E17; }
+  html[data-theme="dark"] .bg-primary { background-color: #17755F; }
+  html[data-theme="dark"] .bg-error { background-color: #C13B32; }
+  html[data-theme="dark"] .text-on-surface { color: #EAF4EE; }
+  html[data-theme="dark"] .text-on-surface-muted { color: #9DB4A8; }
+  html[data-theme="dark"] .text-primary { color: #4CC38A; }
+  html[data-theme="dark"] .text-error { color: #F0766B; }
+  html[data-theme="dark"] .text-success { color: #4CC38A; }
+  html[data-theme="dark"] .border-border { border-color: #224237; }
+  html[data-theme="dark"] .border-card { border-color: #224237; }
+  html[data-theme="dark"] .text-on-primary-soft { color: #8FE3B8; }
+  html[data-theme="dark"] #view-report svg text[fill="#0B2E27"] { fill: #EAF4EE; }
+  html[data-theme="dark"] #view-report svg text[fill="#475569"] { fill: #9DB4A8; }
+  html[data-theme="dark"] .text-on-error { color: #FFD9D3; }
+  html[data-theme="dark"] .text-on-success { color: #D9F5E4; }
+
+  /* --- token terang bersama (markup web memakai kelas yang sama) --- */
+  html[data-theme="dark"] .bg-light-surface { background-color: #0A1F19; }
+  html[data-theme="dark"] .bg-light-surface-card { background-color: #12291F; }
+  html[data-theme="dark"] .bg-light-surface-container { background-color: #1C3A2D; }
+  html[data-theme="dark"] .bg-light-income-container,
+  html[data-theme="dark"] .bg-light-primary-container { background-color: #173D2B; }
+  html[data-theme="dark"] .bg-light-expense-container { background-color: #40221E; }
+  html[data-theme="dark"] .bg-light-outline-variant { background-color: #2A4A3C; }
+  html[data-theme="dark"] .bg-light-primary,
+  html[data-theme="dark"] .bg-light-income { background-color: #17755F; }
+  html[data-theme="dark"] .bg-light-expense { background-color: #C13B32; }
+  html[data-theme="dark"] .text-light-on-surface { color: #EAF4EE; }
+  html[data-theme="dark"] .text-light-on-surface-variant { color: #9DB4A8; }
+  html[data-theme="dark"] .text-light-on-surface-container { color: #B9E8CF; }
+  html[data-theme="dark"] .text-light-on-primary-container,
+  html[data-theme="dark"] .text-light-on-income-container { color: #8FE3B8; }
+  html[data-theme="dark"] .text-light-on-expense-container { color: #FFB4A8; }
+  html[data-theme="dark"] .text-light-primary,
+  html[data-theme="dark"] .text-light-income { color: #4CC38A; }
+  html[data-theme="dark"] .text-light-expense { color: #F0766B; }
+  html[data-theme="dark"] .border-light-outline-variant { border-color: #224237; }
+  html[data-theme="dark"] .border-light-primary { border-color: #2E7D64; }
+  html[data-theme="dark"] .border-light-expense { border-color: #C13B32; }
+
+  /* --- formulir & panel desktop --- */
+  html[data-theme="dark"] #form-tx input:not([type="checkbox"]):not([type="radio"]),
+  html[data-theme="dark"] #form-tx select,
+  html[data-theme="dark"] #form-tx textarea { background: #1C3A2D !important; color: #EAF4EE; border-color: #224237; }
+  html[data-theme="dark"] #tx-cats .cat-chip:not(.active) { background: #1C3A2D; color: #B9E8CF; border-color: #224237; }
+  html[data-theme="dark"] .sheet { background: linear-gradient(170deg, #14291F, #0E241B); color: #EAF4EE; }
+  html[data-theme="dark"] .modal-card { background: #12291F; color: #EAF4EE; }
+
+  /* kaca terang khusus web (kartu bg-card/75 dkk.) -> kaca gelap */
+  html[data-theme="dark"] [class*="bg-card/75"][class*="rounded-lg"],
+  html[data-theme="dark"] [class*="bg-card/80"][class*="rounded-lg"],
+  html[data-theme="dark"] [class*="bg-card/70"][class*="rounded-lg"] {
+    background-color: rgba(18, 41, 31, .74) !important;
+    border-color: rgba(182, 242, 215, .14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 20px 40px -18px rgba(0, 0, 0, .5) !important;
+  }
+  html[data-theme="dark"] .sidebar { background: rgba(15, 35, 27, .85); }
+}

@@ -63,6 +63,16 @@ class WalletController extends Controller
         return response()->json(['message' => 'Dompet dihapus.']);
     }
 
+    public function restore(Request $request, int $id): JsonResponse
+    {
+        $wallet = Wallet::withTrashed()->find($id);
+        abort_if(! $wallet, 404, 'Dompet tidak ditemukan.');
+        abort_if($wallet->user_id !== $request->user()->id, 403, 'Dompet ini bukan milik Anda.');
+        $wallet->restore();
+
+        return response()->json(['message' => 'Dompet dipulihkan.']);
+    }
+
     private function ownedWallet(Request $request, int $id): Wallet
     {
         $wallet = Wallet::find($id);

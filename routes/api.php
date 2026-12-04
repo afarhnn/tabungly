@@ -41,6 +41,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar']);
     Route::delete('/profile', [ProfileController::class, 'destroy']);
 
+    // Urungkan penghapusan (soft delete) — pulihkan baris bertanda.
+    Route::post('/wallets/{id}/restore', [WalletController::class, 'restore']);
+    Route::post('/transactions/{id}/restore', [TransactionController::class, 'restore']);
+    Route::post('/recurrings/{id}/restore', [RecurringController::class, 'restore']);
+    Route::post('/goals/{id}/restore', [GoalController::class, 'restore']);
+    Route::post('/goals/{id}/deposits/{depositId}/restore', [GoalController::class, 'restoreDeposit']);
     Route::apiResource('wallets', WalletController::class);
     Route::apiResource('categories', CategoryController::class)->except(['show']);
     Route::put('/categories/{id}/visibility', [CategoryController::class, 'visibility']);

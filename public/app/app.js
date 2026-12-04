@@ -1617,26 +1617,15 @@ $('#tx-delete').addEventListener('click', async () => {
   const form = $('#form-tx');
   if (!form.id.value) return;
   if (!(await confirmDialog('Hapus transaksi ini?', 'Saldo dompet akan dihitung ulang. Anda masih bisa mengurungkan sesaat setelah menghapus.'))) return;
-  const snapshot = state.editingTx ? { ...state.editingTx } : null;
+  const deletedId = form.id.value;
   try {
-    await api('/transactions/' + form.id.value, { method: 'DELETE' });
+    await api('/transactions/' + deletedId, { method: 'DELETE' });
     state.editingTx = null;
     await loadWallets();
     showApp('tx');
     toastAction('Transaksi dihapus.', 'Urungkan', async () => {
-      if (!snapshot) return;
       try {
-        await api('/transactions', {
-          method: 'POST',
-          body: {
-            wallet_id: snapshot.wallet_id,
-            category_id: snapshot.category_id,
-            type: snapshot.type,
-            amount: snapshot.amount,
-            date: String(snapshot.date).slice(0, 10),
-            note: snapshot.note,
-          },
-        });
+        await api('/transactions/' + deletedId + '/restore', { method: 'POST' });
         await loadWallets();
         loadTx();
         toast('Transaksi dikembalikan.');
@@ -1762,14 +1751,22 @@ $('#form-wallet').addEventListener('submit', async (e) => {
 $('#wallet-delete').addEventListener('click', async () => {
   const form = $('#form-wallet');
   if (!form.id.value) return;
-  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus permanen dari daftar dompetmu.'))) return;
+  if (!(await confirmDialog('Hapus dompet?', 'Dompet ini akan dihapus dari daftar dompetmu. Anda masih bisa mengurungkan sesaat setelah menghapus.'))) return;
+  const deletedId = form.id.value;
   try {
-    await api('/wallets/' + form.id.value, { method: 'DELETE' });
+    await api('/wallets/' + deletedId, { method: 'DELETE' });
     closeWalletSheet();
     state.editingWallet = null;
     await loadWallets();
     renderWallets();
-    toast('Dompet dihapus.');
+    toastAction('Dompet dihapus.', 'Urungkan', async () => {
+      try {
+        await api('/wallets/' + deletedId + '/restore', { method: 'POST' });
+        await loadWallets();
+        renderWallets();
+        toast('Dompet dikembalikan.');
+      } catch (err) { toast(err.message); }
+    });
   } catch (err) { formError(form, err.message); }
 });
 
@@ -1881,7 +1878,7 @@ $('#form-transfer')?.addEventListener('submit', async (e) => {
   const payload = {
     from_wallet_id: Number(form.from_wallet_id.value),
     to_wallet_id: Number(form.to_wallet_id.value),
-    amount: Number(form.amount.value),
+    amount: parseMoney(form.amount.value),
     note: form.note.value || null,
   };
   if (!payload.amount || payload.amount < 1) { formError(form, 'Nominal harus lebih dari 0.'); return; }
@@ -2232,6 +2229,7 @@ async function loadReport() {
     $('#report-compare').innerHTML =
       cmpRow('Masuk', 'total_masuk', true) + cmpRow('Keluar', 'total_keluar', false) + cmpRow('Sisa', 'sisa', true);
     const cats = sum.pengeluaran_per_kategori || [];
+    state.lastReport = { month, masuk: sum.total_masuk, keluar: sum.total_keluar, sisa: sum.sisa, topCat: cats.slice().sort((x, y) => Number(y.total) - Number(x.total))[0] || null };
     if (cats.length) {
       if (isDesktop()) renderCatRows($('#report-cats'), cats);
       else renderReportCats($('#report-cats'), cats);
@@ -2424,6 +2422,10 @@ function openTxFromDraft(draft) {
 /* ================= Mulai ================= */
 moneyify($('#form-tx').amount);
 moneyify($('#form-wallet').initial_balance, false);
+moneyify($('#form-goal')?.target_amount, false);
+moneyify($('#form-deposit')?.amount, false);
+moneyify($('#form-recurring')?.amount, false);
+moneyify($('#form-transfer')?.amount, false);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/app/sw.js').catch(() => {});
   /* Saat service worker versi baru mengambil alih, muat ulang halaman
@@ -2569,7 +2571,7 @@ function renderAi(data) {
     });
     showApp('goals');
     const f = $('#form-goal');
-    if (best > 0) f.elements.target_amount.value = best;
+    if (best > 0) f.elements.target_amount.value = fmtMoneyInput(best);
     f.scrollIntoView({ behavior: 'smooth' });
     f.elements.name.focus();
     toast('Saran AI jadi target — beri nama lalu simpan.');
@@ -3232,7 +3234,7 @@ function renderGoals() {
         <strong>${esc(g.name)}</strong>
         ${Number(g.percent) >= 100 ? '<span class="goal-done-badge">Tercapai</span>' : `<span class="muted small">${g.percent}%</span>`}
       </div>
-      <div class="bar"><div style="width:${g.percent}%"></div></div>
+      <div class="goal-tube"><div class="goal-tube-fill" style="width:${g.percent}%"></div></div>
       <p class="muted small">${fmtRp(g.saved)} terkumpul dari ${fmtRp(g.target_amount)}${g.deadline ? ' · tenggat ' + fmtDate(g.deadline) : ''}</p>
       <div class="row-btns">
         <button class="btn primary" data-goal-deposit="${g.id}" type="button">Setor</button>
@@ -3259,6 +3261,8 @@ function refreshGoalDetail() {
   const gdC = 2 * Math.PI * 52;
   const ring = $('#gd-ring');
   if (ring) { ring.style.strokeDasharray = gdC.toFixed(1); ring.style.strokeDashoffset = (gdC * (1 - Math.min(100, g.percent || 0) / 100)).toFixed(1); }
+  const tube = $('#gd-tube-fill');
+  if (tube) tube.style.width = Math.min(100, g.percent || 0) + '%';
   const sisa = Math.max(0, Number(g.target_amount) - Number(g.saved));
   let meta = `Sisa ${fmtRp(sisa)}` + (g.deadline ? ' · Tenggat ' + fmtDate(g.deadline) : '');
   // Saran setoran per bulan agar tenggat tercapai (sesuai desain detail).
@@ -3292,7 +3296,7 @@ $('#gd-edit')?.addEventListener('click', () => {
   const f = $('#form-goal');
   f.elements.id.value = g.id;
   f.elements.name.value = g.name;
-  f.elements.target_amount.value = g.target_amount;
+  f.elements.target_amount.value = fmtMoneyInput(g.target_amount);
   f.elements.deadline.value = g.deadline ? String(g.deadline).slice(0, 10) : '';
   $('#goal-form-title').textContent = 'Ubah target';
   $('#goal-submit').textContent = 'Simpan perubahan';
@@ -3303,12 +3307,18 @@ $('#gd-edit')?.addEventListener('click', () => {
 $('#gd-delete')?.addEventListener('click', async () => {
   const g = state.goals.find(x => x.id === state.goalDetailId);
   if (!g) return;
-  if (!(await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus permanen.`))) return;
+  if (!(await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus. Anda masih bisa mengurungkan sesaat setelah menghapus.`))) return;
   try {
     await api('/goals/' + g.id, { method: 'DELETE' });
     state.goalDetailId = null;
-    toast('Target dihapus.');
     showApp('goals');
+    toastAction('Target dihapus.', 'Urungkan', async () => {
+      try {
+        await api('/goals/' + g.id + '/restore', { method: 'POST' });
+        await loadGoals();
+        toast('Target dikembalikan.');
+      } catch (err) { toast(err.message); }
+    });
   } catch (err) { toast(err.message); }
 });
 
@@ -3352,7 +3362,7 @@ $('#goals-list')?.addEventListener('click', async (e) => {
     const f = $('#form-goal');
     f.elements.id.value = g.id;
     f.elements.name.value = g.name;
-    f.elements.target_amount.value = g.target_amount;
+    f.elements.target_amount.value = fmtMoneyInput(g.target_amount);
     f.elements.deadline.value = g.deadline ? String(g.deadline).slice(0, 10) : '';
     $('#goal-form-title').textContent = 'Ubah target';
     $('#goal-submit').textContent = 'Simpan perubahan';
@@ -3362,12 +3372,18 @@ $('#goals-list')?.addEventListener('click', async (e) => {
   }
   if (del) {
     const g = state.goals.find(x => x.id === Number(del.dataset.goalDelete));
-    if (g && await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus permanen.`)) {
+    if (g && await confirmDialog('Hapus target?', `Target "${g.name}" beserta riwayat setorannya akan dihapus. Anda masih bisa mengurungkan sesaat setelah menghapus.`)) {
       try {
         await api('/goals/' + g.id, { method: 'DELETE' });
         if (state.depositGoalId === g.id) $('#goal-deposit-card').classList.add('hidden');
-        toast('Target dihapus.');
         loadGoals();
+        toastAction('Target dihapus.', 'Urungkan', async () => {
+          try {
+            await api('/goals/' + g.id + '/restore', { method: 'POST' });
+            await loadGoals();
+            toast('Target dikembalikan.');
+          } catch (err) { toast(err.message); }
+        });
       } catch (err) { toast(err.message); }
     }
   }
@@ -3383,7 +3399,14 @@ $('#goal-deposits')?.addEventListener('click', async (e) => {
       await api(`/goals/${gid}/deposits/${did}`, { method: 'DELETE' });
       await loadGoals();
       if (state.goalDetailId === Number(gid)) refreshGoalDetail();
-      toast('Setoran dibatalkan.');
+      toastAction('Setoran dibatalkan.', 'Urungkan', async () => {
+        try {
+          await api(`/goals/${gid}/deposits/${did}/restore`, { method: 'POST' });
+          await loadGoals();
+          if (state.goalDetailId === Number(gid)) refreshGoalDetail();
+          toast('Setoran dikembalikan.');
+        } catch (err) { toast(err.message); }
+      });
     } catch (err) { toast(err.message); }
   }
 });
@@ -3404,7 +3427,7 @@ $('#form-goal')?.addEventListener('submit', async (e) => {
   const data = Object.fromEntries(new FormData(form).entries());
   const id = data.id; delete data.id;
   if (!data.deadline) delete data.deadline;
-  data.target_amount = Number(data.target_amount);
+  data.target_amount = parseMoney(data.target_amount);
   formError(form, '');
   setBusy(form, true);
   try {
@@ -3422,7 +3445,7 @@ $('#form-deposit')?.addEventListener('submit', async (e) => {
   const form = e.target;
   const data = Object.fromEntries(new FormData(form).entries());
   const gid = data.goal_id; delete data.goal_id;
-  data.amount = Number(data.amount);
+  data.amount = parseMoney(data.amount);
   if (!data.date) delete data.date;
   if (!data.note) delete data.note;
   if (data.wallet_id) data.wallet_id = Number(data.wallet_id); else delete data.wallet_id;
@@ -3572,7 +3595,7 @@ $('#rec-list')?.addEventListener('click', async (e) => {
     const f = $('#form-recurring');
     f.elements.id.value = r.id;
     f.elements.note.value = r.note || '';
-    f.elements.amount.value = r.amount;
+    f.elements.amount.value = fmtMoneyInput(r.amount);
     f.elements.type.value = r.type;
     fillRecSelects(r.type);
     f.elements.wallet_id.value = r.wallet_id;
@@ -3594,8 +3617,14 @@ $('#rec-list')?.addEventListener('click', async (e) => {
     if (r && await confirmDialog('Hapus pola berulang?', `Pola "${r.note || 'berulang'}" akan dihapus. Transaksi yang sudah terbuat tidak ikut terhapus.`)) {
       try {
         await api('/recurrings/' + r.id, { method: 'DELETE' });
-        toast('Pola dihapus.');
         loadRecurring();
+        toastAction('Pola dihapus.', 'Urungkan', async () => {
+          try {
+            await api('/recurrings/' + r.id + '/restore', { method: 'POST' });
+            await loadRecurring();
+            toast('Pola dikembalikan.');
+          } catch (err) { toast(err.message); }
+        });
       } catch (err) { toast(err.message); }
     }
   }
@@ -3615,7 +3644,7 @@ $('#form-recurring')?.addEventListener('submit', async (e) => {
   const form = e.target;
   const data = Object.fromEntries(new FormData(form).entries());
   const id = data.id; delete data.id;
-  data.amount = Number(data.amount);
+  data.amount = parseMoney(data.amount);
   data.wallet_id = Number(data.wallet_id);
   data.category_id = data.category_id ? Number(data.category_id) : null;
   data.day_of_month = data.frequency === 'monthly' ? Number(data.day_of_month || 1) : null;
@@ -3646,6 +3675,119 @@ async function downloadPdf(month) {
   URL.revokeObjectURL(a.href);
   toast('Berkas PDF diunduh.');
 }
+
+/* ================= Bagikan rekap bulanan (gambar) =================
+   Kartu rekap digambar sebagai SVG (1080x1350) lalu diubah ke PNG
+   lewat canvas — tanpa pustaka luar. Dibagikan lewat Web Share API
+   bila tersedia, selain itu diunduh sebagai berkas PNG. */
+let shareLogoInner = null;
+async function getShareLogo() {
+  if (shareLogoInner !== null) return shareLogoInner;
+  try {
+    const txt = await (await fetch('/app/icons/logo.svg')).text();
+    shareLogoInner = txt.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  } catch { shareLogoInner = ''; }
+  return shareLogoInner;
+}
+
+async function buildShareSvg() {
+  const r = state.lastReport;
+  const monthLabel = new Date(r.month + '-02T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const logo = await getShareLogo();
+  const logoSvg = logo
+    ? `<g transform="translate(76 66) scale(0.62)">${logo}</g>`
+    : '<rect x="76" y="66" width="132" height="110" rx="26" fill="#34A853"/>';
+  const topCat = r.topCat
+    ? `<text x="116" y="862" font-size="24" letter-spacing="3" fill="#9DB4A8">PENGELUARAN TERBESAR</text>
+       <text x="116" y="918" font-size="42" font-weight="700" fill="#FAFAF8">${esc(String(r.topCat.kategori || '').slice(0, 24))}</text>
+       <text x="964" y="918" font-size="42" font-weight="700" fill="#FAFAF8" text-anchor="end">${esc(fmtRp(r.topCat.total))}</text>`
+    : `<text x="116" y="900" font-size="34" fill="#B9E8CF">Belum ada pengeluaran bulan ini</text>`;
+  const g = (state.goals || []).slice().sort((x, y) => (y.percent || 0) - (x.percent || 0))[0];
+  const goalSvg = g ? `
+    <text x="76" y="1046" font-size="26" letter-spacing="2" fill="#9DB4A8">TARGET — ${esc(String(g.name || '').toUpperCase().slice(0, 26))}</text>
+    <rect x="76" y="1066" width="928" height="30" rx="15" fill="#FFFFFF" opacity="0.10"/>
+    <rect x="76" y="1066" width="${Math.max(30, 928 * Math.min(100, g.percent || 0) / 100)}" height="30" rx="15" fill="url(#liquidGrad)"/>
+    <text x="76" y="1140" font-size="28" fill="#B9E8CF">${g.percent || 0}% terkumpul · ${esc(fmtRp(g.saved || 0))} dari ${esc(fmtRp(g.target_amount || 0))}</text>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Poppins, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#123B2D"/><stop offset="55%" stop-color="#0D2620"/><stop offset="100%" stop-color="#081A14"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#34A853" stop-opacity="0.32"/><stop offset="100%" stop-color="#34A853" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="liquidGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34A853"/><stop offset="100%" stop-color="#7ED3A7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bgGrad)"/>
+  <circle cx="960" cy="90" r="330" fill="url(#glowGrad)"/>
+  <circle cx="60" cy="1230" r="300" fill="url(#glowGrad)"/>
+  ${logoSvg}
+  <text x="238" y="128" font-size="52" font-weight="800" fill="#FAFAF8">Tabungly</text>
+  <text x="240" y="170" font-size="27" fill="#9DB4A8">Rekap keuangan bulanan</text>
+  <text x="76" y="308" font-size="27" letter-spacing="6" fill="#7ED3A7">REKAP BULANAN</text>
+  <text x="76" y="382" font-size="66" font-weight="800" fill="#FAFAF8">${esc(monthLabel)}</text>
+  <text x="76" y="478" font-size="26" letter-spacing="3" fill="#9DB4A8">SISA BULAN INI</text>
+  <text x="76" y="566" font-size="88" font-weight="800" fill="${Number(r.sisa) < 0 ? '#F0766B' : '#FAFAF8'}">${esc(fmtRp(r.sisa))}</text>
+  <rect x="76" y="622" width="928" height="1" fill="#B6F2D7" opacity="0.18"/>
+  <text x="76" y="692" font-size="26" letter-spacing="2" fill="#9DB4A8">PEMASUKAN</text>
+  <text x="76" y="752" font-size="46" font-weight="700" fill="#4CC38A">+${esc(fmtRp(r.masuk))}</text>
+  <text x="560" y="692" font-size="26" letter-spacing="2" fill="#9DB4A8">PENGELUARAN</text>
+  <text x="560" y="752" font-size="46" font-weight="700" fill="#F0766B">−${esc(fmtRp(r.keluar))}</text>
+  <rect x="76" y="806" width="928" height="152" rx="28" fill="#FFFFFF" opacity="0.05"/>
+  <rect x="76" y="806" width="928" height="152" rx="28" fill="none" stroke="#B6F2D7" stroke-opacity="0.16"/>
+  ${topCat}
+  ${goalSvg}
+  <rect x="76" y="1216" width="928" height="1" fill="#B6F2D7" opacity="0.18"/>
+  <text x="76" y="1272" font-size="29" font-style="italic" fill="#7ED3A7">Uang terkumpul, tumbuh bersama.</text>
+  <text x="1004" y="1272" font-size="29" fill="#9DB4A8" text-anchor="end">tabungly.me</text>
+</svg>`;
+}
+
+async function shareCardBlob(svg) {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    canvas.getContext('2d').drawImage(img, 0, 0, 1080, 1350);
+    return await new Promise(res => canvas.toBlob(res, 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+let shareSvgCache = '';
+$('#report-share')?.addEventListener('click', async () => {
+  if (!state.lastReport) { toast('Data laporan belum tersedia.'); return; }
+  shareSvgCache = await buildShareSvg();
+  $('#share-preview').innerHTML = shareSvgCache;
+  $('#share-overlay').classList.remove('hidden');
+});
+function closeShare() { $('#share-overlay')?.classList.add('hidden'); }
+$('#share-close')?.addEventListener('click', closeShare);
+$('#share-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'share-overlay') closeShare(); });
+async function downloadShareCard() {
+  const blob = await shareCardBlob(shareSvgCache);
+  if (!blob) { toast('Gambar gagal dibuat.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rekap-tabungly-' + (state.lastReport ? state.lastReport.month : 'bulanan') + '.png';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#share-download')?.addEventListener('click', downloadShareCard);
+$('#share-send')?.addEventListener('click', async () => {
+  const blob = await shareCardBlob(shareSvgCache);
+  if (!blob) { toast('Gambar gagal dibuat.'); return; }
+  const file = new File([blob], 'rekap-tabungly.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Rekap Tabungly' }); } catch { /* pengguna membatalkan */ }
+  } else {
+    await downloadShareCard();
+  }
+});
+
 $('#report-export-pdf')?.addEventListener('click', async () => {
   try { await downloadPdf($('#report-month').value || monthNow()); }
   catch (err) { toast(err.message); }
@@ -4956,7 +5098,7 @@ async function paintHomeWeb(sum, recent) {
         acc += frac * CIRC;
         return el;
       }).join('');
-      svg.innerHTML = `<circle cx="72" cy="72" r="52" fill="none" stroke="#F1F5F3" stroke-width="20"></circle>` + segs;
+      svg.innerHTML = `<circle cx="72" cy="72" r="52" fill="none" stroke="${document.documentElement.dataset.theme === 'dark' ? '#1C3A2D' : '#F1F5F3'}" stroke-width="20"></circle>` + segs;
       const centerP = [...donutArt.querySelectorAll('p')].find(p => /^Rp/.test(p.textContent.trim()));
       if (centerP) centerP.textContent = fmtRp(total);
       const ul = donutArt.querySelector('ul');
@@ -6023,7 +6165,11 @@ function renderGoalsWeb() {
     if (chip) chip.textContent = (g.percent || 0) + '%';
     const bar = [...card.querySelectorAll('div')].find(d => /%$/.test(d.style.width || '') || (d.style.width && d.parentElement && /h-2|h-1\.5|rounded-full/.test(d.parentElement.className + ' ' + d.className)));
     const barFill = card.querySelector('[style*="width"]');
-    if (barFill) barFill.style.width = Math.min(100, g.percent || 0) + '%';
+    if (barFill) {
+      barFill.style.width = Math.min(100, g.percent || 0) + '%';
+      barFill.classList.add('goal-tube-fill');
+      if (barFill.parentElement) barFill.parentElement.classList.add('goal-tube');
+    }
     const amt = [...card.querySelectorAll('p')].find(el => /^Rp[\d.]+ \/ Rp/.test(el.textContent.trim()));
     if (amt) amt.textContent = `${fmtRp(g.saved)} / ${fmtRp(g.target_amount)}`;
     if (webGoalSel === g.id) { card.classList.add('border-2', 'border-primary'); }

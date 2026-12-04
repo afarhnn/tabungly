@@ -85,6 +85,16 @@ class TransactionController extends Controller
         return response()->json(['message' => 'Transaksi dihapus.']);
     }
 
+    public function restore(Request $request, int $id): JsonResponse
+    {
+        $transaction = Transaction::withTrashed()->find($id);
+        abort_if(! $transaction, 404, 'Transaksi tidak ditemukan.');
+        abort_if($transaction->user_id !== $request->user()->id, 403, 'Transaksi ini bukan milik Anda.');
+        $transaction->restore();
+
+        return response()->json(['message' => 'Transaksi dipulihkan.']);
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $month = $request->query('month', now()->format('Y-m'));
