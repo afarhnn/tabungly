@@ -3260,3 +3260,280 @@ body.panel-open { overflow: hidden; }
   #home-quick-card article { justify-content: center; }
   .home-carousel-dots { display: flex; gap: 6px; justify-content: center; align-items: center; min-height: 6px; }
 }
+
+
+/* ================================================================
+   MODE GELAP (v83, 4 Des 2026) — tema gelap khusus HP.
+   Aktif bila <html data-theme="dark"> (dari Preferensi > Tampilan,
+   dicerminkan ke localStorage untuk boot tanpa kedip). Palet:
+   malam hutan — latar #0A1F19, panel #12291F, aksen mint tetap.
+   Mode terang tidak tersentuh: semua aturan terkurung di bawah
+   html[data-theme="dark"] + media HP. Kelas token terang
+   (token bg-light dan text-light) dipetakan ulang nilainya di sini;
+   komponen lama mengikuti variabel yang dibalik.
+   ================================================================ */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0A1F19;
+    --bg-outer: #061511;
+    --ink: #EAF4EE;
+    --ink-soft: #C9DCD2;
+    --muted: #9DB4A8;
+    --card: #12291F;
+    --line: #224237;
+    --soft: #173527;
+    --green: #3CB179;
+    --olive: #3CB179;
+    --red: #D64541;
+    --expense: #F0766B;
+    --red-soft: #3B201C;
+    --pale: #1C3A2D;
+    --shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  }
+  html[data-theme="dark"] body {
+    background:
+      radial-gradient(560px 380px at 88% -60px, rgba(52, 168, 83, .14), transparent 62%),
+      radial-gradient(640px 460px at -140px 34%, rgba(182, 242, 215, .06), transparent 60%),
+      radial-gradient(520px 420px at 112% 78%, rgba(15, 93, 78, .20), transparent 62%),
+      linear-gradient(168deg, #0C231B, #081A14 52%, #061511);
+    background-attachment: fixed;
+  }
+
+  /* --- pemetaan ulang token utilitas terang --- */
+  html[data-theme="dark"] .bg-light-surface { background-color: #0A1F19; }
+  html[data-theme="dark"] .bg-light-surface-card { background-color: #12291F; }
+  html[data-theme="dark"] .bg-light-surface-container { background-color: #1C3A2D; }
+  html[data-theme="dark"] .bg-light-income-container,
+  html[data-theme="dark"] .bg-light-primary-container { background-color: #173D2B; }
+  html[data-theme="dark"] .bg-light-expense-container { background-color: #40221E; }
+  html[data-theme="dark"] .bg-light-outline-variant { background-color: #2A4A3C; }
+  html[data-theme="dark"] .bg-light-primary,
+  html[data-theme="dark"] .bg-light-income { background-color: #17755F; }
+  html[data-theme="dark"] .bg-light-expense { background-color: #C13B32; }
+  html[data-theme="dark"] .text-light-on-surface { color: #EAF4EE; }
+  html[data-theme="dark"] .text-light-on-surface-variant { color: #9DB4A8; }
+  html[data-theme="dark"] .text-light-on-surface-container { color: #B9E8CF; }
+  html[data-theme="dark"] .text-light-on-primary-container,
+  html[data-theme="dark"] .text-light-on-income-container { color: #8FE3B8; }
+  html[data-theme="dark"] .text-light-on-expense-container { color: #FFB4A8; }
+  html[data-theme="dark"] .text-light-primary,
+  html[data-theme="dark"] .text-light-income { color: #4CC38A; }
+  html[data-theme="dark"] .text-light-expense { color: #F0766B; }
+  html[data-theme="dark"] .border-light-outline-variant { border-color: #224237; }
+  html[data-theme="dark"] .border-light-primary { border-color: #2E7D64; }
+  html[data-theme="dark"] .border-light-expense { border-color: #C13B32; }
+
+  /* --- lembar Beranda & kartu fitur --- */
+  html[data-theme="dark"] .home-sheet {
+    background: #0E241B;
+    box-shadow: 0 -14px 34px rgba(0, 0, 0, .35);
+  }
+  html[data-theme="dark"] .fitur-card {
+    background: #12291F; border-color: #224237;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .5);
+  }
+  html[data-theme="dark"] .fitur-head h3 { color: #EAF4EE; }
+
+  /* --- kaca statis versi gelap (keluarga v57) --- */
+  html[data-theme="dark"] .liquid-glass-card,
+  html[data-theme="dark"] .day-group,
+  html[data-theme="dark"] .goal-item,
+  html[data-theme="dark"] .bill-row,
+  html[data-theme="dark"] .ai-sec {
+    background: linear-gradient(165deg, rgba(27, 54, 41, .97), rgba(18, 39, 29, .95) 54%, rgba(14, 32, 25, .93));
+    border-color: rgba(182, 242, 215, .16);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  html[data-theme="dark"] #view-home #home-recent-card {
+    background: #12291F;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .5);
+  }
+
+  /* --- kepala lengket & topbar: kaca gelap --- */
+  html[data-theme="dark"] .view-head:has(.view-back, .wd-back),
+  html[data-theme="dark"] #view-wallets .view-head,
+  html[data-theme="dark"] #view-tx .view-head,
+  html[data-theme="dark"] #view-goals .view-head,
+  html[data-theme="dark"] #view-recurring .view-head,
+  html[data-theme="dark"] #view-wallet-detail .view-head,
+  html[data-theme="dark"] #view-goal-detail .view-head {
+    background: linear-gradient(180deg, rgba(20, 45, 34, .88), rgba(15, 35, 27, .84));
+    border-color: rgba(182, 242, 215, .18);
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(182, 242, 215, .10);
+  }
+  html[data-theme="dark"] #home-topbar {
+    background: linear-gradient(180deg, rgba(20, 45, 34, .85), rgba(15, 35, 27, .78));
+    border-color: rgba(182, 242, 215, .18);
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
+  /* --- lembar bawah & modal --- */
+  html[data-theme="dark"] .sheet {
+    background: linear-gradient(180deg, #173829, #102A20);
+    border-top: 1px solid rgba(182, 242, 215, .18);
+  }
+
+  /* --- komponen kecil --- */
+  html[data-theme="dark"] .add-row-btn {
+    background: rgba(23, 53, 39, .55);
+    border-color: #2A5A44;
+    color: #EAF4EE;
+    box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
+  html[data-theme="dark"] .cat-chip { background: #173527; border-color: #224237; color: #EAF4EE; }
+  html[data-theme="dark"] .cat-chip.active { background: #17755F; border-color: #17755F; color: #FFFFFF; }
+  html[data-theme="dark"] .parse-box { background: #12291F; border-color: #224237; }
+  html[data-theme="dark"] #bell-panel {
+    background: linear-gradient(165deg, #1B3629, #122A20);
+    border-color: rgba(182, 242, 215, .18);
+    box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6);
+  }
+}
+
+/* --- Mode gelap: koreksi putaran 2 (4 Des 2026) ---
+   Aturan kaca terang generik ".view .card" (putih 72% + blur) dan
+   kartu dompet hero yang sengaja terang kini dipetakan juga. */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] .view .card:not(.wallet-liquid-glass),
+  html[data-theme="dark"] #view-goals .card,
+  html[data-theme="dark"] #view-goal-detail .card {
+    background: linear-gradient(165deg, rgba(27, 54, 41, .97), rgba(18, 39, 29, .95) 54%, rgba(14, 32, 25, .93));
+    border-color: rgba(182, 242, 215, .16);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  html[data-theme="dark"] .wd-awal,
+  html[data-theme="dark"] .liquid-glass-pill,
+  html[data-theme="dark"] .liquid-glass-primary {
+    background: linear-gradient(165deg, rgba(27, 54, 41, .97), rgba(18, 39, 29, .95) 54%, rgba(14, 32, 25, .93));
+    border-color: rgba(182, 242, 215, .16);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  html[data-theme="dark"] #view-tx-form.panel-view > .card {
+    background: linear-gradient(180deg, #173829, #102A20);
+    border-top: 1px solid rgba(182, 242, 215, .18);
+  }
+  /* kartu dompet hero: kembali ke kaca hijau gelap + teks krem */
+  html[data-theme="dark"] .home-hero .wallet-liquid-glass {
+    background:
+      radial-gradient(circle at 12% 14%, rgba(52, 168, 83, .35) 0%, transparent 48%),
+      radial-gradient(circle at 88% 86%, rgba(182, 242, 215, .12) 0%, transparent 50%),
+      linear-gradient(155deg, #16402F 0%, #0D2620 100%);
+    border-color: rgba(182, 242, 215, .22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 18px 36px -12px rgba(0, 0, 0, .55);
+  }
+  html[data-theme="dark"] .home-hero .wc-card [class*="text-light-on-surface-dark"] { color: #FAFAF8; }
+  html[data-theme="dark"] .home-hero .wc-card [class*="text-light-on-surface-dark/70"] { color: rgba(250, 250, 248, .7); }
+  html[data-theme="dark"] .home-hero .wc-card [class*="text-light-on-surface-dark/75"] { color: rgba(250, 250, 248, .75); }
+  html[data-theme="dark"] .home-hero .wc-card .bg-white\/10 { background: rgba(255, 255, 255, .10); }
+  /* ubin fitur: cakram mint dipulihkan, label & tautan diterangkan */
+  html[data-theme="dark"] .fitur-ic {
+    background: linear-gradient(160deg, #B6F2D7, #7ED3A7);
+    color: #0F5D4E;
+  }
+  html[data-theme="dark"] .fitur-label { color: #D9EADF; }
+  html[data-theme="dark"] #fitur-all { color: #4CC38A; }
+}
+
+/* --- Mode gelap: koreksi putaran 3 (4 Des 2026) ---
+   Daftar pemilih kaca statis v57 dicerminkan persis dengan awalan
+   html[data-theme=dark] agar menang atas aturan terangnya, termasuk
+   kartu filter Transaksi dan bidang cari. */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] .fitur-card,
+  html[data-theme="dark"] .liquid-glass-card,
+  html[data-theme="dark"] .liquid-glass-pill,
+  html[data-theme="dark"] .day-group,
+  html[data-theme="dark"] .wd-awal,
+  html[data-theme="dark"] .goal-item,
+  html[data-theme="dark"] .ai-sec,
+  html[data-theme="dark"] #rec-list .bill-row,
+  html[data-theme="dark"] #view-home .card,
+  html[data-theme="dark"] #view-report .card,
+  html[data-theme="dark"] #view-ai .card,
+  html[data-theme="dark"] #view-rekap .card,
+  html[data-theme="dark"] #view-goals .card,
+  html[data-theme="dark"] #view-goal-detail .card,
+  html[data-theme="dark"] #view-recurring .card,
+  html[data-theme="dark"] #view-tx .card,
+  html[data-theme="dark"] #view-profile .card,
+  html[data-theme="dark"] #view-wallet-detail .card,
+  html[data-theme="dark"] #view-wallets .card:not(.wallet-liquid-glass),
+  html[data-theme="dark"] #view-home #home-recent-card,
+  html[data-theme="dark"] #view-home #home-quick-card,
+  html[data-theme="dark"] #view-home #home-bills-card,
+  html[data-theme="dark"] #view-home #home-rekap-card,
+  html[data-theme="dark"] #view-home #home-goal-card,
+  html[data-theme="dark"] #view-home #home-cats-card {
+    background: linear-gradient(165deg, rgba(27, 54, 41, .97), rgba(18, 39, 29, .95) 54%, rgba(14, 32, 25, .93));
+    border-color: rgba(182, 242, 215, .16);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  html[data-theme="dark"] #tx-search {
+    background: #173527; border-color: #224237; color: #EAF4EE;
+  }
+  html[data-theme="dark"] #tx-search::placeholder { color: #7D968A; }
+  html[data-theme="dark"] .tx-filters select,
+  html[data-theme="dark"] .tx-filters input[type="month"],
+  html[data-theme="dark"] .tx-filters input[type="date"] {
+    background: #173527; border-color: #224237; color: #EAF4EE;
+  }
+}
+
+/* --- Mode gelap: koreksi putaran 4 (4 Des 2026) ---
+   Bidang formulir Catat yang dipaksa #F1F5F3 !important, kartu
+   Target/Berulang dari aturan berkode-ID, dan cakram tombol
+   kembali yang putih polos. */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] #form-tx .bg-light-surface-card {
+    background-color: #173527 !important;
+    border-color: #2A5A44 !important;
+  }
+  html[data-theme="dark"] #form-tx label:has(> input[type="date"]) {
+    background: #173527; border-color: #2A5A44;
+  }
+  html[data-theme="dark"] #view-goals .goal-item,
+  html[data-theme="dark"] #view-recurring .bill-row {
+    background: linear-gradient(165deg, rgba(27, 54, 41, .97), rgba(18, 39, 29, .95) 54%, rgba(14, 32, 25, .93));
+    border-color: rgba(182, 242, 215, .16);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  html[data-theme="dark"] .view-back,
+  html[data-theme="dark"] .wd-back,
+  html[data-theme="dark"] .view-head:has(.view-back, .wd-back) .view-back {
+    background: #1C3A2D; border-color: #2A5A44; color: #EAF4EE;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  }
+}
+
+/* --- Mode gelap: koreksi putaran 5 (4 Des 2026) ---
+   Chip kategori panel Catat, tombol hantu kartu Target, dan rel
+   segmen Pindah Saldo — semuanya dari blok pemoles kontras terang. */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] #tx-cats .cat-chip:not(.active) {
+    background: #173527; border-color: #2A5A44; color: #EAF4EE;
+    box-shadow: none;
+  }
+  html[data-theme="dark"] #goals-list .goal-item .btn.ghost {
+    background: #1C3A2D; border-color: #2A5A44; color: #EAF4EE;
+  }
+  html[data-theme="dark"] #goals-list .goal-item .btn.danger-text {
+    color: #F0766B; border-color: #6B322B;
+  }
+  html[data-theme="dark"] .tr-seg { background: #173527; }
+}
+
+/* --- Mode gelap: koreksi putaran 6 (4 Des 2026) — tombol analisis ulang AI --- */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] #ai-action-card .ai-reanalyze {
+    background: #1C3A2D; border-color: #2E7D64; color: #4CC38A;
+  }
+}
+
+/* --- Mode gelap: koreksi putaran 7 (4 Des 2026) — cakram tutup lembar --- */
+@media (max-width: 1023.98px) {
+  html[data-theme="dark"] .sheet-x {
+    background: #1C3A2D; color: #EAF4EE;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  }
+}

@@ -379,7 +379,32 @@ function enterApp(user) {
 async function loadPrefs() {
   try { state.prefs = await api('/preferences'); }
   catch { state.prefs = null; }
+  applyTheme();
 }
+
+/* ================= Tema (terang / gelap / sistem) =================
+   Pilihan tersimpan di preferensi server (kolom theme) dan dicerminkan
+   ke localStorage 'tabungly_theme' agar skrip boot di <head> bisa
+   menerapkan tema sebelum halaman digambar (tanpa kedip). */
+function resolvedDark() {
+  const t = (state.prefs && state.prefs.theme) || localStorage.getItem('tabungly_theme') || 'terang';
+  if (t === 'gelap') return true;
+  if (t === 'sistem') return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return false;
+}
+function applyTheme() {
+  if (state.prefs && state.prefs.theme) {
+    try { localStorage.setItem('tabungly_theme', state.prefs.theme); } catch { /* abaikan */ }
+  }
+  const dark = resolvedDark();
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#0A1F19' : '#0F5D4E';
+  const sw = document.getElementById('pref-dark');
+  if (sw) sw.checked = dark;
+}
+applyTheme();
 
 function logout(reload = true) {
   if (state.token) api('/logout', { method: 'POST' }).catch(() => {});
@@ -2166,7 +2191,7 @@ function renderReportCats(container, rows) {
     const pct = Math.round(Number(r.total) / total * 100);
     return `<button type="button" class="legend-row-btn" data-catrow="${esc(r.kategori)}" data-catid="${r.kategori_id || ''}"><span class="legend-dot" style="background:${colors[i % colors.length]}"></span><span class="legend-name">${esc(r.kategori)}</span><strong>${fmtRp(r.total)}</strong><span class="legend-pct">${pct}%</span><span class="material-symbols-outlined legend-chev">chevron_right</span></button>`;
   }).join('');
-  container.innerHTML = `<div class="report-donut"><svg width="190" height="190" viewBox="0 0 140 140">${arcs}<text x="70" y="64" text-anchor="middle" fill="#475569" font-size="9.5">Total keluar</text><text x="70" y="82" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="12" fill="#0F172A">${fmtRp(total)}</text></svg></div><div class="report-legend">${legend}</div>`;
+  container.innerHTML = `<div class="report-donut"><svg width="190" height="190" viewBox="0 0 140 140">${arcs}<text x="70" y="64" text-anchor="middle" fill="${document.documentElement.dataset.theme === 'dark' ? '#9DB4A8' : '#475569'}" font-size="9.5">Total keluar</text><text x="70" y="82" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="12" fill="${document.documentElement.dataset.theme === 'dark' ? '#EAF4EE' : '#0F172A'}">${fmtRp(total)}</text></svg></div><div class="report-legend">${legend}</div>`;
   container.querySelectorAll('[data-catrow]').forEach(row =>
     row.addEventListener('click', () => {
       const byId = row.dataset.catid ? state.categories.find(c => c.id === Number(row.dataset.catid)) : null;
@@ -3772,9 +3797,18 @@ function loadPrefsView() {
   });
   const inc = $('#pref-income');
   if (inc) inc.value = p.monthly_income ? fmtMoneyInput(p.monthly_income) : '';
+  const pd = $('#pref-dark');
+  if (pd) pd.checked = resolvedDark();
 }
 $('#pref-cycle')?.addEventListener('change', (e) =>
   savePref({ cycle_day: Number(e.target.value) }, $('#pref-saved')));
+$('#pref-dark')?.addEventListener('change', (e) => {
+  const mode = e.target.checked ? 'gelap' : 'terang';
+  try { localStorage.setItem('tabungly_theme', mode); } catch { /* abaikan */ }
+  if (state.prefs) state.prefs.theme = mode;
+  applyTheme();
+  savePref({ theme: mode }, $('#pref-saved-theme'));
+});
 $('#pref-income')?.addEventListener('change', (e) => {
   const v = parseMoney(e.target.value) || null;
   e.target.value = v ? fmtMoneyInput(v) : '';
