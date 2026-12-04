@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ParserController;
+use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RecurringController;
@@ -93,4 +94,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/two-factor/setup', [TwoFactorController::class, 'setup']);
     Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
     Route::post('/two-factor/disable', [TwoFactorController::class, 'disable']);
+
+    // Kunci sidik jari aplikasi (WebAuthn/passkey)
+    Route::get('/passkeys', [PasskeyController::class, 'index']);
+    Route::post('/passkeys/options', [PasskeyController::class, 'options']);
+    Route::post('/passkeys', [PasskeyController::class, 'store']);
+    Route::delete('/passkeys/{id}', [PasskeyController::class, 'destroy']);
+    Route::post('/passkeys/unlock-options', [PasskeyController::class, 'unlockOptions']);
+    Route::post('/passkeys/unlock', [PasskeyController::class, 'unlock'])->middleware('throttle:10,1');
 });

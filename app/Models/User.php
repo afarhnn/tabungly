@@ -44,6 +44,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function passkeys(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserPasskey::class);
+    }
+
     public function preference(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(UserPreference::class);

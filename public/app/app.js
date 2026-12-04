@@ -4021,6 +4021,7 @@ $('#ai-clear-history')?.addEventListener('click', async () => {
 async function loadSecurity() {
   loadTfStatus();
   paintPinStatus();
+  paintFpStatus();
   loadSessions();
 }
 
@@ -4142,7 +4143,7 @@ $('#pin-set-btn')?.addEventListener('click', () => openPinPad('setup'));
 $('#pin-disable-btn')?.addEventListener('click', () => openPinPad('disable'));
 
 function checkPinLock() {
-  if (!state.user || !pinEnabled()) return false;
+  if (!state.user || (!pinEnabled() && !fpEnabled())) return false;
   if (sessionStorage.getItem('ml_unlocked_' + state.user.id) === '1') return false;
   openPinPad('unlock');
   return true;
@@ -4155,6 +4156,16 @@ function openPinPad(mode) {
   $('#pin-logout').classList.toggle('hidden', mode !== 'unlock');
   paintPinDots();
   $('#pin-overlay').classList.remove('hidden');
+  const fpBtn = $('#pin-fp-btn');
+  if (fpBtn) {
+    const useFp = mode === 'unlock' && fpEnabled();
+    fpBtn.classList.toggle('hidden', !useFp);
+    $('#pin-overlay').classList.toggle('fp-only', useFp && !pinEnabled());
+    if (useFp && !pinEnabled()) $('#pin-title').textContent = 'Aplikasi terkunci';
+    if (useFp) setTimeout(() => {
+      if (state.pinCtx && state.pinCtx.mode === 'unlock') fpUnlock(true).catch(() => {});
+    }, 400);
+  }
 }
 function closePinPad() {
   $('#pin-overlay').classList.add('hidden');
@@ -4223,6 +4234,106 @@ $('#pin-pad')?.addEventListener('click', async (e) => {
   }
 });
 $('#pin-logout')?.addEventListener('click', () => { closePinPad(); logout(true); });
+
+/* ---- Kunci sidik jari (WebAuthn/passkey, kunci publik di server) ---- */
+const fpSupported = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+const fpKey = () => 'ml_fp_' + (state.user ? state.user.id : 'anon');
+const fpEnabled = () => !!localStorage.getItem(fpKey());
+function b64urlToBuf(text) {
+  const pad = '='.repeat((4 - (text.length % 4)) % 4);
+  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function bufToB64url(buf) {
+  let bin = '';
+  new Uint8Array(buf).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function paintFpStatus() {
+  const st = $('#fp-status');
+  if (!st) return;
+  const supported = fpSupported();
+  const on = fpEnabled();
+  st.textContent = !supported
+    ? 'Peramban atau perangkat ini tidak mendukung kunci sidik jari.'
+    : on
+      ? 'Status: AKTIF di perangkat ini. Aplikasi terkunci dan dibuka dengan sidik jari Anda (PIN tetap bisa dipakai bila sudah dibuat).'
+      : 'Buka kunci aplikasi dengan sidik jari/wajah yang terdaftar di perangkat ini. Kunci privat tidak pernah meninggalkan perangkat Anda.';
+  $('#fp-setup-btn')?.classList.toggle('hidden', !supported || on);
+  $('#fp-disable-btn')?.classList.toggle('hidden', !on);
+}
+async function fpRegister() {
+  if (!fpSupported()) { toast('Perangkat/peramban ini tidak mendukung sidik jari.'); return; }
+  try {
+    const opt = await api('/passkeys/options', { method: 'POST' });
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: b64urlToBuf(opt.challenge),
+      rp: opt.rp,
+      user: { id: b64urlToBuf(opt.user.id), name: opt.user.name, displayName: opt.user.displayName },
+      pubKeyCredParams: opt.pubKeyCredParams,
+      authenticatorSelection: opt.authenticatorSelection,
+      excludeCredentials: (opt.excludeCredentials || []).map(c => ({ type: 'public-key', id: b64urlToBuf(c.id) })),
+      timeout: opt.timeout || 60000,
+      attestation: opt.attestation || 'none',
+    }});
+    if (!cred) throw new Error('dibatalkan');
+    const res = await api('/passkeys', { method: 'POST', body: {
+      attestation_object: bufToB64url(cred.response.attestationObject),
+      client_data_json: new TextDecoder().decode(cred.response.clientDataJSON),
+      label: 'Perangkat ini',
+    }});
+    localStorage.setItem(fpKey(), res.credential_id);
+    paintFpStatus();
+    toast('Kunci sidik jari aktif di perangkat ini.');
+  } catch (e) {
+    toast(e && e.name === 'NotAllowedError' ? 'Pendaftaran sidik jari dibatalkan.' : ((e && e.message) || 'Pendaftaran sidik jari gagal.'));
+  }
+}
+async function fpDisable() {
+  const credId = localStorage.getItem(fpKey());
+  try {
+    const list = await api('/passkeys');
+    const mine = (list || []).find(p => p.credential_id === credId);
+    if (mine) await api('/passkeys/' + mine.id, { method: 'DELETE' });
+  } catch (e) { /* flag lokal tetap dibersihkan walau server tak terjangkau */ }
+  localStorage.removeItem(fpKey());
+  paintFpStatus();
+  toast('Kunci sidik jari dinonaktifkan di perangkat ini.');
+}
+async function fpUnlock(auto = false) {
+  try {
+    const opt = await api('/passkeys/unlock-options', { method: 'POST' });
+    const assertion = await navigator.credentials.get({ publicKey: {
+      challenge: b64urlToBuf(opt.challenge),
+      rpId: opt.rpId,
+      allowCredentials: (opt.allowCredentials || []).map(c => ({ type: 'public-key', id: b64urlToBuf(c.id) })),
+      userVerification: opt.userVerification || 'required',
+      timeout: opt.timeout || 60000,
+    }});
+    if (!assertion) throw new Error('dibatalkan');
+    await api('/passkeys/unlock', { method: 'POST', body: {
+      credential_id: assertion.id,
+      authenticator_data: bufToB64url(assertion.response.authenticatorData),
+      client_data_json: new TextDecoder().decode(assertion.response.clientDataJSON),
+      signature: bufToB64url(assertion.response.signature),
+    }});
+    sessionStorage.setItem('ml_unlocked_' + state.user.id, '1');
+    closePinPad();
+    toast('Selamat datang kembali.');
+    if (state.justRegistered) { state.justRegistered = false; maybeOnboarding(); }
+  } catch (e) {
+    if (!auto || !pinEnabled()) {
+      const err = $('#pin-error');
+      if (err) { err.textContent = 'Sidik jari tidak terbaca. Coba lagi, atau pakai cara lain.'; err.classList.remove('hidden'); }
+    }
+    throw e;
+  }
+}
+$('#fp-setup-btn')?.addEventListener('click', fpRegister);
+$('#fp-disable-btn')?.addEventListener('click', fpDisable);
+$('#pin-fp-btn')?.addEventListener('click', () => fpUnlock(false).catch(() => {}));
 
 /* ================= Onboarding pengguna baru ================= */
 function obStep(n) {

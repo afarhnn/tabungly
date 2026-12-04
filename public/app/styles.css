@@ -3656,3 +3656,7 @@ html[data-theme="dark"] .goal-tube, html[data-theme="dark"] #home-goal-card .goa
   }
   html[data-theme="dark"] .sidebar { background: rgba(15, 35, 27, .85); }
 }
+
+/* ===== v86: tombol sidik jari di layar kunci ===== */
+.pin-fp-btn:not(.hidden) { margin-top: 16px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pin-overlay.fp-only .pin-pad, .pin-overlay.fp-only .pin-dots { display: none; }
