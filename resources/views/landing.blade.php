@@ -43,15 +43,29 @@
   [class*="blur-3xl"] { animation: landDrift 28s ease-in-out infinite alternate; }
   @keyframes landDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(50px, 26px) scale(1.12); } }
   @media (prefers-reduced-motion: reduce) { [class*="blur-3xl"] { animation: none; } }
+  /* Navbar pil melayang transparan (5 Des 2026, gaya referensi Terra) */
+  .nav-float { position: sticky; top: 12px; z-index: 30; padding: 10px 16px 0; }
+  .nav-pill {
+    max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 9px 10px 9px 18px; border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, .8);
+    box-shadow: 0 12px 32px -12px rgba(15, 93, 78, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
+  }
+  section[id] { scroll-margin-top: 96px; }
+  .nav-links { display: none; }
+  @media (min-width: 768px) { .nav-links { display: flex; } }
+  @media (max-width: 520px) { .nav-login { display: none; } .nav-pill { gap: 12px; padding-left: 14px; } }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body">
 
   <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true"><div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-primary-soft/75 blur-3xl"></div><div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-accent/25 blur-3xl"></div><div class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full bg-primary/15 blur-3xl"></div></div>
 
-  <!-- Sticky Top Nav -->
-  <header class="h-16 bg-card/75 backdrop-blur-xl backdrop-saturate-150 border-b border-border shadow-sm shadow-primary/5 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto h-full px-6 flex items-center justify-between gap-6">
+  <!-- Navbar pil melayang transparan -->
+  <header class="nav-float">
+    <div class="nav-pill">
       <a href="/" class="flex items-center gap-2.5 shrink-0">
         <img src="/app/icons/logo.svg" alt="" class="w-9 h-9 shrink-0">
         <span class="font-headline text-headline-md tracking-tight">
@@ -59,18 +73,19 @@
         </span>
       </a>
 
-      <nav aria-label="Navigasi Landing" class="hidden md:flex items-center gap-7">
+      <nav aria-label="Navigasi Landing" class="nav-links items-center gap-7">
         <a href="#fitur" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">Fitur</a>
         <a href="#cara-kerja" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">Cara Kerja</a>
         <a href="#masukan" class="font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">Bantuan</a>
       </nav>
 
-      <div class="flex items-center gap-3 shrink-0">
-        <a href="/app" class="px-4 py-2 rounded-md bg-card border border-border font-label text-label-lg text-on-surface hover:bg-surface-soft whitespace-nowrap">
+      <div class="flex items-center gap-4 shrink-0">
+        <a href="/app" class="nav-login font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">
           <span>Masuk</span>
         </a>
-        <a href="/app" class="px-4 py-2 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+        <a href="/app" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
           <span>Mulai Gratis</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
         </a>
       </div>
     </div>
