@@ -274,7 +274,37 @@ function showAuth(view) {
 const PANEL_VIEWS = ['tx-form', 'wallet-detail', 'goal-detail'];
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
+/* ================= Riwayat tombol kembali (v85) =================
+   Setiap perpindahan tampilan dicatat ke history peramban, sehingga
+   tombol kembali di HP bergerak mundur antar tampilan seperti
+   aplikasi native — bukan langsung menutup aplikasi. Lembar, panel,
+   dan dialog yang sedang terbuka ditutup lebih dulu oleh tombol
+   kembali, sebelum tampilan di belakangnya berganti. */
+let histView = null;
+let histDepth = 0;
+let navFromPop = false;
+window.addEventListener('popstate', (e) => {
+  histDepth = Math.max(0, histDepth - 1);
+  const rePush = () => { history.pushState({ v: histView }, ''); histDepth++; };
+  const modal = $('#modal');
+  if (modal && !modal.classList.contains('hidden')) { $('#modal-cancel')?.click(); rePush(); return; }
+  if (!$('#cmdk')?.classList.contains('hidden')) { closeCmdk(); rePush(); return; }
+  const sheets = $$('.sheet-overlay:not(.hidden)');
+  if (sheets.length) {
+    const sheet = sheets[sheets.length - 1];
+    const x = sheet.querySelector('[data-close-sheet], .sheet-x');
+    if (x) x.click(); else sheet.classList.add('hidden');
+    rePush(); return;
+  }
+  const bell = $('#bell-panel');
+  if (bell && !bell.classList.contains('hidden')) { closeBell(); rePush(); return; }
+  navFromPop = true;
+  showApp((e.state && e.state.v) || 'home');
+  navFromPop = false;
+});
+
 function showApp(view) {
+  const prevUnder = state.deskUnder;
   $('#auth').classList.add('hidden');
   $('#app').classList.remove('hidden');
   // Stage 15: di desktop, formulir/detail tampil sebagai panel melayang
@@ -297,6 +327,10 @@ function showApp(view) {
   });
   $('#panel-backdrop')?.classList.toggle('hidden', !(panelOn && PANEL_VIEWS.includes(view)));
   state.view = view;
+  if (navFromPop) { histView = view; }
+  else if (histView === null) { history.replaceState({ v: view }, ''); histView = view; histDepth = 1; }
+  else if (view === prevUnder && PANEL_VIEWS.includes(histView) && histDepth >= 2) { histView = view; history.back(); }
+  else if (histView !== view) { history.pushState({ v: view }, ''); histView = view; histDepth++; }
   document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
   document.body.classList.toggle('on-home', view === 'home');
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
