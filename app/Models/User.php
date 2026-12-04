@@ -44,6 +44,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function debts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Debt::class);
+    }
+
     public function passkeys(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(UserPasskey::class);

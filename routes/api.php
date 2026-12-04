@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\GoalController;
 use App\Http\Controllers\Api\ParserController;
@@ -94,6 +95,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/two-factor/setup', [TwoFactorController::class, 'setup']);
     Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
     Route::post('/two-factor/disable', [TwoFactorController::class, 'disable']);
+
+    // Catatan utang & piutang
+    Route::get('/debts', [DebtController::class, 'index']);
+    Route::post('/debts', [DebtController::class, 'store']);
+    Route::get('/debts/{id}', [DebtController::class, 'show']);
+    Route::put('/debts/{id}', [DebtController::class, 'update']);
+    Route::delete('/debts/{id}', [DebtController::class, 'destroy']);
+    Route::post('/debts/{id}/restore', [DebtController::class, 'restore']);
+    Route::post('/debts/{id}/payments', [DebtController::class, 'storePayment']);
+    Route::delete('/debts/{id}/payments/{paymentId}', [DebtController::class, 'destroyPayment']);
+    Route::post('/debts/{id}/payments/{paymentId}/restore', [DebtController::class, 'restorePayment']);
 
     // Kunci sidik jari aplikasi (WebAuthn/passkey)
     Route::get('/passkeys', [PasskeyController::class, 'index']);

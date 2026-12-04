@@ -10,10 +10,10 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=87">
+<link rel="stylesheet" href="/app/styles.css?v=88">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="/app/tw.css?v=87">
-  <link rel="stylesheet" href="/app/tw-web.css?v=87">
+<link rel="stylesheet" href="/app/tw.css?v=88">
+  <link rel="stylesheet" href="/app/tw-web.css?v=88">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -568,6 +568,10 @@
             <a href="#" data-nav="recurring" title="Berulang" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
               <span>Berulang</span>
+            </a>
+            <a href="#" data-nav="debts" title="Utang & Piutang" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+              <span>Utang &amp; Piutang</span>
             </a>
             <a href="#" data-nav="categories" title="Kategori" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
@@ -1208,6 +1212,10 @@
             <button class="fitur-tile" type="button" data-nav="recurring"><span class="fitur-ic"><span class="material-symbols-outlined">autorenew</span></span><span class="fitur-label">Berulang</span></button>
             <button class="fitur-tile" type="button" data-nav="goals"><span class="fitur-ic"><span class="material-symbols-outlined">flag</span></span><span class="fitur-label">Target</span></button>
             <button class="fitur-tile" type="button" data-nav="tx"><span class="fitur-ic"><span class="material-symbols-outlined">receipt_long</span></span><span class="fitur-label">Transaksi</span></button>
+            <button class="fitur-tile" type="button" data-nav="debts"><span class="fitur-ic"><span class="material-symbols-outlined">handshake</span></span><span class="fitur-label">Utang</span></button>
+            <button class="fitur-tile" type="button" data-nav="wallets"><span class="fitur-ic"><span class="material-symbols-outlined">account_balance_wallet</span></span><span class="fitur-label">Dompet</span></button>
+            <button class="fitur-tile" type="button" data-nav="categories"><span class="fitur-ic"><span class="material-symbols-outlined">category</span></span><span class="fitur-label">Kategori</span></button>
+            <button class="fitur-tile" type="button" data-nav="rekap"><span class="fitur-ic"><span class="material-symbols-outlined">calendar_view_week</span></span><span class="fitur-label">Rekap</span></button>
             <button class="fitur-tile" type="button" data-qa="report"><span class="fitur-ic"><span class="material-symbols-outlined">bar_chart</span></span><span class="fitur-label">Laporan</span></button>
             <button class="fitur-tile" type="button" data-qa="ai"><span class="fitur-ic"><span class="material-symbols-outlined">auto_awesome</span></span><span class="fitur-label">Analisis AI</span></button>
             <button class="fitur-tile" type="button" data-qa="all"><span class="fitur-ic"><span class="material-symbols-outlined">grid_view</span></span><span class="fitur-label">Lainnya</span></button>
@@ -3118,6 +3126,66 @@
       </div>
     </section>
 
+    <!-- Utang & piutang -->
+    <section id="view-debts" class="view hidden">
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Utang &amp; Piutang</h2><button class="btn primary small-btn" type="button" id="btn-debt-add-head">＋ Utang</button></div>
+      <div class="debt-summary">
+        <div class="card debt-sum-card"><p class="muted small">Piutang beredar</p><p class="debt-sum-num" id="debt-sum-piutang">Rp0</p><p class="muted small" id="debt-sum-piutang-n">0 catatan</p></div>
+        <div class="card debt-sum-card"><p class="muted small">Utang saya</p><p class="debt-sum-num expense" id="debt-sum-utang">Rp0</p><p class="muted small" id="debt-sum-utang-n">0 catatan</p></div>
+      </div>
+      <div class="debt-seg" id="debt-tabs">
+        <button type="button" data-dtab="piutang" class="active">Piutang</button>
+        <button type="button" data-dtab="utang">Utang saya</button>
+        <button type="button" data-dtab="lunas">Lunas</button>
+      </div>
+      <div id="debts-list"></div>
+      <div class="card form-collapsed">
+        <h3 id="debt-form-title">Catat utang baru</h3>
+        <form id="form-debt">
+          <input type="hidden" name="id">
+          <input type="hidden" name="direction" value="piutang">
+          <div class="debt-seg" id="debt-dir-seg">
+            <button type="button" data-ddir="piutang" class="active">Orang utang ke saya</button>
+            <button type="button" data-ddir="utang">Saya utang</button>
+          </div>
+          <label>Nama orang <input type="text" name="person_name" required maxlength="100" placeholder="Teman, saudara, pelanggan…"></label>
+          <label>Jumlah (Rp) <input type="text" name="amount" required inputmode="numeric" placeholder="500.000"></label>
+          <label>Jatuh tempo (opsional) <input type="date" name="due_date"></label>
+          <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Buat apa, janji bayar kapan…"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="debt-submit">Simpan catatan</button>
+          <button class="btn ghost hidden" type="button" id="debt-cancel-edit">Batal ubah</button>
+        </form>
+      </div>
+      <button class="add-row-btn" type="button" id="debt-add-btn">＋ Catat utang baru</button>
+    </section>
+
+    <!-- Detail utang -->
+    <section id="view-debt-detail" class="view hidden">
+      <div class="view-head gd-head">
+        <button class="wd-back" type="button" data-nav="debts" aria-label="Kembali"><span class="material-symbols-outlined">arrow_back</span><span class="wd-back-label">Utang</span></button>
+        <h2 id="dd-name">Utang</h2>
+        <button class="btn ghost small-btn" type="button" id="dd-edit">Ubah</button>
+      </div>
+      <div class="card">
+        <p class="muted small" id="dd-dir-label">Piutang</p>
+        <p class="debt-big" id="dd-remaining">Rp0</p>
+        <p class="muted small">sisa belum dibayar</p>
+        <div class="goal-tube"><div class="goal-tube-fill" id="dd-tube-fill" style="width:0%"></div></div>
+        <p id="dd-amounts">—</p>
+        <p class="muted small" id="dd-meta">—</p>
+        <p class="muted small hidden" id="dd-note"></p>
+      </div>
+      <button class="btn primary" type="button" id="dd-pay-btn">Catat pembayaran</button>
+      <div class="card">
+        <h3>Riwayat Pembayaran</h3>
+        <div id="debt-payments"><p class="muted">Belum ada pembayaran.</p></div>
+      </div>
+      <div class="card danger-zone">
+        <button class="btn danger" type="button" id="dd-delete">Hapus catatan utang</button>
+      </div>
+    </section>
+
     <!-- Transaksi berulang -->
     <section id="view-recurring" class="view hidden">
       <div class="rec-web">
@@ -4462,7 +4530,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v87</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v88</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4679,6 +4747,27 @@
     </section>
   </main>
 
+  <!-- Lembar pembayaran utang -->
+  <div id="debt-pay-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Catat pembayaran utang">
+      <div class="sheet-head">
+        <h3 id="debt-pay-title">Catat pembayaran</h3>
+        <button class="sheet-x" type="button" data-close-sheet aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-debt-pay">
+        <label>Jumlah dibayar (Rp) <input type="text" name="amount" required inputmode="numeric" placeholder="100.000"></label>
+        <label>Tanggal <input type="date" name="date" required></label>
+        <label>Tautkan ke dompet (opsional)
+          <select name="wallet_id" id="debt-pay-wallet"><option value="">Tidak ditautkan — hanya catatan</option></select>
+        </label>
+        <p class="muted small">Bila ditautkan, pembayaran ikut tercatat sebagai transaksi sungguhan di dompet itu.</p>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Tunai, transfer, dll."></label>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Simpan pembayaran</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Panel Semua Fitur -->
   <div id="sheet-overlay" class="sheet-overlay hidden">
     <div class="sheet" role="dialog" aria-label="Semua fitur">
@@ -4696,6 +4785,7 @@
         <button class="qa" data-nav="ai"><span class="qa-ic"><span class="material-symbols-outlined">auto_awesome</span></span>Analisis AI</button>
         <button class="qa" data-nav="goals"><span class="qa-ic"><span class="material-symbols-outlined">flag</span></span>Target tabungan</button>
         <button class="qa" data-nav="recurring"><span class="qa-ic"><span class="material-symbols-outlined">autorenew</span></span>Transaksi berulang</button>
+        <button class="qa" data-nav="debts"><span class="qa-ic"><span class="material-symbols-outlined">handshake</span></span>Utang &amp; piutang</button>
         <button class="qa" data-nav="categories"><span class="qa-ic"><span class="material-symbols-outlined">category</span></span>Kategori</button>
       </div>
     </div>
@@ -5052,6 +5142,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=87"></script>
+<script src="/app/app.js?v=88"></script>
 </body>
 </html>

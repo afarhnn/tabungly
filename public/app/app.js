@@ -232,9 +232,9 @@ function formSuccess(form, msg) {
 
 /* ================= Navigasi ================= */
 const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
-const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
+const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'debts', 'debt-detail', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', debts: 'Utang & Piutang', 'debt-detail': 'Detail Utang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -356,6 +356,7 @@ function showApp(view) {
   if (view === 'tx') loadTx();
   if (view === 'goals') loadGoals();
   if (view === 'recurring') loadRecurring();
+  if (view === 'debts') loadDebts();
   if (view === 'wallets') renderWallets();
   if (view === 'categories') renderCategories();
   if (view === 'report') loadReport();
@@ -4016,6 +4017,218 @@ $('#ai-clear-history')?.addEventListener('click', async () => {
     toast('Riwayat insight dihapus.');
   } catch (err) { toast(err.message); }
 });
+
+/* ================= Utang & piutang ================= */
+let debtTab = 'piutang';
+let debtDetail = null;
+
+async function loadDebts() {
+  try {
+    state.debts = await api('/debts');
+    renderDebts();
+  } catch (e) { toast(e.message); }
+}
+function debtDueChip(d) {
+  if (!d.due_date || d.status === 'lunas') return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const due = new Date(d.due_date + 'T00:00:00');
+  const days = Math.round((due - today) / 86400000);
+  if (days < 0) return `<span class="debt-chip late">Lewat ${-days} hari</span>`;
+  if (days === 0) return '<span class="debt-chip late">Jatuh tempo hari ini</span>';
+  if (days <= 3) return `<span class="debt-chip soon">${days} hari lagi</span>`;
+  return `<span class="debt-chip">${fmtDate(d.due_date)}</span>`;
+}
+function renderDebts() {
+  const all = state.debts || [];
+  const open = all.filter(d => d.status !== 'lunas');
+  const sum = (dir) => open.filter(d => d.direction === dir).reduce((x, d) => x + Number(d.remaining || 0), 0);
+  const cnt = (dir) => open.filter(d => d.direction === dir).length;
+  const sp = $('#debt-sum-piutang'); if (sp) sp.textContent = fmtRp(sum('piutang'));
+  const spn = $('#debt-sum-piutang-n'); if (spn) spn.textContent = cnt('piutang') + ' catatan belum lunas';
+  const su = $('#debt-sum-utang'); if (su) su.textContent = fmtRp(sum('utang'));
+  const sun = $('#debt-sum-utang-n'); if (sun) sun.textContent = cnt('utang') + ' catatan belum lunas';
+  $$('#debt-tabs [data-dtab]').forEach(b => b.classList.toggle('active', b.dataset.dtab === debtTab));
+  const rows = debtTab === 'lunas' ? all.filter(d => d.status === 'lunas') : open.filter(d => d.direction === debtTab);
+  const box = $('#debts-list');
+  if (!box) return;
+  if (!rows.length) {
+    box.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">handshake</span></div><p><strong>${debtTab === 'lunas' ? 'Belum ada yang lunas' : 'Belum ada catatan'}</strong></p><p class="muted">${debtTab === 'lunas' ? 'Utang yang selesai dibayar akan tampil di sini.' : 'Ketuk tombol di bawah untuk mencatat utang pertama.'}</p></div>`;
+    return;
+  }
+  box.innerHTML = rows.map(d => {
+    const pct = d.amount ? Math.min(100, Math.round((Number(d.paid_amount) || 0) / Number(d.amount) * 100)) : 0;
+    return `<div class="card debt-row" data-debt="${d.id}">
+      <div class="debt-row-top"><span class="debt-name">${esc(d.person_name)}</span>${debtDueChip(d)}</div>
+      <p class="debt-remain">${fmtRp(d.remaining)} <span class="muted small">sisa</span></p>
+      <div class="goal-tube"><div class="goal-tube-fill" style="width:${pct}%"></div></div>
+      <p class="muted small">Terbayar ${fmtRp(d.paid_amount)} dari ${fmtRp(d.amount)}${d.status === 'lunas' ? ' · LUNAS' : ''}</p>
+    </div>`;
+  }).join('');
+  $$('#debts-list [data-debt]').forEach(el => el.addEventListener('click', () => openDebtDetail(Number(el.dataset.debt))));
+}
+$$('#debt-tabs [data-dtab]').forEach(b => b.addEventListener('click', () => { debtTab = b.dataset.dtab; renderDebts(); }));
+$$('#debt-dir-seg [data-ddir]').forEach(b => b.addEventListener('click', () => {
+  $('#form-debt').direction.value = b.dataset.ddir;
+  $$('#debt-dir-seg [data-ddir]').forEach(x => x.classList.toggle('active', x === b));
+}));
+function resetDebtForm() {
+  const f = $('#form-debt');
+  f.reset();
+  f.id.value = '';
+  f.direction.value = 'piutang';
+  $$('#debt-dir-seg [data-ddir]').forEach(x => x.classList.toggle('active', x.dataset.ddir === 'piutang'));
+  $('#debt-dir-seg').classList.remove('hidden');
+  $('#debt-form-title').textContent = 'Catat utang baru';
+  $('#debt-submit').textContent = 'Simpan catatan';
+  $('#debt-cancel-edit').classList.add('hidden');
+}
+function toggleDebtForm(force) {
+  const card = $('#form-debt').closest('.card');
+  const willOpen = force !== undefined ? force : card.classList.contains('form-collapsed');
+  card.classList.toggle('form-collapsed', !willOpen);
+  if (willOpen) setTimeout(() => $('#form-debt').scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+$('#debt-add-btn')?.addEventListener('click', () => { if (!$('#form-debt').id.value) resetDebtForm(); toggleDebtForm(); });
+$('#btn-debt-add-head')?.addEventListener('click', () => $('#debt-add-btn').click());
+$('#debt-cancel-edit')?.addEventListener('click', () => { resetDebtForm(); toggleDebtForm(false); if (debtDetail) showApp('debt-detail'); });
+moneyify($('#form-debt').amount, false);
+$('#form-debt').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const err = f.querySelector('.error');
+  const wasEdit = !!f.id.value;
+  const payload = {
+    direction: f.direction.value,
+    person_name: f.person_name.value.trim(),
+    amount: parseMoney(f.amount.value),
+    due_date: f.due_date.value || null,
+    note: f.note.value.trim() || null,
+  };
+  try {
+    if (wasEdit) await api('/debts/' + f.id.value, { method: 'PUT', body: payload });
+    else await api('/debts', { method: 'POST', body: payload });
+    err.classList.add('hidden');
+    resetDebtForm();
+    toggleDebtForm(false);
+    await loadDebts();
+    toast(wasEdit ? 'Catatan utang diubah.' : 'Catatan utang tersimpan.');
+    if (wasEdit && debtDetail) openDebtDetail(debtDetail.id);
+  } catch (e2) { err.textContent = e2.message; err.classList.remove('hidden'); }
+});
+async function openDebtDetail(id) {
+  try {
+    debtDetail = await api('/debts/' + id);
+    renderDebtDetail();
+    showApp('debt-detail');
+  } catch (e) { toast(e.message); }
+}
+function renderDebtDetail() {
+  const d = debtDetail;
+  if (!d) return;
+  $('#dd-name').textContent = d.person_name;
+  $('#dd-dir-label').textContent = d.direction === 'piutang' ? 'Piutang — orang ini berutang ke saya' : 'Utang saya ke orang ini';
+  $('#dd-remaining').textContent = fmtRp(d.remaining);
+  const pct = d.amount ? Math.min(100, Math.round((Number(d.paid_amount) || 0) / Number(d.amount) * 100)) : 0;
+  $('#dd-tube-fill').style.width = pct + '%';
+  $('#dd-amounts').textContent = `Terbayar ${fmtRp(d.paid_amount)} dari total ${fmtRp(d.amount)} (${pct}%)`;
+  const bits = ['Dicatat ' + fmtDate(String(d.created_at || '').slice(0, 10))];
+  if (d.due_date) bits.push('Jatuh tempo ' + fmtDate(d.due_date));
+  if (d.status === 'lunas') bits.push('LUNAS');
+  $('#dd-meta').textContent = bits.join(' · ');
+  const note = $('#dd-note');
+  if (d.note) { note.textContent = '“' + d.note + '”'; note.classList.remove('hidden'); } else note.classList.add('hidden');
+  $('#dd-pay-btn').classList.toggle('hidden', d.status === 'lunas');
+  const box = $('#debt-payments');
+  const pays = d.payments || [];
+  if (!pays.length) { box.innerHTML = '<p class="muted">Belum ada pembayaran.</p>'; return; }
+  box.innerHTML = pays.map(pay => {
+    const w = (state.wallets || []).find(x => x.id === pay.wallet_id);
+    return `<div class="pay-row"><div><p><strong>${fmtRp(pay.amount)}</strong>${w ? ` <span class="debt-chip">${esc(w.name)}</span>` : ''}</p><p class="muted small">${fmtDate(pay.date)}${pay.note ? ' · ' + esc(pay.note) : ''}</p></div><button class="pay-del" type="button" data-pay="${pay.id}" aria-label="Hapus pembayaran"><span class="material-symbols-outlined">delete</span></button></div>`;
+  }).join('');
+  $$('#debt-payments [data-pay]').forEach(b => b.addEventListener('click', () => deletePayment(Number(b.dataset.pay))));
+}
+$('#dd-edit')?.addEventListener('click', () => {
+  const d = debtDetail;
+  if (!d) return;
+  const f = $('#form-debt');
+  resetDebtForm();
+  f.id.value = d.id;
+  f.direction.value = d.direction;
+  $$('#debt-dir-seg [data-ddir]').forEach(x => x.classList.toggle('active', x.dataset.ddir === d.direction));
+  $('#debt-dir-seg').classList.add('hidden');
+  f.person_name.value = d.person_name;
+  f.amount.value = fmtMoneyInput(d.amount);
+  f.due_date.value = d.due_date ? String(d.due_date).slice(0, 10) : '';
+  f.note.value = d.note || '';
+  $('#debt-form-title').textContent = 'Ubah catatan utang';
+  $('#debt-submit').textContent = 'Simpan perubahan';
+  $('#debt-cancel-edit').classList.remove('hidden');
+  showApp('debts');
+  toggleDebtForm(true);
+});
+$('#dd-delete')?.addEventListener('click', async () => {
+  const d = debtDetail;
+  if (!d) return;
+  const ok = await confirmDialog('Hapus catatan utang?', `Catatan utang ${d.person_name} akan dihapus. Masih bisa diurungkan sebentar.`);
+  if (!ok) return;
+  try {
+    await api('/debts/' + d.id, { method: 'DELETE' });
+    debtDetail = null;
+    showApp('debts');
+    loadDebts();
+    toastAction('Catatan utang dihapus.', 'Urungkan', async () => {
+      await api('/debts/' + d.id + '/restore', { method: 'POST' });
+      loadDebts();
+    });
+  } catch (e) { toast(e.message); }
+});
+moneyify($('#form-debt-pay').amount, false);
+$('#dd-pay-btn')?.addEventListener('click', () => {
+  const d = debtDetail;
+  if (!d) return;
+  const f = $('#form-debt-pay');
+  f.reset();
+  f.date.value = new Date().toISOString().slice(0, 10);
+  $('#debt-pay-wallet').innerHTML = '<option value="">Tidak ditautkan — hanya catatan</option>' +
+    (state.wallets || []).map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  $('#debt-pay-title').textContent = d.direction === 'piutang' ? 'Pembayaran dari ' + d.person_name : 'Bayar utang ke ' + d.person_name;
+  f.querySelector('.error').classList.add('hidden');
+  $('#debt-pay-overlay').classList.remove('hidden');
+});
+$('#form-debt-pay').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const d = debtDetail;
+  if (!d) return;
+  const err = f.querySelector('.error');
+  const payload = {
+    amount: parseMoney(f.amount.value),
+    date: f.date.value,
+    wallet_id: f.wallet_id.value ? Number(f.wallet_id.value) : null,
+    note: f.note.value.trim() || null,
+  };
+  try {
+    debtDetail = await api('/debts/' + d.id + '/payments', { method: 'POST', body: payload });
+    $('#debt-pay-overlay').classList.add('hidden');
+    renderDebtDetail();
+    loadDebts();
+    toast(debtDetail.status === 'lunas' ? 'Lunas! Catatan utang ini selesai.' : 'Pembayaran tercatat.');
+  } catch (e2) { err.textContent = e2.message; err.classList.remove('hidden'); }
+});
+async function deletePayment(payId) {
+  const d = debtDetail;
+  if (!d) return;
+  try {
+    debtDetail = await api('/debts/' + d.id + '/payments/' + payId, { method: 'DELETE' });
+    renderDebtDetail();
+    loadDebts();
+    toastAction('Pembayaran dihapus.', 'Urungkan', async () => {
+      debtDetail = await api('/debts/' + d.id + '/payments/' + payId + '/restore', { method: 'POST' });
+      renderDebtDetail();
+      loadDebts();
+    });
+  } catch (e) { toast(e.message); }
+}
 
 /* ================= Pengaturan: Keamanan (2FA, PIN, sesi) ================= */
 async function loadSecurity() {
