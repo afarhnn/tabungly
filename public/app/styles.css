@@ -3733,3 +3733,66 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
 .pay-row p { margin: 0; }
 .pay-del { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); }
 .pay-del:hover { background: var(--red-soft); color: var(--expense); }
+
+/* ===== WEB GLASSY (5 Des 2026, referensi Glassy Dashboard V24): sidebar dan
+   topbar melayang, hero gradien merek, geometri shell ditegaskan di semua
+   lebar web. Acuan utama 1265x550 (1920x1080 @150%), fluid s.d. 1920. ===== */
+@media (min-width: 1024px) {
+  #app .sidebar {
+    top: 14px !important; left: 14px !important;
+    height: calc(100dvh - 28px) !important;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 24px 48px -20px rgba(15, 93, 78, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
+    overflow: hidden;
+  }
+  #app .content { margin-left: calc(var(--sidebar-w) + 28px) !important; max-width: 106rem; }
+  #app .desk-head {
+    top: 14px; z-index: 25;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 16px 36px -18px rgba(15, 93, 78, .30), inset 0 1px 0 rgba(255, 255, 255, .9);
+    padding-inline: 18px;
+  }
+  #app [class*="bg-card/75"][class*="rounded-lg"],
+  #app [class*="bg-card/80"][class*="rounded-lg"],
+  #app [class*="bg-card/70"][class*="rounded-lg"] { border-radius: 22px; }
+  .home-web .hero-grad {
+    background: linear-gradient(135deg, #0A4436 0%, #0F5D4E 48%, #17755F 100%) !important;
+    border-color: rgba(255, 255, 255, .25) !important;
+    box-shadow: 0 28px 54px -20px rgba(10, 68, 54, .55), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .home-web .hero-grad .text-on-surface { color: #FFFFFF !important; }
+  .home-web .hero-grad .text-on-surface-muted { color: rgba(255, 255, 255, .75) !important; }
+  .home-web .hero-grad [class*="bg-success-soft"] { background-color: rgba(255, 255, 255, .16) !important; color: #CFF7DF !important; }
+  .home-web .hero-grad [class*="bg-success-soft"] .bg-success { background-color: #7BE3A8 !important; }
+  .home-web .hero-grad [class*="bg-surface-soft"] { background-color: rgba(255, 255, 255, .22) !important; border-color: transparent !important; }
+  .home-web .hero-grad div[class*="bg-primary"] { background-color: #B6F2D7 !important; }
+  html[data-theme="dark"] #app .sidebar, html[data-theme="dark"] #app .desk-head {
+    border-color: rgba(182, 242, 215, .14);
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(182, 242, 215, .08);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1399.98px) {
+  #cmdk-open { flex: 0 1 320px; min-width: 150px; margin-inline: auto; }
+}
+/* Rel ikon 1024-1279: label disembunyikan rapi (bukan terpotong) */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  #app .sidebar { width: 68px !important; }
+  #app .content { margin-left: calc(68px + 28px) !important; }
+  #app .sidebar .web-nav-item { justify-content: center; padding-inline: 0; gap: 0; }
+  #app .sidebar .web-nav-item span:last-child { display: none; }
+  #app .sidebar nav > p { display: none; }
+  #app .sidebar > div:first-of-type > div:first-child { justify-content: center; padding-inline: 0; }
+  #app .sidebar > div:first-of-type > div:first-child span { display: none; }
+  #app .sidebar > div:last-of-type .min-w-0 { display: none; }
+  #app .sidebar > div:last-of-type > div:first-child { justify-content: center; }
+  #app .sidebar #btn-logout-side { justify-content: center; }
+  #app .sidebar #btn-logout-side span:last-child { display: none; }
+}
+
+/* Penyesuaian rel kanan Beranda web di lebar menengah: judul tidak terpotong */
+@media (min-width: 1024px) and (max-width: 1499.98px) {
+  .home-web aside[aria-label="Panel Wawasan dan Pengingat"] h2 { font-size: 1rem; }
+}
