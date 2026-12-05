@@ -132,7 +132,15 @@ function hideToast() {
   el.classList.remove('show');
   setTimeout(() => el.classList.add('hidden'), 250);
 }
+function toastError(msg) {
+  $('#toast').classList.add('err');
+  toast(msg);
+  $('#toast').dataset.err = '1';
+}
 function toast(msg) {
+  const t = $('#toast');
+  if (!t.dataset.err) t.classList.remove('err');
+  delete t.dataset.err;
   $('#toast-msg').textContent = msg;
   const act = $('#toast-action');
   act.classList.add('hidden');
@@ -4026,7 +4034,7 @@ async function loadDebts() {
   try {
     state.debts = await api('/debts');
     renderDebts();
-  } catch (e) { toast(e.message); }
+  } catch (e) { toastError(e.message); }
 }
 function debtDueChip(d) {
   if (!d.due_date || d.status === 'lunas') return '';
@@ -4120,7 +4128,7 @@ async function openDebtDetail(id) {
     debtDetail = await api('/debts/' + id);
     renderDebtDetail();
     showApp('debt-detail');
-  } catch (e) { toast(e.message); }
+  } catch (e) { toastError(e.message); }
 }
 function renderDebtDetail() {
   const d = debtDetail;
@@ -4180,7 +4188,7 @@ $('#dd-delete')?.addEventListener('click', async () => {
       await api('/debts/' + d.id + '/restore', { method: 'POST' });
       loadDebts();
     });
-  } catch (e) { toast(e.message); }
+  } catch (e) { toastError(e.message); }
 });
 moneyify($('#form-debt-pay').amount, false);
 $('#dd-pay-btn')?.addEventListener('click', () => {
@@ -4227,7 +4235,7 @@ async function deletePayment(payId) {
       renderDebtDetail();
       loadDebts();
     });
-  } catch (e) { toast(e.message); }
+  } catch (e) { toastError(e.message); }
 }
 
 /* ================= Pengaturan: Keamanan (2FA, PIN, sesi) ================= */

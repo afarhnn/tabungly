@@ -3790,9 +3790,24 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
   #app .sidebar > div:last-of-type > div:first-child { justify-content: center; }
   #app .sidebar #btn-logout-side { justify-content: center; }
   #app .sidebar #btn-logout-side span:last-child { display: none; }
+  #app .sidebar nav { width: 100%; }
+  #app .sidebar .web-nav-item { width: 44px; margin-inline: auto; border-radius: 14px; }
 }
 
 /* Penyesuaian rel kanan Beranda web di lebar menengah: judul tidak terpotong */
 @media (min-width: 1024px) and (max-width: 1499.98px) {
   .home-web aside[aria-label="Panel Wawasan dan Pengingat"] h2 { font-size: 1rem; }
+}
+
+/* ===== WEB RAPIMU batch 1 (5 Des 2026, audit web Sir): akar garis gelap acak,
+   pil cari sempit, toast galat. Khusus web; PWA tidak berubah. ===== */
+@media (min-width: 1024px) {
+  /* Preflight mati -> utilitas border tanpa kelas warna mewarisi currentColor
+     (gelap). Samakan warna garis bawaan dengan token garis desain. */
+  :where(#app) :where(*, *::before, *::after) { border: 0 solid var(--line); }
+  #toast.err::before { content: 'error'; color: #F0766B; background: rgba(214, 69, 65, .20); }
+}
+@media (min-width: 1024px) and (max-width: 1399.98px) {
+  #cmdk-open { flex: none; width: 280px; margin-inline: auto; }
+  #cmdk-open kbd, #cmdk-open .kbd-chip { display: none; }
 }
