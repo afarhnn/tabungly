@@ -121,6 +121,7 @@ function formError(form, msg) {
   if (msg) window.dispatchEvent(new Event('tabungly:feedback'));
 }
 let toastTimer;
+const asArr = (x) => Array.isArray(x) ? x : (x && Array.isArray(x.data) ? x.data : []);
 function showToast() {
   window.dispatchEvent(new Event('tabungly:feedback'));
   const el = $('#toast');
@@ -312,6 +313,7 @@ window.addEventListener('popstate', (e) => {
 });
 
 function showApp(view) {
+  hideToast();
   const prevUnder = state.deskUnder;
   $('#auth').classList.add('hidden');
   $('#app').classList.remove('hidden');
@@ -605,13 +607,13 @@ if (sideSearch) sideSearch.addEventListener('keydown', (e) => {
 
 /* ================= Data dasar ================= */
 async function loadWallets() {
-  state.wallets = await api('/wallets');
+  state.wallets = asArr(await api('/wallets'));
   const sel = $('#tx-filter-wallet');
   sel.innerHTML = '<option value="">Semua dompet</option>' +
     state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
 }
 async function loadCategories() {
-  state.categories = await api('/categories');
+  state.categories = asArr(await api('/categories'));
 }
 
 /* ================= Beranda ================= */
@@ -711,6 +713,11 @@ function bindDonutLegend(container, rows) {
   });
 }
 
+function periodeText(sum) {
+  if (!sum.periode || !sum.periode.dari || !sum.periode.sampai) return '';
+  const f = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }).replace('.', '');
+  return ` · Periode ${f(sum.periode.dari)} – ${f(sum.periode.sampai)}`;
+}
 /* Sisa aman per hari + chip status mengikuti tanggal siklus pengguna.
    Bila uang bulanan terisi (PRD Alur): per hari = (uang bulanan − keluar
    siklus ini) ÷ hari tersisa, status dari rasio keluar terhadap uang
@@ -756,7 +763,7 @@ function paintSisaHero(sum) {
       setChip('check_circle', 'Aman');
       if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
-      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari sampai tgl ${cycleDay}`;
+      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari` + periodeText(sum);
     }
     paintSisaUsed(sum);
     return;
@@ -778,7 +785,7 @@ function paintSisaHero(sum) {
   if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
   if (!aman) setBar('bg-light-primary', masuk > 0 ? (keluar / masuk) * 100 : 0);
-  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari sampai tgl ${cycleDay}`;
+  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari` + periodeText(sum);
   paintSisaUsed(sum);
 }
 
@@ -2057,17 +2064,17 @@ function renderCategories() {
   if (cntE) cntE.textContent = `· ${state.categories.filter(c => c.type === 'expense').length} kategori`;
   const cntI = $('#cat-count-income');
   if (cntI) cntI.textContent = `· ${state.categories.filter(c => c.type === 'income').length} kategori`;
-  const fill = (id, rows, mineFlag) => {
+  const fill = (id, rows, mineFlag, emptyText) => {
     const el = document.getElementById(id);
     if (!el) return;
     const render = isDesktop() ? (mineFlag ? rowMine : rowDefault) : (mineFlag ? chipMine : chipDefault);
     el.innerHTML = rows.length ? rows.map(render).join('')
-      : '<p class="muted">Belum ada kategori buatan sendiri.</p>';
+      : `<p class="muted">${emptyText}</p>`;
   };
   fill('cat-default-expense', defaults.filter(c => c.type === 'expense'), false);
   fill('cat-default-income', defaults.filter(c => c.type === 'income'), false);
-  fill('cat-mine-expense', mine.filter(c => c.type === 'expense'), true);
-  fill('cat-mine-income', mine.filter(c => c.type === 'income'), true);
+  fill('cat-mine-expense', mine.filter(c => c.type === 'expense'), true, 'Belum ada kategori pengeluaran buatan sendiri.');
+  fill('cat-mine-income', mine.filter(c => c.type === 'income'), true, 'Belum ada kategori pemasukan buatan sendiri.');
   api('/summary?month=' + monthNow()).then(sum => {
     const rows = [...(sum.pengeluaran_per_kategori || []), ...(sum.pemasukan_per_kategori || [])];
     rows.forEach(r => $$('#view-categories [data-catname]').forEach(chip => {
@@ -2258,7 +2265,7 @@ async function loadReport() {
     $('#report-sisa').textContent = fmtRp(sum.sisa);
     $('#report-out-big').textContent = fmtRp(sum.total_keluar);
     // Perbandingan bulan lalu: tiga baris Masuk/Keluar/Sisa dengan delta + persen.
-    const cmpRow = (label, key, goodWhenUp) => {
+    const cmpRow = (label, key, goodWhenUp, words) => {
       const d = cmp.perbandingan[key];
       const cur = cmp.current[key === 'total_masuk' ? 'total_masuk' : key === 'total_keluar' ? 'total_keluar' : 'sisa'];
       if (!d || d.persen === null) {
@@ -2267,10 +2274,10 @@ async function loadReport() {
       const up = d.selisih >= 0;
       const good = goodWhenUp ? up : !up;
       const pctCls = d.selisih === 0 ? '' : (good ? 'up-good' : 'up-bad');
-      return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${up ? '+' : '−'}${fmtRp(Math.abs(d.selisih))}</strong><span class="cmp-pct ${pctCls}">${up ? '↗' : '↘'} ${String(Math.abs(d.persen)).replace('.', ',')}%</span></span></div>`;
+      return `<div class="cmp-row"><span>${label}</span><span class="cmp-delta"><strong>${words ? (up ? 'Naik ' : 'Turun ') + fmtRp(Math.abs(d.selisih)) : (up ? '+' : '−') + fmtRp(Math.abs(d.selisih))}</strong><span class="cmp-pct ${pctCls}">${up ? '↗' : '↘'} ${String(Math.abs(d.persen)).replace('.', ',')}%</span></span></div>`;
     };
     $('#report-compare').innerHTML =
-      cmpRow('Masuk', 'total_masuk', true) + cmpRow('Keluar', 'total_keluar', false) + cmpRow('Sisa', 'sisa', true);
+      cmpRow('Masuk', 'total_masuk', true) + cmpRow('Keluar', 'total_keluar', false, true) + cmpRow('Sisa', 'sisa', true);
     const cats = sum.pengeluaran_per_kategori || [];
     state.lastReport = { month, masuk: sum.total_masuk, keluar: sum.total_keluar, sisa: sum.sisa, topCat: cats.slice().sort((x, y) => Number(y.total) - Number(x.total))[0] || null };
     if (cats.length) {
@@ -3244,7 +3251,7 @@ state.depositGoalId = null;
 
 async function loadGoals() {
   try {
-    state.goals = await api('/goals');
+    state.goals = asArr(await api('/goals'));
     renderGoals();
   } catch (err) { toast(err.message); }
 }
@@ -3281,9 +3288,6 @@ function renderGoals() {
       <p class="muted small">${fmtRp(g.saved)} terkumpul dari ${fmtRp(g.target_amount)}${g.deadline ? ' · tenggat ' + fmtDate(g.deadline) : ''}</p>
       <div class="row-btns">
         <button class="btn primary" data-goal-deposit="${g.id}" type="button">Setor</button>
-        <button class="btn ghost" data-goal-detail="${g.id}" type="button">Detail</button>
-        <button class="btn ghost" data-goal-edit="${g.id}" type="button">Ubah</button>
-        <button class="btn ghost danger-text" data-goal-delete="${g.id}" type="button">Hapus</button>
       </div>
     </div>`).join('');
 }
@@ -3523,7 +3527,7 @@ async function loadRecurring() {
   const next = $('#form-recurring [name="next_run"]');
   if (!next.value) next.value = new Date().toISOString().slice(0, 10);
   try {
-    state.recurrings = await api('/recurrings');
+    state.recurrings = asArr(await api('/recurrings'));
     renderRecurring();
   } catch (err) { toast(err.message); }
 }
@@ -4032,7 +4036,7 @@ let debtDetail = null;
 
 async function loadDebts() {
   try {
-    state.debts = await api('/debts');
+    state.debts = asArr(await api('/debts'));
     renderDebts();
   } catch (e) { toastError(e.message); }
 }
@@ -4060,7 +4064,7 @@ function renderDebts() {
   const box = $('#debts-list');
   if (!box) return;
   if (!rows.length) {
-    box.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">handshake</span></div><p><strong>${debtTab === 'lunas' ? 'Belum ada yang lunas' : 'Belum ada catatan'}</strong></p><p class="muted">${debtTab === 'lunas' ? 'Utang yang selesai dibayar akan tampil di sini.' : 'Ketuk tombol di bawah untuk mencatat utang pertama.'}</p></div>`;
+    box.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">handshake</span></div><p><strong>${debtTab === 'lunas' ? 'Belum ada yang lunas' : 'Belum ada catatan'}</strong></p><p class="muted">${debtTab === 'lunas' ? 'Utang yang selesai dibayar akan tampil di sini.' : 'Piutang = uang yang Anda pinjamkan ke orang lain. Utang saya = uang yang Anda pinjam. Gunakan tombol + Utang untuk mencatat yang pertama.'}</p></div>`;
     return;
   }
   box.innerHTML = rows.map(d => {
@@ -6199,12 +6203,12 @@ function reportDelta(cmp, keys) {
   for (const k of keys) if (p[k]) return p[k];
   return null;
 }
-function reportChipHtml(d, goodWhenUp, prevName) {
+function reportChipHtml(d, goodWhenUp, prevName, plain) {
   if (!d || d.persen === null || d.persen === undefined) return '<span class="text-on-surface-muted">baru bulan ini</span>';
   const up = d.selisih >= 0;
   const good = goodWhenUp ? up : !up;
   const cls = d.selisih === 0 ? 'bg-surface-soft text-on-surface-muted' : (good ? 'bg-success-soft text-success' : 'bg-error-soft text-error');
-  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-label-sm ${cls}">${up ? '↗' : '↘'} ${up ? '+' : '−'}${String(Math.abs(d.persen)).replace('.', ',')}% vs ${prevName}</span>`;
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-label-sm ${cls}">${up ? '↗' : '↘'} ${plain ? '' : (up ? '+' : '−')}${String(Math.abs(d.persen)).replace('.', ',')}% vs ${prevName}</span>`;
 }
 
 async function renderReportWeb(sum, cmp, month) {
@@ -6218,7 +6222,7 @@ async function renderReportWeb(sum, cmp, month) {
   /* Tiga kartu statistik */
   const statDefs = [
     { label: 'MASUK', val: sum.total_masuk, sign: '+', d: reportDelta(cmp, ['total_masuk', 'masuk']), good: true },
-    { label: 'KELUAR', val: sum.total_keluar, sign: '−', d: reportDelta(cmp, ['total_keluar', 'keluar']), good: false },
+    { label: 'KELUAR', val: sum.total_keluar, sign: '−', d: reportDelta(cmp, ['total_keluar', 'keluar']), good: false, plain: true },
     { label: 'SISA', val: sum.sisa, sign: '', d: reportDelta(cmp, ['sisa']), good: true },
   ];
   statDefs.forEach(def => {
@@ -6227,7 +6231,7 @@ async function renderReportWeb(sum, cmp, month) {
     const valEl = [...card.querySelectorAll('p')].find(p => /^Rp/.test(p.textContent.trim()));
     if (valEl) valEl.textContent = fmtRp(def.val);
     const chipBox = [...card.querySelectorAll('div')].pop();
-    if (chipBox) chipBox.innerHTML = reportChipHtml(def.d, def.good, prevName);
+    if (chipBox) chipBox.innerHTML = reportChipHtml(def.d, def.good, prevName, def.plain);
   });
   /* Grafik mingguan */
   try {
@@ -6718,6 +6722,11 @@ function renderRecWeb() {
       tr.style.cursor = 'pointer';
       tbody.appendChild(tr);
     });
+    if (!state.recurrings.length) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="7" style="text-align:center;padding:34px 16px;color:var(--muted)">Belum ada pola berulang. Klik <strong>Pola Baru</strong> untuk membuat tagihan atau langganan pertamamu.</td>';
+      tbody.appendChild(tr);
+    }
   }
   paintRecWebCalendar(root);
   paintRecWebUpcoming(root);

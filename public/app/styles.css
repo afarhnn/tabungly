@@ -3811,3 +3811,19 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
   #cmdk-open { flex: none; width: 280px; margin-inline: auto; }
   #cmdk-open kbd, #cmdk-open .kbd-chip { display: none; }
 }
+
+/* ===== RAPIMU batch 2 (5 Des 2026): tata letak web Utang, grid Target,
+   bilah komposisi Dompet, kartu AI. Khusus web. ===== */
+@media (min-width: 1024px) {
+  .goals-web section[aria-label="Daftar Target"] { grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); }
+  #view-wallets .compo-bar { margin: 16px 2px 8px; }
+  .ai-web-filled .grid { align-items: start; }
+  #view-debts > .card.form-collapsed { max-width: 620px; }
+}
+@media (min-width: 1200px) {
+  #view-debts { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 20px; align-items: start; }
+  #view-debts .view-head, #view-debts .debt-summary, #view-debts .debt-seg { grid-column: 1 / -1; }
+  #view-debts #debts-list { grid-column: 1; grid-row: 4; }
+  #view-debts > .card.form-collapsed { grid-column: 2; grid-row: 4; max-width: none; position: sticky; top: 96px; }
+  #view-debts #debt-add-btn { display: none; }
+}
