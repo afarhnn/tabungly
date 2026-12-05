@@ -1,10 +1,10 @@
-const CACHE = 'tabungly-v94';
+const CACHE = 'tabungly-v95';
 const SHELL = [
   '/app/',
   '/app/index.html',
-  '/app/styles.css?v=94',
-  '/app/tw.css?v=94',
-  '/app/app.js?v=94',
+  '/app/styles.css?v=95',
+  '/app/tw.css?v=95',
+  '/app/app.js?v=95',
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png?v=3',
   '/app/icons/icon-512.png?v=3',
