@@ -3795,7 +3795,7 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
 }
 
 /* Penyesuaian rel kanan Beranda web di lebar menengah: judul tidak terpotong */
-@media (min-width: 1024px) and (max-width: 1499.98px) {
+@media (min-width: 1024px) and (max-width: 1599.98px) {
   .home-web aside[aria-label="Panel Wawasan dan Pengingat"] h2 { font-size: 1rem; }
 }
 
@@ -3826,4 +3826,9 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
   #view-debts #debts-list { grid-column: 1; grid-row: 4; }
   #view-debts > .card.form-collapsed { grid-column: 2; grid-row: 4; max-width: none; position: sticky; top: 96px; }
   #view-debts #debt-add-btn { display: none; }
+}
+
+/* ===== RAPIMU batch 3 (5 Des 2026) ===== */
+@media (min-width: 1024px) {
+  .wd-awal-row { display: flex; justify-content: space-between; align-items: baseline; }
 }

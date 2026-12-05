@@ -5354,7 +5354,7 @@ function webChartHover(i) {
   if (tip) { tip.style.left = Math.max(0, Math.min(78, X(i) / 6 - 12)) + '%'; tip.style.right = 'auto'; }
 }
 
-function webSetChip(chip, persen, selisih, goodWhenUp) {
+function webSetChip(chip, persen, selisih, goodWhenUp, plain) {
   if (!chip) return;
   const base = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-label-sm ';
   if (persen === null || persen === undefined) {
@@ -5365,7 +5365,7 @@ function webSetChip(chip, persen, selisih, goodWhenUp) {
   const up = Number(selisih) >= 0;
   const good = up === goodWhenUp;
   chip.className = base + (good ? 'bg-success-soft text-success' : 'bg-error-soft text-error');
-  chip.innerHTML = `<span class="material-symbols-outlined text-[14px]">${up ? 'trending_up' : 'trending_down'}</span>${up ? '+' : '−'}${webFmtPct(persen)}% vs bulan lalu`;
+  chip.innerHTML = `<span class="material-symbols-outlined text-[14px]">${up ? 'trending_up' : 'trending_down'}</span>${plain ? '' : (up ? '+' : '−')}${webFmtPct(persen)}% vs bulan lalu`;
 }
 
 function paintWebWallet() {
@@ -5402,7 +5402,7 @@ async function paintHomeWeb(sum, recent) {
     const perday = art.querySelector('p.font-body.text-body-md');
     if (perday) perday.textContent = ratio >= 1 && income > 0
       ? 'Pengeluaran sudah melebihi batas bulanan'
-      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar) / daysLeft)))} per hari sampai tgl ${cycleDay}`;
+      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar) / daysLeft)))} per hari` + periodeText(sum);
     const chip = art.querySelector('span.inline-flex.rounded-full');
     if (chip) {
       const varian = ratio >= 1 ? ['bg-error-soft text-error', 'bg-error', 'Lewat batas']
@@ -5441,13 +5441,13 @@ async function paintHomeWeb(sum, recent) {
     const statDefs = [
       { val: totalSaldo, delta: dBal, goodUp: true, series: cumBal, color: '#0F5D4E' },
       { val: masuk, delta: dIn, goodUp: true, series: buckets6.map(b => b.masuk), color: '#34A853' },
-      { val: keluar, delta: dOut, goodUp: false, series: buckets6.map(b => b.keluar), color: '#B83232' },
+      { val: keluar, delta: dOut, goodUp: false, plain: true, series: buckets6.map(b => b.keluar), color: '#B83232' },
     ];
     cards.forEach((card, i) => {
       const d = statDefs[i]; if (!d) return;
       const val = card.querySelector('p.font-headline');
       if (val) val.textContent = fmtRp(d.val);
-      webSetChip(card.querySelector('span.inline-flex.rounded-full'), d.delta?.persen, d.delta?.selisih, d.goodUp);
+      webSetChip(card.querySelector('span.inline-flex.rounded-full'), d.delta?.persen, d.delta?.selisih, d.goodUp, d.plain);
       spark(card.querySelector('svg'), d.series, d.color);
     });
 
