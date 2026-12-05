@@ -48,11 +48,24 @@
   .nav-pill {
     max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px;
     padding: 9px 10px 9px 18px; border-radius: 999px;
-    background: rgba(255, 255, 255, .55);
-    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, .8);
-    box-shadow: 0 12px 32px -12px rgba(15, 93, 78, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42) 52%, rgba(224, 246, 235, .38));
+    -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, .92);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -14px 24px rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .22),
+      0 22px 42px -14px rgba(15, 93, 78, .42), 0 8px 22px rgba(52, 168, 83, .18);
   }
+  /* Tombol kaca tebal 3D (referensi Glass Button Sir, warna merek Tabungly) */
+  .glass-cta {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(216, 245, 228, .6) 45%, rgba(182, 242, 215, .5)) !important;
+    color: #0B2E27 !important;
+    border: 1px solid rgba(255, 255, 255, .95);
+    -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -12px 20px rgba(255, 255, 255, .6), inset 0 0 0 1px rgba(255, 255, 255, .25),
+      0 18px 34px -10px rgba(15, 93, 78, .5), 0 6px 18px rgba(52, 168, 83, .3) !important;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .glass-cta:hover { transform: translateY(-1px); opacity: 1 !important; }
+  .glass-cta:active { transform: translateY(1px) scale(.99); }
   section[id] { scroll-margin-top: 96px; }
   .nav-links { display: none; }
   @media (min-width: 768px) { .nav-links { display: flex; } }
@@ -131,7 +144,7 @@
         <a href="/app" class="nav-login font-label text-label-lg text-on-surface-muted hover:text-on-surface whitespace-nowrap">
           <span>Masuk</span>
         </a>
-        <a href="/app" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+        <a href="/app" class="inline-flex items-center gap-2 px-5 py-2.5 glass-cta rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
           <span>Mulai Gratis</span>
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
         </a>
@@ -152,7 +165,7 @@
         </p>
 
         <div class="flex flex-wrap items-center gap-4 pt-1">
-          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3.5 glass-cta rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
             <span>Mulai Mencatat — Gratis</span>
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
           </a>
@@ -337,7 +350,7 @@
             Tidak ada paket berbayar, tidak ada batasan jumlah dompet, dan tidak ada iklan. Tabungly dibuat agar pencatatan keuangan pribadi tetap terbuka untuk siapa saja.
           </p>
         </div>
-        <a href="/app" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap shrink-0">
+        <a href="/app" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 glass-cta rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap shrink-0">
           <span>Mulai Mencatat — Gratis</span>
         </a>
       </div>
@@ -356,7 +369,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-4">
-          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+          <a href="/app" class="inline-flex items-center gap-2 px-6 py-3 glass-cta rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 whitespace-nowrap">
             <span>Mulai Mencatat — Gratis</span>
           </a>
           <a href="/app" class="px-5 py-3 rounded-md bg-surface-soft border border-border font-label text-label-lg text-on-surface hover:bg-primary-soft whitespace-nowrap">
@@ -385,7 +398,7 @@
           </div>
 
           <div class="pt-1 flex justify-end">
-            <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
+            <button type="submit" class="px-5 py-2.5 glass-cta rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90">
               <span>Kirim Masukan</span>
             </button>
             <p id="fb-ok" hidden class="font-body text-body-sm text-primary">Terima kasih! Masukanmu sudah kami terima.</p>
