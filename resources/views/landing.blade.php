@@ -48,7 +48,7 @@
   .nav-pill {
     max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px;
     padding: 9px 10px 9px 18px; border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42) 52%, rgba(224, 246, 235, .38));
+    background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .22) 50%, rgba(214, 246, 229, .3));
     -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
     border: 1px solid rgba(255, 255, 255, .92);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -14px 24px rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .22),
@@ -56,12 +56,12 @@
   }
   /* Tombol kaca tebal 3D (referensi Glass Button Sir, warna merek Tabungly) */
   .glass-cta {
-    background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(216, 245, 228, .6) 45%, rgba(182, 242, 215, .5)) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .14) 42%, rgba(178, 240, 208, .18) 76%, rgba(255, 255, 255, .42)) !important;
     color: #0B2E27 !important;
     border: 1px solid rgba(255, 255, 255, .95);
-    -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -12px 20px rgba(255, 255, 255, .6), inset 0 0 0 1px rgba(255, 255, 255, .25),
-      0 18px 34px -10px rgba(15, 93, 78, .5), 0 6px 18px rgba(52, 168, 83, .3) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(150%); backdrop-filter: blur(6px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -14px 20px rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .3),
+      0 14px 28px -8px rgba(15, 93, 78, .55), 0 4px 12px rgba(52, 168, 83, .3) !important;
     transition: transform .18s ease, box-shadow .18s ease;
   }
   .glass-cta:hover { transform: translateY(-1px); opacity: 1 !important; }
