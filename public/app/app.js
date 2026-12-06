@@ -445,7 +445,7 @@ function applyTheme() {
   if (dark) document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#0A1F19' : '#0F5D4E';
+  if (meta) meta.content = dark ? '#0A1F19' : '#FAFAF8';
   const sw = document.getElementById('pref-dark');
   if (sw) sw.checked = dark;
 }
