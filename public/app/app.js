@@ -279,6 +279,7 @@ function showAuth(view) {
     $('#form-forgot')?.classList.remove('hidden');
     $('#forgot-done')?.classList.add('hidden');
   }
+  syncThemeColor();
 }
 const PANEL_VIEWS = ['tx-form', 'wallet-detail', 'goal-detail'];
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
@@ -337,6 +338,7 @@ function showApp(view) {
   });
   $('#panel-backdrop')?.classList.toggle('hidden', !(panelOn && PANEL_VIEWS.includes(view)));
   state.view = view;
+  syncThemeColor();
   if (navFromPop) { histView = view; }
   else if (histView === null) { history.replaceState({ v: view }, ''); histView = view; histDepth = 1; }
   else if (view === prevUnder && PANEL_VIEWS.includes(histView) && histDepth >= 2) { histView = view; history.back(); }
@@ -437,6 +439,14 @@ function resolvedDark() {
   if (t === 'sistem') return window.matchMedia('(prefers-color-scheme: dark)').matches;
   return false;
 }
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  if (resolvedDark()) { meta.content = '#0A1F19'; return; }
+  const authEl = document.getElementById('auth');
+  const authShown = authEl && !authEl.classList.contains('hidden');
+  meta.content = (!authShown && state.view === 'home') ? '#0F5D4E' : '#FAFAF8';
+}
 function applyTheme() {
   if (state.prefs && state.prefs.theme) {
     try { localStorage.setItem('tabungly_theme', state.prefs.theme); } catch { /* abaikan */ }
@@ -444,8 +454,7 @@ function applyTheme() {
   const dark = resolvedDark();
   if (dark) document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#0A1F19' : '#FAFAF8';
+  syncThemeColor();
   const sw = document.getElementById('pref-dark');
   if (sw) sw.checked = dark;
 }
