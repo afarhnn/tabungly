@@ -3905,6 +3905,8 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
     box-shadow: 0 14px 34px -18px rgba(11, 36, 32, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
   }
   #app .desk-head > div { align-items: center; }
+  #cmdk-open { margin: 0; }
+  #cmdk-open input { margin: 0; }
   #btn-bell-desk { border-radius: 999px !important; height: 2.5rem; width: 2.5rem; }
   #desk-avatar { height: 2.5rem; width: 2.5rem; cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
   #desk-avatar:hover { box-shadow: 0 0 0 3px rgba(15, 93, 78, .25); }
