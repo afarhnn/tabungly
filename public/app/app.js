@@ -217,6 +217,27 @@ function toastAction(msg, label, fn) {
   act.textContent = label;
   act.classList.remove('hidden');
   act.onclick = () => { clearTimeout(toastTimer); hideToast(); fn(); };
+  const act2 = $('#toast-action2');
+  if (act2) { act2.classList.add('hidden'); act2.onclick = null; }
+  showToast();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 6000);
+}
+
+/* Toast dengan DUA tombol aksi (mis. [Ubah] [Urungkan] sesudah
+   Catat Cepat tersimpan langsung, S1 revisi 9 Des 2026). */
+function toastActions(msg, actions) {
+  $('#toast-msg').textContent = msg;
+  const [a1, a2] = [$('#toast-action'), $('#toast-action2')];
+  [a1, a2].forEach((el, i) => {
+    if (!el) return;
+    const a = actions[i];
+    if (a) {
+      el.textContent = a.label;
+      el.classList.remove('hidden');
+      el.onclick = () => { clearTimeout(toastTimer); hideToast(); a.fn(); };
+    } else { el.classList.add('hidden'); el.onclick = null; }
+  });
   showToast();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 6000);
@@ -833,6 +854,8 @@ function paintSisaHero(sum) {
   const barFill = $('#sisa-bar-fill');
   const keluar = Number(sum.total_keluar) || 0;
   const upcoming = Number(sum.berulang_mendatang) || 0; // Berulang yang masih akan jatuh tempo periode ini
+  const arusUtang = Number(sum.arus_utang_net) || 0; // T3: pinjaman keluar bersih periode ini (sudah dikurangkan server dari sisa)
+  const debtTxt = arusUtang > 0 ? ` · termasuk pinjaman keluar ${fmtRp(arusUtang)}` : '';
   const masuk = Number(sum.total_masuk) || 0;
   const income = Number(state.prefs?.monthly_income) || 0;
   const cycleDay = Math.min(28, Math.max(1, Number(state.prefs?.cycle_day) || 1));
@@ -858,7 +881,7 @@ function paintSisaHero(sum) {
       setChip('check_circle', 'Aman');
       if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
-      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
+      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + debtTxt + periodeText(sum);
     }
     paintSisaUsed(sum);
     return;
@@ -880,7 +903,7 @@ function paintSisaHero(sum) {
   if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
   if (!aman) setBar('bg-light-primary', masuk > 0 ? (keluar / masuk) * 100 : 0);
-  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
+  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + debtTxt + periodeText(sum);
   paintSisaUsed(sum);
 }
 
@@ -950,6 +973,7 @@ async function loadHome() {
   } catch { /* abaikan */ }
   loadHomeGoalCard();
   loadHomeRekapCard();
+  loadPerluCek();
   if (isDesktop()) paintHomeWeb(sumCache, recentCache);
 }
 
@@ -1127,8 +1151,9 @@ async function loadHomeGoalCard() {
   try {
     const goals = await api('/goals');
     state.goals = goals;
-    if (!goals.length) { card.classList.add('hidden'); return; }
-    const top = [...goals].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
+    const aktifGoals = goals.filter(g => (g.status || 'aktif') === 'aktif');
+    if (!aktifGoals.length) { card.classList.add('hidden'); return; }
+    const top = [...aktifGoals].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
     $('#hgoal-name').textContent = top.name;
     $('#hgoal-amounts').textContent = `${fmtRp(top.saved)} / ${fmtRp(top.target_amount)}`;
     $('#hgoal-bar').style.width = (top.percent || 0) + '%';
@@ -2082,7 +2107,7 @@ $$('[data-close-sheet]').forEach(btn => btn.addEventListener('click', () => {
    pernah mulai dari isian formulir. Animasi sheetUp dimatikan saat
    seretan mulai (fill both-nya menahan transform, pelajaran v63). */
 (() => {
-  const IDS = ['wallet-sheet', 'goal-deposit-card', 'avatar-sheet', 'sheet-overlay'];
+  const IDS = ['wallet-sheet', 'goal-deposit-card', 'profile-panel-overlay', 'sheet-overlay'];
   let suppressUntil = 0;
   document.addEventListener('click', (e) => {
     if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
@@ -2464,6 +2489,141 @@ $('#report-export').addEventListener('click', async () => {
   catch (err) { toast(err.message); }
 });
 
+/* ================= Perlu dicek (Berulang mode confirm) =================
+   Kejadian Berulang bermode "Konfirmasi dulu" yang sudah jatuh tempo
+   menunggu keputusan di sini (FR-TX-11). [Nanti] hanya menyembunyikan
+   baris untuk sesi ini — itemnya tetap pending di server. */
+const cekDismissed = new Set();
+async function loadPerluCek() {
+  const card = $('#home-cek-card');
+  const box = $('#home-cek');
+  if (!card || !box) return;
+  try {
+    const items = asArr(await api('/recurrings/pending'));
+    const visible = items.filter(p => !cekDismissed.has(p.id));
+    if (!visible.length) { card.classList.add('hidden'); return; }
+    $('#cek-count').textContent = String(visible.length);
+    paintPerluCekWeb(visible);
+    box.innerHTML = visible.map(p => `
+      <div class="cek-row" data-cek-row="${p.id}">
+        <div class="bill-row" style="border:0">
+          <div><strong>${esc(p.note || 'Berulang')}</strong>
+            <p class="muted small">Jatuh tempo ${fmtDate(p.due_date)}${p.wallet ? ' · ' + esc(p.wallet.name) : ''}${p.category ? ' · ' + esc(p.category.name) : ''}</p></div>
+          <strong class="${p.type === 'income' ? 'in' : 'out'}">${p.type === 'income' ? '+' : '−'}${fmtRp(p.amount)}</strong>
+        </div>
+        <div class="row-btns cek-actions">
+          <button class="btn primary" type="button" data-cek-pay="${p.id}">Sudah bayar</button>
+          <button class="btn ghost" type="button" data-cek-skip="${p.id}">Lewati</button>
+          <button class="btn ghost" type="button" data-cek-later="${p.id}">Nanti</button>
+        </div>
+        <div class="cek-confirm hidden" data-cek-confirm="${p.id}">
+          <label>Nominal dibayar (Rp) <input type="text" inputmode="numeric" data-cek-amount="${p.id}" value="${fmtMoneyInput(p.amount)}"></label>
+          <div class="row-btns">
+            <button class="btn primary" type="button" data-cek-save="${p.id}">Catat pembayaran</button>
+            <button class="btn ghost" type="button" data-cek-cancel="${p.id}">Batal</button>
+          </div>
+        </div>
+      </div>`).join('');
+    card.classList.remove('hidden');
+  } catch { card.classList.add('hidden'); }
+}
+
+/* Versi web: kartu "Perlu dicek" di rel kanan Beranda web
+   (halaman klasik Beranda tidak tampil di web). */
+function paintPerluCekWeb(visible) {
+  const aside = document.querySelector('.home-web aside');
+  if (!aside) return;
+  let sec = aside.querySelector('#cek-web-box');
+  if (!visible.length) { sec?.remove(); return; }
+  if (!sec) {
+    sec = document.createElement('section');
+    sec.id = 'cek-web-box';
+    sec.className = 'bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4';
+    aside.prepend(sec);
+  }
+  sec.innerHTML = `<div class="flex items-center justify-between gap-2">
+      <h3 class="font-headline text-title-md text-on-surface">Perlu dicek</h3>
+      <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-md">${visible.length}</span>
+    </div>
+    <p class="font-body text-body-sm text-on-surface-muted" style="margin:0">Tagihan Berulang bermode "Konfirmasi dulu" yang sudah jatuh tempo.</p>
+    ` + visible.map(p => `
+    <div class="cek-row" data-cek-row="${p.id}" style="border-top:1px solid var(--line);padding-top:.7rem">
+      <div class="flex items-start justify-between gap-3">
+        <div><p class="font-label text-label-lg text-on-surface">${esc(p.note || 'Berulang')}</p>
+        <p class="font-body text-body-sm text-on-surface-muted">Jatuh tempo ${fmtDate(p.due_date)}${p.wallet ? ' · ' + esc(p.wallet.name) : ''}</p></div>
+        <strong class="${p.type === 'income' ? 'in' : 'out'}">${p.type === 'income' ? '+' : '−'}${fmtRp(p.amount)}</strong>
+      </div>
+      <div class="row-btns cek-actions" style="margin-top:.5rem">
+        <button class="btn primary" type="button" data-cek-pay="${p.id}">Sudah bayar</button>
+        <button class="btn ghost" type="button" data-cek-skip="${p.id}">Lewati</button>
+        <button class="btn ghost" type="button" data-cek-later="${p.id}">Nanti</button>
+      </div>
+      <div class="cek-confirm hidden" data-cek-confirm="${p.id}">
+        <label>Nominal dibayar (Rp) <input type="text" inputmode="numeric" data-cek-amount="${p.id}" value="${fmtMoneyInput(p.amount)}"></label>
+        <div class="row-btns">
+          <button class="btn primary" type="button" data-cek-save="${p.id}">Catat pembayaran</button>
+          <button class="btn ghost" type="button" data-cek-cancel="${p.id}">Batal</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function onCekClick(e) {
+  const pay = e.target.closest('[data-cek-pay]');
+  const skip = e.target.closest('[data-cek-skip]');
+  const later = e.target.closest('[data-cek-later]');
+  const save = e.target.closest('[data-cek-save]');
+  const cancel = e.target.closest('[data-cek-cancel]');
+  const rowOf = (el) => el.closest('[data-cek-row]');
+  if (pay) {
+    const row = rowOf(pay);
+    row.querySelector('.cek-confirm')?.classList.remove('hidden');
+    row.querySelector('.cek-actions')?.classList.add('hidden');
+    return;
+  }
+  if (cancel) {
+    const row = rowOf(cancel);
+    row.querySelector('.cek-confirm')?.classList.add('hidden');
+    row.querySelector('.cek-actions')?.classList.remove('hidden');
+    return;
+  }
+  if (later) {
+    cekDismissed.add(Number(later.dataset.cekLater));
+    const inWeb = !!later.closest('#cek-web-box');
+    rowOf(later)?.remove();
+    if (!$('#home-cek').children.length) $('#home-cek-card').classList.add('hidden');
+    if (inWeb && !document.querySelectorAll('#cek-web-box [data-cek-row]').length) document.querySelector('#cek-web-box')?.remove();
+    return;
+  }
+  if (skip) {
+    const id = Number(skip.dataset.cekSkip);
+    if (!(await confirmDialog('Lewati tagihan ini?', 'Kejadian ini tidak akan dicatat sebagai transaksi. Jadwal berikutnya tetap berjalan.', 'Lewati'))) return;
+    try {
+      await api('/recurrings/pending/' + id + '/skip', { method: 'POST' });
+      toast('Dilewati.');
+      loadPerluCek();
+    } catch (err) { toast(err.message); }
+    return;
+  }
+  if (save) {
+    const id = Number(save.dataset.cekSave);
+    const input = document.querySelector(`[data-cek-amount="${id}"]`);
+    const amount = input ? parseMoney(input.value) : 0;
+    if (!amount || amount <= 0) { toast('Isi nominal yang dibayar dulu.'); return; }
+    try {
+      await api('/recurrings/pending/' + id + '/confirm', { method: 'POST', body: { amount } });
+      toast('Pembayaran tercatat.');
+      await loadWallets();
+      loadPerluCek();
+      loadHome();
+    } catch (err) { toast(err.message); }
+  }
+}
+$('#home-cek')?.addEventListener('click', onCekClick);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#cek-web-box')) onCekClick(e);
+});
+
 /* ================= Catat cepat (parser teks bebas) ================= */
 $('#form-quick').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -2485,8 +2645,32 @@ $('#form-quick').addEventListener('submit', async (e) => {
   draftBox.innerHTML = '<p class="muted"><span class="spinner"></span> Mengurai teks Anda…</p>';
   draftBox.classList.remove('hidden');
   try {
-    const draft = await api('/transactions/parse', { method: 'POST', body: { text } });
-    renderQuickDraft(draft);
+    // S1 (revisi 9 Des 2026): jalur Beranda disamakan dengan Ctrl K —
+    // keyakinan ≥ 0,8 LANGSUNG tersimpan; di bawah itu draf untuk
+    // dikonfirmasi, seperti sebelumnya.
+    const ref = newClientRef();
+    const res = await api('/transactions/quick', { method: 'POST', body: { text, client_ref: ref } });
+    draftBox.innerHTML = '';
+    draftBox.classList.add('hidden');
+    if (res.saved && res.transaction) {
+      $('#quick-text').value = '';
+      const saved = res.transaction;
+      await loadWallets();
+      loadHome();
+      toastActions('Tersimpan: ' + text, [
+        { label: 'Ubah', fn: () => openTxForEdit(saved.id) },
+        { label: 'Urungkan', fn: async () => {
+          try {
+            await api('/transactions/' + saved.id, { method: 'DELETE' });
+            await loadWallets();
+            loadHome();
+            toast('Dibatalkan.');
+          } catch (err) { toast(err.message); }
+        } },
+      ]);
+    } else if (res.draft) {
+      renderQuickDraft(res.draft, draftBox, $('#quick-text'), { ref });
+    }
   } catch (err) {
     draftBox.innerHTML = '';
     draftBox.classList.add('hidden');
@@ -2515,9 +2699,10 @@ function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-te
       <div class="parse-chips">
         <span class="parse-chip static ${cur.type}">${cur.type === 'income' ? 'Masuk' : 'Keluar'}</span>
         <button class="parse-chip" type="button" id="quick-chip-amount" title="Ketuk untuk ubah di formulir">${fmtRp(cur.amount)}</button>
-        <button class="parse-chip${lowConf ? ' lowconf' : ''}" type="button" id="quick-chip-cat" title="Ketuk untuk ganti kategori">${esc(catName())}${lowConf ? '?' : ''} ▾</button>
+        <button class="parse-chip${lowConf ? ' lowconf' : ''}" type="button" id="quick-chip-cat" title="Ketuk untuk memilih kategori">${esc(catName())}${lowConf ? '?' : ''} ▾</button>
         <button class="parse-chip" type="button" id="quick-chip-wallet" title="Ketuk untuk ganti dompet">${esc(walletName())} ▾</button>
       </div>
+      <div class="chip-row hidden" id="quick-cat-picker" style="margin-top:.6rem"></div>
     </div>
     <div class="row-btns" style="margin-top:.7rem">
       <button class="btn primary" type="button" id="quick-confirm">Simpan</button>
@@ -2525,12 +2710,23 @@ function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-te
     </div>`;
   box.classList.remove('hidden');
 
+  // S3 (revisi 9 Des 2026): ketuk chip kategori membuka DAFTAR
+  // pilihan kategori sesuai arah draf — bukan berganti bergilir.
   $('#quick-chip-cat').addEventListener('click', () => {
+    const picker = $('#quick-cat-picker');
+    if (!picker) return;
+    if (!picker.classList.contains('hidden')) { picker.classList.add('hidden'); return; }
     const cats = state.categories.filter(c => c.type === cur.type && !c.hidden);
     if (!cats.length) return;
-    const idx = cats.findIndex(c => c.id === cur.category_id);
-    cur.category_id = cats[(idx + 1) % cats.length].id;
-    $('#quick-chip-cat').innerHTML = esc(catName()) + ' ▾';
+    picker.innerHTML = cats.map(c => `<button type="button" class="cat-chip${c.id === cur.category_id ? ' active' : ''}" data-pick-cat="${c.id}">${esc(c.name)}</button>`).join('');
+    picker.classList.remove('hidden');
+    picker.querySelectorAll('[data-pick-cat]').forEach(ch => ch.addEventListener('click', () => {
+      cur.category_id = Number(ch.dataset.pickCat);
+      const chip = $('#quick-chip-cat');
+      chip.innerHTML = esc(catName()) + ' ▾';
+      chip.classList.remove('lowconf');
+      picker.classList.add('hidden');
+    }));
   });
   $('#quick-chip-wallet').addEventListener('click', () => {
     if (!state.wallets.length) return;
@@ -2602,6 +2798,7 @@ moneyify($('#form-tx').amount);
 moneyify($('#form-wallet').initial_balance, false);
 moneyify($('#form-goal')?.target_amount, false);
 moneyify($('#form-deposit')?.amount, false);
+moneyify($('#form-goal-use')?.amount, false);
 moneyify($('#form-recurring')?.amount, false);
 moneyify($('#form-transfer')?.amount, false);
 if ('serviceWorker' in navigator) {
@@ -2789,10 +2986,12 @@ function paintUser() {
   if (since) since.textContent = user.created_at
     ? 'Bergabung sejak ' + new Date(user.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
     : '';
-  const del = $('#avatar-act-delete');
+  const del = $('#pp-act-delete');
   if (del) del.classList.toggle('hidden', !user.avatar_url);
-  const chg = $('#avatar-act-change');
-  if (chg) chg.textContent = user.avatar_url ? 'Ubah foto' : 'Upload foto';
+  const chg = $('#pp-act-change');
+  if (chg) chg.textContent = user.avatar_url ? 'Ganti foto' : 'Upload foto';
+  const ppAv = $('#pp-avatar');
+  if (ppAv) setAvatar(ppAv, user, false);
 }
 
 function initProfile() {
@@ -2802,7 +3001,50 @@ function initProfile() {
   form.email.value = state.user.email;
   formError(form, '');
   formSuccess(form, '');
+  paintPendingEmail();
 }
+
+/* Status email tertunda (FR-PROF-10) di formulir klasik + panel. */
+function paintPendingEmail() {
+  const pending = state.user?.pending_email || null;
+  const box = $('#profile-pending-box');
+  if (box) {
+    box.classList.toggle('hidden', !pending);
+    const em = $('#profile-pending-email');
+    if (em && pending) em.textContent = pending;
+  }
+  const pp = $('#pp-pending');
+  if (pp) {
+    pp.classList.toggle('hidden', !pending);
+    const em = $('#pp-pending-email');
+    if (em && pending) em.textContent = pending;
+  }
+  const wp = $('#web-prof-pending');
+  if (wp) {
+    wp.style.display = pending ? '' : 'none';
+    const em = $('#web-prof-pending-email');
+    if (em && pending) em.textContent = pending;
+  }
+}
+async function resendPendingEmail() {
+  try {
+    const data = await api('/profile/email/resend', { method: 'POST' });
+    toast(data.message || 'Tautan konfirmasi dikirim ulang.');
+  } catch (err) { toast(err.message); }
+}
+async function cancelPendingEmail() {
+  try {
+    const data = await api('/profile/email/cancel', { method: 'POST' });
+    state.user = data.user;
+    paintUser();
+    paintPendingEmail();
+    toast('Penggantian email dibatalkan.');
+  } catch (err) { toast(err.message); }
+}
+$('#profile-pending-resend')?.addEventListener('click', resendPendingEmail);
+$('#profile-pending-cancel')?.addEventListener('click', cancelPendingEmail);
+$('#pp-pending-resend')?.addEventListener('click', resendPendingEmail);
+$('#pp-pending-cancel')?.addEventListener('click', cancelPendingEmail);
 
 $('#form-profile').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -2811,14 +3053,21 @@ $('#form-profile').addEventListener('submit', async (e) => {
   formSuccess(form, '');
   setBusy(form, true, 'Menyimpan…');
   try {
+    const emailChanged = form.email.value.trim() !== (state.user?.email || '');
     const data = await api('/profile', {
       method: 'PUT',
-      body: { name: form.name.value.trim(), email: form.email.value.trim() },
+      body: {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        ...(emailChanged ? { current_password: form.current_password.value } : {}),
+      },
     });
     state.user = data.user;
     paintUser();
-    formSuccess(form, 'Perubahan tersimpan.');
-    toast('Profil diperbarui.');
+    paintPendingEmail();
+    if (form.current_password) form.current_password.value = '';
+    formSuccess(form, data.message || 'Perubahan tersimpan.');
+    toast(data.email_pending ? 'Konfirmasi dikirim ke email baru.' : 'Profil diperbarui.');
   } catch (err) { formError(form, err.message); }
   finally { setBusy(form, false); }
 });
@@ -2849,7 +3098,7 @@ $('#avatar-file').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  const errEl = $('#avatar-error');
+  const errEl = $('#pp-avatar-error') || $('#avatar-error');
   errEl.classList.add('hidden');
   if (file.size > 2 * 1024 * 1024) {
     errEl.textContent = 'Ukuran foto melebihi 2 MB. Pilih foto yang lebih kecil.';
@@ -2869,7 +3118,7 @@ $('#avatar-file').addEventListener('change', async (e) => {
   }
 });
 
-$('#avatar-act-delete')?.addEventListener('click', async () => {
+$('#pp-act-delete')?.addEventListener('click', async () => {
   if (!(await confirmDialog('Hapus foto profil?', 'Foto akan diganti kembali dengan inisial nama Anda.', 'Hapus'))) return;
   try {
     const data = await api('/profile/avatar', { method: 'DELETE' });
@@ -2877,27 +3126,76 @@ $('#avatar-act-delete')?.addEventListener('click', async () => {
     paintUser();
     toast('Foto profil dihapus.');
   } catch (err) { toast(err.message); }
-  closeAvatarSheet();
 });
 
-/* Menu foto profil: ketuk (atau tekan-tahan) foto di Profil */
-function openAvatarSheet() { $('#avatar-sheet')?.classList.remove('hidden'); }
-function closeAvatarSheet() { $('#avatar-sheet')?.classList.add('hidden'); }
-$('#avatar-sheet-close')?.addEventListener('click', closeAvatarSheet);
-$('#avatar-sheet-cancel')?.addEventListener('click', closeAvatarSheet);
-$('#avatar-sheet')?.addEventListener('click', (e) => { if (e.target.id === 'avatar-sheet') closeAvatarSheet(); });
-$('#avatar-act-change')?.addEventListener('click', () => { closeAvatarSheet(); $('#avatar-file')?.click(); });
+/* ---- Panel Edit Profil terpadu (revisi 9 Des 2026) ----
+   Satu panel untuk foto + nama + email, dibuka dari tombol
+   [Edit profil] maupun ketukan foto. HP: geser dari bawah;
+   web: geser dari samping kanan (CSS di tw-web.css v107).
+   Panel foto lama (#avatar-sheet) dilebur ke sini. */
+function openProfilePanel() {
+  if (!state.user) return;
+  const f = $('#form-profile-panel');
+  if (f) {
+    f.name.value = state.user.name;
+    f.email.value = state.user.email;
+    if (f.current_password) f.current_password.value = '';
+    formError(f, '');
+    paintPpPwWrap();
+  }
+  paintUser();
+  paintPendingEmail();
+  $('#profile-panel-overlay')?.classList.remove('hidden');
+}
+function closeProfilePanel() { $('#profile-panel-overlay')?.classList.add('hidden'); }
+/* Kolom kata sandi hanya tampil (dan wajib) bila email diubah. */
+function paintPpPwWrap() {
+  const f = $('#form-profile-panel');
+  const wrap = $('#pp-pw-wrap');
+  if (!f || !wrap) return;
+  wrap.classList.toggle('hidden', f.email.value.trim() === (state.user?.email || ''));
+}
+$('#form-profile-panel [name="email"]')?.addEventListener('input', paintPpPwWrap);
+$('#profile-panel-close')?.addEventListener('click', closeProfilePanel);
+$('#profile-panel-cancel')?.addEventListener('click', closeProfilePanel);
+$('#profile-panel-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'profile-panel-overlay') closeProfilePanel(); });
+$('#pp-act-change')?.addEventListener('click', () => { $('#avatar-file')?.click(); });
+$('#form-profile-panel')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  formError(form, '');
+  setBusy(form, true, 'Menyimpan…');
+  try {
+    const emailChanged = form.email.value.trim() !== (state.user?.email || '');
+    const data = await api('/profile', {
+      method: 'PUT',
+      body: {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        ...(emailChanged ? { current_password: form.current_password.value } : {}),
+      },
+    });
+    state.user = data.user;
+    paintUser();
+    paintPendingEmail();
+    closeProfilePanel();
+    toast(data.email_pending ? 'Konfirmasi dikirim ke email baru — klik tautannya untuk menyelesaikan.' : 'Profil diperbarui');
+  } catch (err) { formError(form, err.message); }
+  finally { setBusy(form, false); }
+});
+
+/* Ketuk (atau tekan-tahan) foto di Profil membuka panel yang sama. */
 (() => {
   const av = $('#profile-avatar');
   if (!av) return;
   let timer = null, longPressed = false;
   av.addEventListener('pointerdown', () => {
     longPressed = false;
-    timer = setTimeout(() => { longPressed = true; openAvatarSheet(); }, 450);
+    timer = setTimeout(() => { longPressed = true; openProfilePanel(); }, 450);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => av.addEventListener(ev, () => clearTimeout(timer)));
-  av.addEventListener('click', () => { if (!longPressed) openAvatarSheet(); longPressed = false; });
-  av.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAvatarSheet(); } });
+  av.addEventListener('click', () => { if (!longPressed) openProfilePanel(); longPressed = false; });
+  av.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfilePanel(); } });
 })();
 
 $('#profile-export').addEventListener('click', async () => {
@@ -2994,10 +3292,10 @@ async function fillProfileSummary() {
   if (vb) vb.classList.toggle('hidden', !state.user?.email_verified_at);
 }
 
-/* Untuk sekarang tombol Edit profil dipakai untuk mengedit foto
-   profil: membuka panel foto yang sama seperti mengetuk foto. */
+/* Tombol Edit profil membuka panel Edit Profil terpadu — panel
+   yang sama seperti mengetuk foto (revisi 9 Des 2026). */
 $('#profile-edit-btn')?.addEventListener('click', () => {
-  openAvatarSheet();
+  openProfilePanel();
 });
 $('#profile-export-pdf')?.addEventListener('click', async () => {
   try { await downloadPdf(monthNow()); } catch (err) { toast(err.message); }
@@ -3408,18 +3706,22 @@ function renderGoals() {
     return;
   }
   if (isDesktop()) renderGoalsWeb();
-  box.innerHTML = state.goals.map(g => `
-    <div class="goal-item clickable" data-goal-card="${g.id}">
+  const aktif = state.goals.filter(g => (g.status || 'aktif') === 'aktif');
+  const tutup = state.goals.filter(g => (g.status || 'aktif') !== 'aktif');
+  const cardHtml = (g) => `
+    <div class="goal-item clickable${(g.status || 'aktif') !== 'aktif' ? ' goal-closed' : ''}" data-goal-card="${g.id}">
       <div class="goal-head">
         <strong>${esc(g.name)}</strong>
-        ${Number(g.percent) >= 100 ? '<span class="goal-done-badge">Tercapai</span>' : `<span class="muted small">${g.percent}%</span>`}
+        ${(g.status || 'aktif') !== 'aktif'
+          ? `<span class="goal-done-badge">${g.status === 'selesai' ? 'Selesai' : 'Dibatalkan'}</span>`
+          : Number(g.percent) >= 100 ? '<span class="goal-done-badge">Tercapai</span>' : `<span class="muted small">${g.percent}%</span>`}
       </div>
       <div class="goal-tube"><div class="goal-tube-fill" style="width:${g.percent}%"></div></div>
       <p class="muted small">${fmtRp(g.saved)} terkumpul dari ${fmtRp(g.target_amount)}${g.deadline ? ' · tenggat ' + fmtDate(g.deadline) : ''}</p>
-      <div class="row-btns">
-        <button class="btn primary" data-goal-deposit="${g.id}" type="button">Setor</button>
-      </div>
-    </div>`).join('');
+      ${(g.status || 'aktif') === 'aktif' ? '<div class="row-btns"><button class="btn primary" data-goal-deposit="' + g.id + '" type="button">Setor</button></div>' : ''}
+    </div>`;
+  box.innerHTML = aktif.map(cardHtml).join('')
+    + (tutup.length ? '<h3 class="section-title">Selesai &amp; dibatalkan</h3>' + tutup.map(cardHtml).join('') : '');
 }
 
 /* ================= Detail target ================= */
@@ -3449,6 +3751,17 @@ function refreshGoalDetail() {
     meta += ` · Saran ${fmtRp(Math.ceil(sisa / months / 1000) * 1000)}/bln`;
   }
   $('#gd-meta').textContent = meta;
+  // Status target (FR-GOAL-04): target tutup tidak bisa disetor,
+  // diubah, dipakai, atau dibatalkan lagi.
+  const closed = (g.status || 'aktif') !== 'aktif';
+  const stWrap = $('#gd-status-wrap');
+  if (stWrap) {
+    stWrap.classList.toggle('hidden', !closed);
+    $('#gd-status').textContent = g.status === 'selesai' ? 'Selesai — dana sudah dipakai' : 'Dibatalkan';
+  }
+  $('#gd-deposit-btn')?.classList.toggle('hidden', closed);
+  $('#gd-close-row')?.classList.toggle('hidden', closed);
+  $('#gd-edit')?.classList.toggle('hidden', closed);
   renderDeposits(g);
 }
 
@@ -3496,6 +3809,66 @@ $('#gd-delete')?.addEventListener('click', async () => {
         toast('Target dikembalikan.');
       } catch (err) { toast(err.message); }
     });
+  } catch (err) { toast(err.message); }
+});
+
+/* Pakai dana target (FR-GOAL-04): pengeluaran sungguhan + tutup target. */
+let goalUseId = null;
+function openGoalUseSheet(g) {
+  goalUseId = g.id;
+  $('#goal-use-title').textContent = 'Pakai dana: ' + g.name;
+  const f = $('#form-goal-use');
+  f.amount.value = fmtMoneyInput(g.saved);
+  f.date.value = new Date().toISOString().slice(0, 10);
+  f.note.value = '';
+  formError(f, '');
+  $('#goal-use-wallet').innerHTML = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${fmtRp(w.balance)})</option>`).join('');
+  $('#goal-use-category').innerHTML = state.categories.filter(c => c.type === 'expense' && !c.hidden)
+    .map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('#goal-use-overlay').classList.remove('hidden');
+}
+function closeGoalUseSheet() { $('#goal-use-overlay')?.classList.add('hidden'); }
+$('#goal-use-close')?.addEventListener('click', closeGoalUseSheet);
+$('#goal-use-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'goal-use-overlay') closeGoalUseSheet(); });
+$('#gd-use-btn')?.addEventListener('click', () => {
+  const g = state.goals.find(x => x.id === state.goalDetailId);
+  if (g) openGoalUseSheet(g);
+});
+$('#form-goal-use')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const g = state.goals.find(x => x.id === goalUseId);
+  const body = {
+    amount: parseMoney(form.amount.value),
+    wallet_id: Number(form.wallet_id.value),
+    category_id: Number(form.category_id.value),
+    date: form.date.value,
+    note: form.note.value.trim() || undefined,
+  };
+  if (!body.amount || body.amount <= 0) { formError(form, 'Isi nominal yang dipakai dulu.'); return; }
+  formError(form, '');
+  setBusy(form, true);
+  try {
+    await api('/goals/' + goalUseId + '/use', { method: 'POST', body });
+    closeGoalUseSheet();
+    await loadGoals();
+    await loadWallets();
+    if (state.goalDetailId === goalUseId) refreshGoalDetail();
+    if (isDesktop()) { const g2 = state.goals.find(x => x.id === goalUseId); if (g2 && webGoalSel === g2.id) openGoalWebPanel(g2); }
+    toast(`Dana target "${g ? g.name : ''}" dipakai dan tercatat sebagai pengeluaran. Target ditutup.`);
+  } catch (err) { formError(form, err.message); }
+  setBusy(form, false);
+});
+$('#gd-cancel-btn')?.addEventListener('click', async () => {
+  const g = state.goals.find(x => x.id === state.goalDetailId);
+  if (!g) return;
+  if (!(await confirmDialog('Batalkan target?', `Target "${g.name}" akan ditutup tanpa pengeluaran apa pun. Dana ${fmtRp(g.saved)} yang tersisih kembali bebas dipakai. Riwayat setoran tetap tersimpan.`, 'Batalkan target'))) return;
+  try {
+    await api('/goals/' + g.id + '/cancel', { method: 'POST' });
+    await loadGoals();
+    refreshGoalDetail();
+    if (isDesktop()) { const g2 = state.goals.find(x => x.id === g.id); if (g2 && webGoalSel === g2.id) openGoalWebPanel(g2); }
+    toast('Target dibatalkan. Dananya kembali bebas dipakai.');
   } catch (err) { toast(err.message); }
 });
 
@@ -3675,7 +4048,7 @@ function renderRecurring() {
     box.innerHTML = `<table class="tx-table rec-table"><thead><tr>
       <th>Pola</th><th>Frekuensi</th><th>Berikutnya</th><th>Kategori</th><th>Dompet</th><th class="num">Nominal</th><th>Aktif</th><th></th>
     </tr></thead><tbody>${state.recurrings.map(r => `<tr>
-      <td><strong>${esc(r.note || 'Pola berulang')}</strong></td>
+      <td><strong>${esc(r.note || 'Pola berulang')}</strong>${r.mode === 'confirm' ? '<br><span class="muted small">Konfirmasi dulu</span>' : ''}</td>
       <td>${freqLabel(r)}</td>
       <td>${fmtDate(r.next_run)}</td>
       <td>${esc(r.category?.name || '')}</td>
@@ -3695,7 +4068,7 @@ function renderRecurring() {
     <div class="bill-row">
       <div>
         <strong>${esc(r.note || 'Pola berulang')}</strong>
-        <p class="muted small">${esc(r.wallet?.name || '')} · ${freqLabel(r)} · berikutnya ${fmtDate(r.next_run)}${r.is_active ? '' : ' · <em>jeda</em>'}</p>
+        <p class="muted small">${esc(r.wallet?.name || '')} · ${freqLabel(r)} · berikutnya ${fmtDate(r.next_run)}${r.is_active ? '' : ' · <em>jeda</em>'}${r.mode === 'confirm' ? ' · konfirmasi dulu' : ''}</p>
       </div>
       <div class="rec-actions">
         <strong class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${fmtRp(r.amount)}</strong>
@@ -3778,6 +4151,7 @@ $('#rec-list')?.addEventListener('click', async (e) => {
     f.elements.wallet_id.value = r.wallet_id;
     f.elements.category_id.value = r.category_id || '';
     f.elements.frequency.value = r.frequency;
+    if (f.elements.mode) f.elements.mode.value = r.mode || 'auto';
     f.elements.day_of_month.value = r.day_of_month || 1;
     f.elements.next_run.value = String(r.next_run).slice(0, 10);
     f.elements.remind_days_before.value = r.remind_days_before;
@@ -4524,6 +4898,7 @@ function openPinPad(mode) {
   $('#pin-title').textContent = mode === 'setup' ? 'Buat PIN 6 digit' : mode === 'disable' ? 'Masukkan PIN untuk menonaktifkan' : 'Masukkan PIN';
   $('#pin-error').classList.add('hidden');
   $('#pin-logout').classList.toggle('hidden', mode !== 'unlock');
+  $('#pin-forgot')?.classList.toggle('hidden', mode !== 'unlock');
   paintPinDots();
   $('#pin-overlay').classList.remove('hidden');
   const fpBtn = $('#pin-fp-btn');
@@ -4635,6 +5010,29 @@ $('#pin-pad')?.addEventListener('click', async (e) => {
   }
 });
 $('#pin-logout')?.addEventListener('click', () => { closePinPad(); logout(true); });
+
+/* Lupa PIN (FR-AUTH-13): keluar dari akun di perangkat ini DAN
+   hapus kunci lokalnya (hash PIN + preferensi sidik jari + catatan
+   percobaan). Kredensial passkey di server tidak dihapus — cukup
+   preferensi kunci lokal yang mati. Pengguna masuk lagi dengan
+   kata sandi; kata sandi tetap penjaga akunnya. */
+$('#pin-forgot')?.addEventListener('click', async () => {
+  const ok = await confirmDialog(
+    'Lupa PIN?',
+    'Anda akan keluar dari akun di perangkat ini, dan kunci PIN serta sidik jari di perangkat ini akan dihapus. Setelah itu masuk lagi dengan kata sandi akun — aplikasi akan terbuka tanpa PIN. Kata sandi tetap menjadi pengaman akun Anda.',
+    'Keluar & hapus kunci'
+  );
+  if (!ok) return;
+  try {
+    localStorage.removeItem(pinKey());
+    localStorage.removeItem(fpKey());
+    localStorage.removeItem(pinFailKey());
+    sessionStorage.removeItem('ml_unlocked_' + (state.user ? state.user.id : 'anon'));
+  } catch { /* abaikan */ }
+  closePinPad();
+  logout(true);
+  toast('Kunci perangkat dihapus. Masuk lagi dengan kata sandi Anda.');
+});
 
 /* ---- Kunci sidik jari (WebAuthn/passkey, kunci publik di server) ---- */
 const fpSupported = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
@@ -5626,7 +6024,7 @@ async function paintHomeWeb(sum, recent) {
     const perday = art.querySelector('p.font-body.text-body-md');
     if (perday) perday.textContent = ratio >= 1 && limit > 0
       ? (keluar >= limit ? 'Pengeluaran sudah melebihi batas bulanan' : 'Batas terlampaui setelah Berulang mendatang')
-      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar - upcoming) / daysLeft)))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
+      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar - upcoming) / daysLeft)))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + (Number(sum.arus_utang_net) > 0 ? ` · termasuk pinjaman keluar ${fmtRp(Number(sum.arus_utang_net))}` : '') + periodeText(sum);
     const chip = art.querySelector('span.inline-flex.rounded-full');
     if (chip) {
       const varian = ratio >= 1 ? ['bg-error-soft text-error', 'bg-error', 'Lewat batas']
@@ -6789,6 +7187,11 @@ function renderGoalsWeb() {
     if (tenggat) tenggat.textContent = g.deadline ? 'Tenggat: ' + fmtDate(g.deadline) : 'Tanpa tenggat';
     const chip = [...card.querySelectorAll('span')].find(el => /^\d+%$/.test(el.textContent.trim()));
     if (chip) chip.textContent = (g.percent || 0) + '%';
+    const closedG = (g.status || 'aktif') !== 'aktif';
+    if (closedG) {
+      card.style.opacity = '.55';
+      if (chip) chip.textContent = g.status === 'selesai' ? 'Selesai' : 'Dibatalkan';
+    }
     const barFill = card.querySelector('div.h-3 > div, div.h-2 > div');
     if (barFill) {
       barFill.style.width = Math.min(100, g.percent || 0) + '%';
@@ -6803,7 +7206,7 @@ function renderGoalsWeb() {
     const btns = [...card.querySelectorAll('button')];
     const setorB = btns.find(b => b.textContent.trim() === 'Setor');
     const detailB = btns.find(b => b.textContent.trim() === 'Detail');
-    if (setorB) setorB.addEventListener('click', () => openSetorWeb(g));
+    if (setorB) { setorB.addEventListener('click', () => openSetorWeb(g)); if (closedG) setorB.style.display = 'none'; }
     if (detailB) detailB.addEventListener('click', () => openGoalWebPanel(g));
     card.addEventListener('click', (e) => { if (!e.target.closest('button')) openGoalWebPanel(g); });
     grid.appendChild(card);
@@ -6844,6 +7247,31 @@ function openGoalWebPanel(g) {
   }
   const setorB = [...panel.querySelectorAll('button')].find(b => /Setor ke Target/.test(b.textContent));
   if (setorB) setorB.onclick = () => openSetorWeb(g);
+  // Aksi tutup target (FR-GOAL-04) di panel web: Pakai dana / Batalkan.
+  let actBox = panel.querySelector('[data-goal-actions]');
+  if (!actBox) {
+    actBox = document.createElement('div');
+    actBox.dataset.goalActions = '1';
+    actBox.className = 'flex flex-wrap gap-3';
+    actBox.innerHTML = '<button type="button" data-ga-use class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg">Pakai dana</button>'
+      + '<button type="button" data-ga-cancel class="px-5 py-2.5 rounded-full border border-border font-label text-label-lg">Batalkan target</button>';
+    panel.appendChild(actBox);
+    actBox.querySelector('[data-ga-use]').addEventListener('click', () => { const gg = state.goals.find(x => x.id === webGoalSel); if (gg) openGoalUseSheet(gg); });
+    actBox.querySelector('[data-ga-cancel]').addEventListener('click', async () => {
+      const gg = state.goals.find(x => x.id === webGoalSel);
+      if (!gg) return;
+      if (!(await confirmDialog('Batalkan target?', `Target "${gg.name}" akan ditutup tanpa pengeluaran apa pun. Dana ${fmtRp(gg.saved)} yang tersisih kembali bebas dipakai.`, 'Batalkan target'))) return;
+      try {
+        await api('/goals/' + gg.id + '/cancel', { method: 'POST' });
+        await loadGoals();
+        const g2 = state.goals.find(x => x.id === gg.id);
+        if (g2) openGoalWebPanel(g2);
+        toast('Target dibatalkan. Dananya kembali bebas dipakai.');
+      } catch (err) { toast(err.message); }
+    });
+  }
+  actBox.style.display = (g.status || 'aktif') === 'aktif' && Number(g.saved) > 0 ? '' : 'none';
+  if (setorB) setorB.style.display = (g.status || 'aktif') === 'aktif' ? '' : 'none';
   renderGoalsWebSelection();
 }
 function renderGoalsWebSelection() {
@@ -7551,6 +7979,16 @@ function initProfWeb() {
       <input id="web-prof-name" type="text" class="mt-2 w-full rounded-full border border-border bg-surface-soft px-4 py-3 font-body text-body-md" style="width:100%"></div>
       <div><label class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Email</label>
       <input id="web-prof-email" type="email" class="mt-2 w-full rounded-full border border-border bg-surface-soft px-4 py-3 font-body text-body-md" style="width:100%"></div>
+      <div><label class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted">Kata sandi saat ini</label>
+      <input id="web-prof-pw" type="password" autocomplete="current-password" class="mt-2 w-full rounded-full border border-border bg-surface-soft px-4 py-3 font-body text-body-md" style="width:100%">
+      <p class="font-body text-body-sm text-on-surface-muted mt-1">Wajib diisi dengan benar bila email diubah. Email baru berlaku setelah tautan konfirmasi di email baru diklik.</p></div>
+      <div id="web-prof-pending" style="display:none">
+        <p class="font-body text-body-md"><strong>Menunggu verifikasi:</strong> <span id="web-prof-pending-email"></span></p>
+        <div class="flex gap-3 mt-2">
+          <button id="web-prof-resend" type="button" class="px-5 py-2.5 rounded-full border border-border font-label text-label-lg">Kirim ulang</button>
+          <button id="web-prof-cancel-pending" type="button" class="px-5 py-2.5 rounded-full border border-border font-label text-label-lg">Batalkan</button>
+        </div>
+      </div>
       <div class="flex justify-end"><button id="web-prof-save" type="button" class="px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg">Simpan Perubahan</button></div>
     </section>`;
     col.appendChild(dataPanel);
@@ -7625,13 +8063,19 @@ function initProfWeb() {
       const email = dataPanel.querySelector('#web-prof-email').value.trim();
       if (!name || !email) { toast('Nama dan email wajib diisi.'); return; }
       try {
-        const data = await api('/profile', { method: 'PUT', body: { name, email } });
+        const emailChanged = email !== (state.user?.email || '');
+        const body = { name, email };
+        if (emailChanged) body.current_password = dataPanel.querySelector('#web-prof-pw').value;
+        const data = await api('/profile', { method: 'PUT', body });
         state.user = data.user;
         paintUser();
+        paintPendingEmail();
         paintProfileWeb();
-        toast('Profil diperbarui.');
+        toast(data.email_pending ? 'Konfirmasi dikirim ke email baru.' : 'Profil diperbarui.');
       } catch (err) { toast(err.message); }
     });
+    dataPanel.querySelector('#web-prof-resend')?.addEventListener('click', resendPendingEmail);
+    dataPanel.querySelector('#web-prof-cancel-pending')?.addEventListener('click', cancelPendingEmail);
     privPanel.querySelector('#web-priv-csv').addEventListener('click', () => $('#profile-export')?.click());
     privPanel.querySelector('#web-priv-pdf').addEventListener('click', () => $('#profile-export-pdf')?.click());
     privPanel.querySelector('#web-priv-del').addEventListener('click', () => $('#btn-delete-account')?.click());
@@ -7657,14 +8101,9 @@ function initProfWeb() {
     });
   }
   const editB = [...root.querySelectorAll('button')].find(b => /Edit profil/.test(b.textContent));
-  if (editB) editB.addEventListener('click', () => {
-    setProfPanel('data');
-    const np = document.querySelector('#web-prof-name');
-    const ep = document.querySelector('#web-prof-email');
-    if (np && state.user) { np.value = state.user.name; ep.value = state.user.email; }
-  });
+  if (editB) editB.addEventListener('click', () => openProfilePanel());
   const camB = root.querySelector('[data-avatar-slot]')?.parentElement?.querySelector('button');
-  if (camB) camB.addEventListener('click', () => $('#profile-avatar')?.click());
+  if (camB) camB.addEventListener('click', () => openProfilePanel());
   const pwForm = [...root.querySelectorAll('h2')].find(x => /Ubah Kata Sandi/.test(x.textContent));
   if (pwForm) {
     let sec = pwForm;

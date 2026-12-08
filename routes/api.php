@@ -42,6 +42,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Profil: ubah nama/email, kata sandi, foto, dan hapus akun.
     Route::put('/profile', [ProfileController::class, 'update']);
+    Route::post('/profile/email/resend', [ProfileController::class, 'resendPendingEmail'])->middleware('throttle:3,1');
+    Route::post('/profile/email/cancel', [ProfileController::class, 'cancelPendingEmail']);
     Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar']);
     Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar']);
@@ -66,11 +68,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Transaksi berulang & pengingat tagihan
     Route::get('/recurrings/upcoming', [RecurringController::class, 'upcoming']);
+    Route::get('/recurrings/pending', [\App\Http\Controllers\Api\RecurringPendingController::class, 'index']);
+    Route::post('/recurrings/pending/{id}/confirm', [\App\Http\Controllers\Api\RecurringPendingController::class, 'confirm']);
+    Route::post('/recurrings/pending/{id}/skip', [\App\Http\Controllers\Api\RecurringPendingController::class, 'skip']);
     Route::apiResource('recurrings', RecurringController::class)->except(['show']);
 
     // Target tabungan + setoran
     Route::apiResource('goals', GoalController::class)->except(['show']);
     Route::post('/goals/{id}/deposits', [GoalController::class, 'storeDeposit']);
+    Route::post('/goals/{id}/use', [GoalController::class, 'useFunds']);
+    Route::post('/goals/{id}/cancel', [GoalController::class, 'cancel']);
     Route::delete('/goals/{id}/deposits/{depositId}', [GoalController::class, 'destroyDeposit']);
 
     Route::post('/feedback', [FeedbackController::class, 'store']);

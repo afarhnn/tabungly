@@ -10,30 +10,77 @@ use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    // Ubah nama dan email pengguna yang sedang login.
+    // Ubah nama dan (dengan pengaman) email pengguna yang sedang login.
     public function update(Request $request): JsonResponse
     {
         $user = $request->user();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'pending_email')->ignore($user->id)],
+            'current_password' => ['sometimes', 'nullable', 'string'],
         ]);
 
-        // Email yang diganti dianggap belum terverifikasi lagi,
-        // dan tautan verifikasi baru dikirim ke alamat yang baru.
         $emailChanged = $data['email'] !== $user->email;
-        if ($emailChanged) {
-            $data['email_verified_at'] = null;
+
+        // Nama selalu boleh diubah langsung.
+        $user->update(['name' => $data['name']]);
+
+        if (! $emailChanged) {
+            // Mengirim email yang sama = membatalkan permintaan ganti
+            // email yang sedang menunggu, bila ada.
+            if ($user->pending_email) {
+                $user->update(['pending_email' => null]);
+            }
+
+            return response()->json(['user' => $user->fresh()]);
         }
 
-        $user->update($data);
-
-        if ($emailChanged) {
-            $user->notify(new \App\Notifications\VerifyEmailId());
+        // Ganti email aman (FR-PROF-10): wajib kata sandi saat ini.
+        // Tanpa kata sandi yang benar, permintaan ditolak — sesi yang
+        // tertinggal terbuka tidak bisa mengambil alih akun.
+        if (empty($data['current_password']) || ! \Illuminate\Support\Facades\Hash::check($data['current_password'], $user->password)) {
+            return response()->json([
+                'message' => 'Untuk mengganti email, masukkan kata sandi Anda saat ini dengan benar.',
+            ], 422);
         }
 
-        return response()->json(['user' => $user]);
+        // Email TIDAK langsung berpindah: simpan sebagai email
+        // tertunda dan kirim tautan konfirmasi ke alamat BARU.
+        // Email lama tetap berlaku penuh sampai tautan diklik.
+        $user->update(['pending_email' => $data['email']]);
+        \Illuminate\Support\Facades\Notification::route('mail', $data['email'])
+            ->notify(new \App\Notifications\VerifyPendingEmailId($user->fresh()));
+
+        return response()->json([
+            'user' => $user->fresh(),
+            'email_pending' => true,
+            'message' => 'Tautan konfirmasi sudah dikirim ke ' . $data['email'] . '. Email Anda baru berpindah setelah tautan itu diklik; sampai saat itu email lama tetap berlaku.',
+        ]);
+    }
+
+    /** Kirim ulang tautan konfirmasi ke email tertunda. */
+    public function resendPendingEmail(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->pending_email) {
+            return response()->json(['message' => 'Tidak ada penggantian email yang menunggu.'], 422);
+        }
+
+        \Illuminate\Support\Facades\Notification::route('mail', $user->pending_email)
+            ->notify(new \App\Notifications\VerifyPendingEmailId($user));
+
+        return response()->json(['message' => 'Tautan konfirmasi dikirim ulang ke ' . $user->pending_email . '.']);
+    }
+
+    /** Batalkan penggantian email yang menunggu; email lama tetap dipakai. */
+    public function cancelPendingEmail(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['pending_email' => null]);
+
+        return response()->json(['user' => $user->fresh(), 'message' => 'Penggantian email dibatalkan.']);
     }
 
     // Ubah kata sandi: wajib memasukkan kata sandi lama yang benar.

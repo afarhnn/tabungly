@@ -12,9 +12,11 @@ use Tests\TestCase;
 
 /**
  * Rumus skor parser (PRD FR-TX-05): dasar 0,5; kata kunci pengguna
- * +0,25; kategori bawaan tunggal +0,30 (ambigu +0,05); jatuh ke
- * "Lainnya" −0,25; kata arah +0,10; satuan nominal +0,05; hasil
- * dibatasi 0,30–0,95. Simpan otomatis hanya bila skor ≥ 0,8.
+ * +0,35 (revisi 9 Des 2026 — kamus pribadi didahulukan dan bobotnya
+ * cukup untuk melewati ambang sendiri); kategori bawaan tunggal
+ * +0,30 (ambigu +0,05); jatuh ke "Lainnya" −0,25; kata arah +0,10;
+ * satuan nominal +0,05; hasil dibatasi 0,30–0,95. Simpan otomatis
+ * hanya bila skor ≥ 0,8.
  */
 class ParserScoringTest extends TestCase
 {
@@ -78,8 +80,8 @@ class ParserScoringTest extends TestCase
         $draft = $this->parser->parse($this->user, 'kopi 15rb');
 
         $this->assertSame('Belanja', $draft['category_name']);
-        // 0,5 + 0,25 kata kunci pengguna + 0,05 satuan = 0,80.
-        $this->assertSame(0.8, $draft['confidence']);
+        // 0,5 + 0,35 kata kunci pengguna + 0,05 satuan = 0,90.
+        $this->assertSame(0.9, $draft['confidence']);
     }
 
     public function test_format_nominal(): void

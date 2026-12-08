@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=106">
-<link rel="stylesheet" href="/app/tw.css?v=106">
-  <link rel="stylesheet" href="/app/tw-web.css?v=106">
+<link rel="stylesheet" href="/app/styles.css?v=107">
+<link rel="stylesheet" href="/app/tw.css?v=107">
+  <link rel="stylesheet" href="/app/tw-web.css?v=107">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -1331,6 +1331,17 @@
         <div id="home-flow"><p class="muted">Belum ada data bulan ini.</p></div>
         <p class="muted small" id="home-flow-summary"></p>
         <p class="muted small" id="home-flow-note"></p>
+      </div>
+
+      <div class="card hidden stitch mx-4" id="home-cek-card">
+        <article class="liquid-glass-card rounded-xl p-4 flex flex-col gap-3">
+          <header class="panel-head flex items-center justify-between gap-2">
+            <h3 class="font-display text-title-lg text-light-on-surface">Perlu dicek</h3>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md" id="cek-count">0</span>
+          </header>
+          <p class="muted small" style="margin:0">Tagihan Berulang bermode "Konfirmasi dulu" yang sudah jatuh tempo. Catat hanya bila memang sudah dibayar.</p>
+          <div id="home-cek" class="flex flex-col divide-y divide-light-outline-variant"></div>
+        </article>
       </div>
 
       <div class="card hidden stitch mx-4" id="home-bills-card">
@@ -3126,8 +3137,14 @@
         <div class="goal-tube gd-tube"><div class="goal-tube-fill" id="gd-tube-fill" style="width:0%"></div></div>
         <p id="gd-amounts">—</p>
         <p class="muted small" id="gd-meta">—</p>
+        <p class="hidden" id="gd-status-wrap"><span class="goal-done-badge" id="gd-status">Aktif</span></p>
       </div>
       <button class="btn primary" type="button" id="gd-deposit-btn">Setor ke Target</button>
+      <div class="row-btns" id="gd-close-row">
+        <button class="btn primary" type="button" id="gd-use-btn">Pakai dana</button>
+        <button class="btn ghost" type="button" id="gd-cancel-btn">Batalkan target</button>
+      </div>
+      <p class="muted small">Pakai dana: catat pengeluaran dari dana yang terkumpul dan tutup target ini — dananya berhenti disisihkan. Batalkan target: tutup tanpa pengeluaran, dana kembali bebas dipakai.</p>
       <div class="card">
         <h3>Riwayat Setoran</h3>
         <div id="goal-deposits"><p class="muted">Belum ada setoran.</p></div>
@@ -3705,6 +3722,13 @@
             <button type="button" class="cat-chip" data-freq="yearly">Tahunan</button>
           </div>
           <label id="rec-dom-wrap">Tanggal dalam bulan (1–28) <input type="number" name="day_of_month" min="1" max="28" value="1"></label>
+          <label>Mode pencatatan
+            <select name="mode" id="rec-mode">
+              <option value="auto" selected>Otomatis — catat sendiri saat jatuh tempo</option>
+              <option value="confirm">Konfirmasi dulu — masuk "Perlu dicek" di Beranda</option>
+            </select>
+          </label>
+          <p class="muted small">Mode Konfirmasi dulu cocok untuk tagihan yang belum tentu dibayar atau nominalnya berubah-ubah: tidak ada transaksi yang dibuat sebelum Anda menyetujuinya.</p>
           <label class="rec-native">Ingatkan sebelum (hari) <input type="number" name="remind_days_before" min="0" max="30" value="3"></label>
           <div class="rec-remind-row"><span>Ingatkan sebelum</span><span class="stepper"><button type="button" id="rec-remind-min" aria-label="Kurangi">−</button><strong id="rec-remind-val">3 hari</strong><button type="button" id="rec-remind-plus" aria-label="Tambah">+</button></span></div>
           <p class="error hidden"></p>
@@ -4504,7 +4528,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v106</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v107</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4650,6 +4674,15 @@
         <h3>Data akun</h3>
         <label>Nama <input type="text" name="name" required maxlength="255" autocomplete="name" placeholder="Nama lengkap Anda"></label>
         <label>Email <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+        <label>Kata sandi saat ini <span class="pw-wrap"><input type="password" name="current_password" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
+          <span class="muted small">Wajib diisi dengan benar bila email diubah. Email baru berlaku setelah tautan konfirmasi di email baru diklik.</span></label>
+        <div id="profile-pending-box" class="hidden">
+          <p><strong>Menunggu verifikasi:</strong> <span id="profile-pending-email"></span></p>
+          <div class="row-btns">
+            <button class="btn ghost" type="button" id="profile-pending-resend">Kirim ulang</button>
+            <button class="btn ghost" type="button" id="profile-pending-cancel">Batalkan</button>
+          </div>
+        </div>
         <p class="error hidden"></p>
         <p class="success hidden"></p>
         <button class="btn primary" type="submit">Simpan perubahan</button>
@@ -4742,6 +4775,26 @@
     </div>
   </div>
 
+  <!-- Panel Pakai Dana Target (FR-GOAL-04) -->
+  <div id="goal-use-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Pakai dana target">
+      <div class="sheet-head">
+        <h3 id="goal-use-title">Pakai dana target</h3>
+        <button class="sheet-x" type="button" id="goal-use-close" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-goal-use">
+        <label>Nominal dipakai (Rp) <input type="text" name="amount" required inputmode="numeric" placeholder="500.000"></label>
+        <label>Dompet sumber <select name="wallet_id" id="goal-use-wallet"></select></label>
+        <label>Kategori pengeluaran <select name="category_id" id="goal-use-category"></select></label>
+        <label>Tanggal <input type="date" name="date" required></label>
+        <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="misal: Beli laptop"></label>
+        <p class="muted small">Pengeluaran ini tercatat sungguhan di dompet dan laporan, lalu target ditutup sebagai Selesai — sisa dana target berhenti disisihkan dari saldo tersedia.</p>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Catat &amp; tutup target</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Panel Semua Fitur -->
   <div id="sheet-overlay" class="sheet-overlay hidden">
     <div class="sheet" role="dialog" aria-label="Semua fitur">
@@ -4767,15 +4820,40 @@
   </div>
 
   <!-- Sheet Foto Profil -->
-  <div id="avatar-sheet" class="sheet-overlay hidden">
-    <div class="sheet avatar-sheet" role="dialog" aria-label="Foto profil">
+  <!-- Panel Edit Profil terpadu (revisi 9 Des 2026): foto + nama +
+       email dalam SATU panel. HP: geser dari bawah; web: geser dari
+       samping kanan. Panel foto lama dilebur ke sini. -->
+  <div id="profile-panel-overlay" class="sheet-overlay hidden">
+    <div class="sheet profile-panel" role="dialog" aria-label="Edit profil">
       <div class="sheet-head">
-        <h3>Foto profil</h3>
-        <button class="sheet-x" type="button" id="avatar-sheet-close" aria-label="Tutup">✕</button>
+        <h3>Edit profil</h3>
+        <button class="sheet-x" type="button" id="profile-panel-close" aria-label="Tutup">✕</button>
       </div>
-      <button class="btn primary" type="button" id="avatar-act-change">Upload foto</button>
-      <button class="btn danger hidden" type="button" id="avatar-act-delete">Hapus foto</button>
-      <button class="btn ghost" type="button" id="avatar-sheet-cancel">Batal</button>
+      <div class="pp-photo">
+        <div class="avatar big" id="pp-avatar">?</div>
+        <div class="row-btns">
+          <button class="btn primary" type="button" id="pp-act-change">Ganti foto</button>
+          <button class="btn danger hidden" type="button" id="pp-act-delete">Hapus foto</button>
+        </div>
+        <p class="error hidden" id="pp-avatar-error"></p>
+      </div>
+      <form id="form-profile-panel">
+        <label>Nama <input type="text" name="name" required maxlength="255" autocomplete="name"></label>
+        <label>Email <input type="email" name="email" required autocomplete="email"></label>
+        <div id="pp-pending" class="pp-pending hidden">
+          <p><strong>Menunggu verifikasi:</strong> <span id="pp-pending-email"></span><br>
+          <span class="muted small">Tautan konfirmasi sudah dikirim ke alamat baru itu. Email lama tetap berlaku sampai tautan diklik.</span></p>
+          <div class="row-btns">
+            <button class="btn ghost" type="button" id="pp-pending-resend">Kirim ulang</button>
+            <button class="btn ghost" type="button" id="pp-pending-cancel">Batalkan</button>
+          </div>
+        </div>
+        <label id="pp-pw-wrap" class="hidden">Kata sandi saat ini <span class="pw-wrap"><input type="password" name="current_password" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
+          <span class="muted small">Wajib diisi dengan benar bila email diubah.</span></label>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Simpan</button>
+        <button class="btn ghost" type="button" id="profile-panel-cancel">Batal</button>
+      </form>
     </div>
   </div>
 
@@ -4950,6 +5028,7 @@
         <button type="button" data-pin="cancel">✕</button><button type="button" data-pin="0">0</button><button type="button" data-pin="back">⌫</button>
       </div>
       <button class="btn primary pin-fp-btn hidden" type="button" id="pin-fp-btn"><span class="material-symbols-outlined">fingerprint</span> Buka dengan sidik jari</button>
+      <button class="link-btn hidden" type="button" id="pin-forgot">Lupa PIN?</button>
       <button class="link-btn hidden" type="button" id="pin-logout">Keluar dari akun</button>
     </div>
   </div>
@@ -4957,6 +5036,7 @@
   <div id="toast" class="toast hidden">
     <span id="toast-msg"></span>
     <button id="toast-action" class="toast-action hidden" type="button">Urungkan</button>
+    <button id="toast-action2" class="toast-action hidden" type="button"></button>
   </div>
 
   <!-- Panel melayang desktop (Stage 15) -->
@@ -5117,6 +5197,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=106"></script>
+<script src="/app/app.js?v=107"></script>
 </body>
 </html>

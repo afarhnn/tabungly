@@ -15,6 +15,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'pending_email',
         'password',
         'avatar',
     ];
@@ -93,6 +94,11 @@ class User extends Authenticatable
     public function recurringTransactions(): HasMany
     {
         return $this->hasMany(RecurringTransaction::class);
+    }
+
+    public function recurringPendings(): HasMany
+    {
+        return $this->hasMany(RecurringPending::class);
     }
 
     public function savingsGoals(): HasMany

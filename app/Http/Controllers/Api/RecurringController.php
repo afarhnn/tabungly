@@ -88,6 +88,7 @@ class RecurringController extends Controller
             'next_run' => [$sometimes, 'date'],
             'remind_days_before' => ['sometimes', 'integer', 'min:0', 'max:30'],
             'is_active' => ['sometimes', 'boolean'],
+            'mode' => ['sometimes', Rule::in(['auto', 'confirm'])],
         ]);
 
         // Dompet/kategori harus milik pengguna (kategori global ber-user_id null juga sah).

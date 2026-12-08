@@ -67,6 +67,12 @@ class GoalController extends Controller
     {
         $goal = $this->owned($request, $id);
 
+        // Target yang sudah ditutup (selesai/dibatalkan) tidak menerima
+        // setoran lagi — dananya sudah dilepas dari dana tersisih.
+        if ($goal->status !== 'aktif') {
+            return response()->json(['message' => 'Target ini sudah ditutup dan tidak bisa disetor lagi.'], 422);
+        }
+
         $data = $request->validate([
             'amount' => ['required', 'integer', 'min:1'],
             'date' => ['sometimes', 'date'],
@@ -96,6 +102,83 @@ class GoalController extends Controller
         $deposit->restore();
 
         return response()->json($goal->fresh()->load('deposits'));
+    }
+
+    /**
+     * Pakai dana target (FR-GOAL-04): buat SATU transaksi pengeluaran
+     * sungguhan dari dompet yang dipilih, lalu tutup target sebagai
+     * selesai. Pengeluaran menggerakkan saldo dan masuk laporan;
+     * status selesai melepaskan seluruh setoran dari dana_target —
+     * jadi uangnya tidak terpotong dua kali.
+     */
+    public function useFunds(Request $request, int $id): JsonResponse
+    {
+        $goal = $this->owned($request, $id);
+
+        if ($goal->status !== 'aktif') {
+            return response()->json(['message' => 'Target ini sudah ditutup.'], 422);
+        }
+        if ($goal->saved <= 0) {
+            return response()->json(['message' => 'Belum ada dana terkumpul di target ini.'], 422);
+        }
+
+        $user = $request->user();
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+            'wallet_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('wallets', 'id')->where('user_id', $user->id)],
+            'category_id' => ['required', 'integer'],
+            'date' => ['sometimes', 'date'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $category = \App\Models\Category::where('id', $data['category_id'])
+            ->where('type', 'expense')
+            ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user->id))
+            ->first();
+        if (! $category) {
+            return response()->json(['message' => 'Kategori pengeluaran tidak ditemukan.'], 422);
+        }
+
+        $transaction = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $goal, $data, $category) {
+            $tx = $user->transactions()->create([
+                'wallet_id' => $data['wallet_id'],
+                'category_id' => $category->id,
+                'type' => 'expense',
+                'amount' => $data['amount'],
+                'date' => $data['date'] ?? now()->toDateString(),
+                'note' => $data['note'] ?? ('Pakai dana target: ' . $goal->name),
+            ]);
+            $goal->update([
+                'status' => 'selesai',
+                'selesai_pada' => now(),
+                'used_transaction_id' => $tx->id,
+            ]);
+
+            return $tx;
+        });
+
+        return response()->json([
+            'goal' => $goal->fresh()->load('deposits'),
+            'transaction' => $transaction->load(['wallet:id,name', 'category:id,name,type']),
+        ], 201);
+    }
+
+    /**
+     * Batalkan target (FR-GOAL-04): tutup tanpa transaksi apa pun.
+     * Dana tersisih terlepas kembali ke saldo tersedia karena
+     * dana_target hanya menjumlah target berstatus aktif.
+     */
+    public function cancel(Request $request, int $id): JsonResponse
+    {
+        $goal = $this->owned($request, $id);
+
+        if ($goal->status !== 'aktif') {
+            return response()->json(['message' => 'Target ini sudah ditutup.'], 422);
+        }
+
+        $goal->update(['status' => 'dibatalkan', 'selesai_pada' => now()]);
+
+        return response()->json(['goal' => $goal->fresh()->load('deposits')]);
     }
 
     private function owned(Request $request, int $id): SavingsGoal

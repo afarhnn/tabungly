@@ -13,7 +13,7 @@ class RecurringTransaction extends Model
 
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type', 'amount', 'note',
-        'frequency', 'day_of_month', 'next_run', 'remind_days_before', 'is_active',
+        'frequency', 'day_of_month', 'next_run', 'remind_days_before', 'is_active', 'mode',
     ];
 
     protected function casts(): array
@@ -40,6 +40,11 @@ class RecurringTransaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function pendings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RecurringPending::class);
     }
 
     /** Tanggal jalan berikutnya setelah $from, mengikuti pola berulangnya. */

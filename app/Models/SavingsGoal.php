@@ -11,7 +11,7 @@ class SavingsGoal extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['user_id', 'name', 'target_amount', 'deadline'];
+    protected $fillable = ['user_id', 'name', 'target_amount', 'deadline', 'status', 'selesai_pada', 'used_transaction_id'];
 
     protected $appends = ['saved', 'percent'];
 
@@ -20,6 +20,7 @@ class SavingsGoal extends Model
         return [
             'target_amount' => 'integer',
             'deadline' => 'date:Y-m-d',
+            'selesai_pada' => 'datetime',
         ];
     }
 

@@ -2313,3 +2313,26 @@
 @media (min-width: 1024px) {
   .view-back[data-nav="home"] { display: none; }
 }
+
+/* ================================================================
+   v107 — REVISI ALUR TAHAP 1–3 (perintah Sir 9 Des 2026)
+   - Panel Edit Profil terpadu: HP geser dari bawah (gaya .sheet
+     biasa); web panel geser dari SAMPING kanan layar penuh.
+   - Target tutup (selesai/dibatalkan) tampil redup.
+   - Baris "Perlu dicek" Beranda.
+   ================================================================ */
+.pp-photo { display: flex; flex-direction: column; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+.pp-photo .avatar.big { width: 84px; height: 84px; font-size: 30px; border-radius: 50%; }
+.pp-pending { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: .7rem .8rem; margin: .5rem 0; }
+.goal-closed { opacity: .55; }
+.cek-row { padding: .55rem 0; }
+.cek-confirm label { display: block; margin-top: .5rem; }
+@media (min-width: 1024px) {
+  #profile-panel-overlay { justify-content: flex-end; align-items: stretch; }
+  #profile-panel-overlay .profile-panel {
+    width: min(430px, 94vw); height: 100%; max-height: none;
+    border-radius: 26px 0 0 26px;
+    animation: ppSideIn .28s cubic-bezier(.22,.8,.32,1) both;
+  }
+}
+@keyframes ppSideIn { from { transform: translateX(48px); opacity: .4; } to { transform: none; opacity: 1; } }

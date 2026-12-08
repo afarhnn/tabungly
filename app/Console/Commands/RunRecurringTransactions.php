@@ -51,16 +51,38 @@ class RunRecurringTransactions extends Command
                     // transaksi yatim yang akan dibuat ulang esoknya.
                     \Illuminate\Support\Facades\DB::transaction(function () use ($item, $today, $categoryId, &$made) {
                         while ($item->next_run->startOfDay()->lte($today)) {
-                            Transaction::create([
-                                'user_id' => $item->user_id,
-                                'wallet_id' => $item->wallet_id,
-                                'category_id' => $categoryId,
-                                'type' => $item->type,
-                                'amount' => $item->amount,
-                                'note' => $item->note,
-                                'date' => $item->next_run->toDateString(),
-                            ]);
-                            $made++;
+                            if ($item->mode === 'confirm') {
+                                // Mode konfirmasi (FR-REC-04): JANGAN buat
+                                // transaksi — buat catatan "perlu dicek"
+                                // untuk kejadian ini, lalu jadwal maju
+                                // seperti biasa.
+                                \App\Models\RecurringPending::firstOrCreate(
+                                    [
+                                        'recurring_transaction_id' => $item->id,
+                                        'due_date' => $item->next_run->toDateString(),
+                                    ],
+                                    [
+                                        'user_id' => $item->user_id,
+                                        'type' => $item->type,
+                                        'amount' => $item->amount,
+                                        'note' => $item->note,
+                                        'category_id' => $categoryId,
+                                        'wallet_id' => $item->wallet_id,
+                                        'status' => 'pending',
+                                    ]
+                                );
+                            } else {
+                                Transaction::create([
+                                    'user_id' => $item->user_id,
+                                    'wallet_id' => $item->wallet_id,
+                                    'category_id' => $categoryId,
+                                    'type' => $item->type,
+                                    'amount' => $item->amount,
+                                    'note' => $item->note,
+                                    'date' => $item->next_run->toDateString(),
+                                ]);
+                                $made++;
+                            }
                             $item->next_run = $item->advanceFrom($item->next_run);
                         }
                         $item->save();

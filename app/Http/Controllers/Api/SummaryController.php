@@ -114,6 +114,26 @@ class SummaryController extends Controller
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
         $totalOut = (int) (clone $base)->where('type', 'expense')->sum('amount');
 
+        // Arus utang bersih (T3): uang yang sedang berada di tangan
+        // orang lain periode ini mengurangi sisa aman — meminjamkan
+        // Rp300rb membuat jatah harian turun, walau arus utang tetap
+        // di LUAR total pemasukan/pengeluaran laporan. Yang dihitung:
+        // semua transaksi bertanda debt_id bertipe expense (pokok
+        // piutang keluar + pembayaran utang saya) dikurangi pembayaran
+        // piutang yang masuk kembali. Pokok "utang saya" (income)
+        // tidak ikut — meminjam tidak membuat sisa terasa lebih aman.
+        $debtExpense = (int) $user->transactions()->whereBetween('date', [$from, $to])
+            ->whereNotNull('debt_id')->where('type', 'expense')->sum('amount');
+        $piutangPaymentTxIds = \App\Models\DebtPayment::query()
+            ->join('debts', 'debts.id', '=', 'debt_payments.debt_id')
+            ->where('debts.user_id', $user->id)
+            ->where('debts.direction', 'piutang')
+            ->whereNotNull('debt_payments.transaction_id')
+            ->pluck('debt_payments.transaction_id');
+        $piutangPaidBack = (int) $user->transactions()->whereBetween('date', [$from, $to])
+            ->where('type', 'income')->whereIn('id', $piutangPaymentTxIds)->sum('amount');
+        $arusUtangNet = max(0, $debtExpense - $piutangPaidBack);
+
         $perCategory = (clone $base)
             ->where('transactions.type', 'expense')
             ->join('categories', 'categories.id', '=', 'transactions.category_id')
@@ -126,7 +146,8 @@ class SummaryController extends Controller
         return [
             'total_masuk' => $totalIn,
             'total_keluar' => $totalOut,
-            'sisa' => $totalIn - $totalOut,
+            'sisa' => $totalIn - $totalOut - $arusUtangNet,
+            'arus_utang_net' => $arusUtangNet,
             'periode' => ['dari' => $from, 'sampai' => $to],
             'dompet' => $user->wallets()->orderBy('id')->get(['id', 'name', 'type', 'initial_balance']),
             'pengeluaran_per_kategori' => $perCategory,
@@ -134,10 +155,12 @@ class SummaryController extends Controller
             // hari ini sampai akhir periode — dipakai untuk Sisa aman
             // per hari yang jujur (bukan hanya yang sudah keluar).
             'berulang_mendatang' => $this->upcomingRecurringExpense($request, $from, $to),
-            // Total dana yang sudah disisihkan ke semua target aktif:
-            // saldo dompet dikurangi angka ini = saldo yang benar-benar
-            // bebas dipakai ("saldo tersedia").
+            // Total dana yang sudah disisihkan ke target yang MASIH
+            // aktif: saldo dompet dikurangi angka ini = saldo yang
+            // benar-benar bebas dipakai ("saldo tersedia"). Target
+            // selesai/dibatalkan sudah melepaskan dananya (FR-GOAL-04).
             'dana_target' => (int) $user->savingsGoals()
+                ->where('status', 'aktif')
                 ->withSum('deposits as saved_total', 'amount')
                 ->get()
                 ->sum('saved_total'),

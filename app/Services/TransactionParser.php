@@ -67,8 +67,17 @@ class TransactionParser
 
         [$category, $source, $keyword] = $this->detectCategory($user, $lower, $type);
 
+        // Rumus skor keyakinan (PRD FR-TX-05, revisi 9 Des 2026):
+        // dasar 0,5; kata kunci PRIBADI pengguna +0,35 — kamus pribadi
+        // didahulukan dari kamus bawaan (lihat detectCategory), jadi
+        // kecocokan pribadi tidak pernah diturunkan oleh konflik kata
+        // bawaan; 0,5 + 0,35 = 0,85 sudah melewati ambang simpan 0,8
+        // untuk koreksi yang dipelajari dari pengguna sendiri.
+        // Kategori bawaan tunggal +0,30 (ambigu +0,05); jatuh ke
+        // "Lainnya" −0,25; kata arah +0,10; satuan nominal +0,05;
+        // hasil dibatasi 0,30–0,95.
         $confidence = 0.5;
-        if ($source === 'user_keyword') $confidence += 0.25;
+        if ($source === 'user_keyword') $confidence += 0.35;
         elseif ($source === 'builtin') {
             // Kata kunci bawaan yang cocok persis = kategori pasti, kecuali
             // bila dua kategori bawaan berbeda sama-sama cocok (ambigu).
