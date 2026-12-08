@@ -2270,3 +2270,34 @@
   .auth-web main input { padding-top: .5rem !important; padding-bottom: .5rem !important; }
   .auth-web section .backdrop-blur-md { padding: 1rem !important; gap: .8rem !important; }
 }
+
+/* ================================================================
+   v105 — FONT IKON DI-HOST SENDIRI (perintah Sir 9 Des 2026)
+   Ikon Material Symbols dulu dimuat dari Google Fonts; jalur itu
+   gagal/flaky di sebagian browser/jaringan sehingga kata ligatur
+   tampil sebagai teks terpotong ("ho", "ac", "dc"). Kini font-nya
+   berkas lokal /app/fonts/ dan kelas ligaturnya ditetapkan di sini
+   (aturan lama di styles.css hanya mengatur ukuran 1em, tidak
+   pernah menetapkan font-family).
+   ================================================================ */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('/app/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
