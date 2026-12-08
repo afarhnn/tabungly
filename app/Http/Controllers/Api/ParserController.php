@@ -37,7 +37,23 @@ class ParserController extends Controller
         $data = $request->validate([
             'text' => ['required', 'string', 'max:255'],
             'wallet_id' => ['sometimes', 'integer'],
+            'client_ref' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
+
+        // Idempotensi: client_ref yang sama = niat yang sama. Bila
+        // transaksi untuk ref ini sudah ada (pengiriman sebelumnya
+        // sebenarnya berhasil), kembalikan yang itu.
+        if (! empty($data['client_ref'])) {
+            $existing = $request->user()->transactions()
+                ->where('client_ref', $data['client_ref'])
+                ->first();
+            if ($existing) {
+                return response()->json([
+                    'saved' => true,
+                    'transaction' => $existing->load(['wallet:id,name', 'category:id,name,type']),
+                ]);
+            }
+        }
 
         $draft = $this->parser->parse($request->user(), $data['text']);
 
@@ -68,6 +84,7 @@ class ParserController extends Controller
             'date' => now()->toDateString(),
             'note' => $draft['text'],
             'raw_text' => $draft['text'],
+            'client_ref' => $data['client_ref'] ?? null,
         ]);
 
         return response()->json([

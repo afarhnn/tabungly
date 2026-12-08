@@ -52,7 +52,10 @@ class WalletController extends Controller
     {
         $wallet = $this->ownedWallet($request, $id);
 
-        if ($wallet->transactions()->exists()) {
+        // Transaksi terhapus-lunak ikut dihitung: dompet tidak boleh
+        // hilang selagi masih ada transaksi yang bisa dipulihkan
+        // (Urungkan), karena pemulihan akan menunjuk dompet hantu.
+        if ($wallet->transactions()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Dompet yang sudah memiliki transaksi tidak dapat dihapus. Riwayat keuangan harus tetap utuh.',
             ], 422);

@@ -50,7 +50,10 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Token kedaluwarsa 90 hari sejak dibuat (menit): perangkat yang
+    // hilang/ditinggalkan tidak memberi akses selamanya. Pengguna
+    // aktif cukup masuk ulang setelah 90 hari.
+    'expiration' => 60 * 24 * 90,
 
     /*
     |--------------------------------------------------------------------------

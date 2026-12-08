@@ -113,6 +113,66 @@ async function api(path, options = {}) {
   return data;
 }
 
+/* Kunci idempotensi pencatatan: satu niat mencatat membawa satu
+   client_ref. Pengiriman ulang (sinyal putus, tombol tertekan dua
+   kali) dikenali server sebagai niat yang sama, bukan catatan baru. */
+const newClientRef = () => (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'ref-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+const isNetworkError = (err) => !navigator.onLine || err instanceof TypeError;
+
+/* Antrean offline Catat Cepat: tanpa sinyal, teks tetap tertangkap
+   di perangkat dan dikirim saat koneksi kembali. Yang keyakinan
+   parsernya rendah tidak disimpan diam-diam — ditampilkan kembali
+   sebagai draf untuk dicek pengguna, seperti alur normal. */
+const OFFLINE_QUEUE_KEY = 'tabungly_offline_queue';
+const offlineQueue = () => {
+  try { const q = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); return Array.isArray(q) ? q : []; }
+  catch { return []; }
+};
+const saveOfflineQueue = (q) => { try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch { /* abaikan */ } };
+function queueOfflineText(text) {
+  const q = offlineQueue();
+  q.push({ text, ref: newClientRef(), at: Date.now() });
+  saveOfflineQueue(q);
+}
+let flushingOffline = false;
+async function flushOfflineQueue() {
+  if (flushingOffline || !navigator.onLine || !state.user) return;
+  const q = offlineQueue();
+  if (!q.length) return;
+  flushingOffline = true;
+  try {
+    let saved = 0;
+    const rest = [];
+    for (const item of q) {
+      try {
+        const res = await api('/transactions/quick', { method: 'POST', body: { text: item.text, client_ref: item.ref } });
+        if (res.saved) { saved++; continue; }
+        if (res.draft && state.view === 'home') {
+          // Perlu dicek pengguna: tampilkan sebagai draf catat cepat.
+          const input = $('#quick-text');
+          if (input) input.value = item.text;
+          renderQuickDraft(res.draft, $('#quick-draft'), input, {
+            ref: item.ref,
+            onSaved: () => saveOfflineQueue(offlineQueue().filter(x => x.ref !== item.ref)),
+          });
+          continue;
+        }
+        rest.push(item);
+      } catch { rest.push(item); }
+    }
+    saveOfflineQueue(rest);
+    if (saved) {
+      toast(saved + ' catatan offline tersimpan.');
+      await loadWallets();
+      if (state.view === 'home') loadHome();
+      if (state.view === 'tx') loadTx();
+    }
+  } finally { flushingOffline = false; }
+}
+window.addEventListener('online', () => { flushOfflineQueue(); });
+
 function formError(form, msg) {
   const el = $('.error', form);
   if (!el) return;
@@ -638,6 +698,9 @@ if (sideSearch) sideSearch.addEventListener('keydown', (e) => {
 /* ================= Data dasar ================= */
 async function loadWallets() {
   state.wallets = asArr(await api('/wallets'));
+  if (state.danaTarget == null) {
+    try { const s = await api('/summary?month=' + monthNow()); state.danaTarget = Number(s.dana_target) || 0; } catch { state.danaTarget = 0; }
+  }
   const sel = $('#tx-filter-wallet');
   sel.innerHTML = '<option value="">Semua dompet</option>' +
     state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
@@ -768,6 +831,7 @@ function paintSisaHero(sum) {
   const perdayEl = $('#sisa-perday');
   const barFill = $('#sisa-bar-fill');
   const keluar = Number(sum.total_keluar) || 0;
+  const upcoming = Number(sum.berulang_mendatang) || 0; // Berulang yang masih akan jatuh tempo periode ini
   const masuk = Number(sum.total_masuk) || 0;
   const income = Number(state.prefs?.monthly_income) || 0;
   const cycleDay = Math.min(28, Math.max(1, Number(state.prefs?.cycle_day) || 1));
@@ -779,35 +843,35 @@ function paintSisaHero(sum) {
     daysLeft = Math.max(1, Math.round((end - today) / 86400000) + 1);
   }
   if (income > 0) {
-    const ratio = keluar / income;
-    const perDay = Math.floor((income - keluar) / daysLeft);
+    const ratio = (keluar + upcoming) / income;
+    const perDay = Math.floor((income - keluar - upcoming) / daysLeft);
     state.lastPerDay = perDay;
     setBar(ratio >= 1 ? 'bg-light-expense' : ratio < 0.75 ? 'bg-light-income' : 'bg-light-primary', ratio * 100);
     if (ratio >= 1) {
       chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('error', 'Lewat batas');
-      perdayEl.textContent = 'Pengeluaran sudah melebihi batas bulanan';
+      perdayEl.textContent = keluar >= income ? 'Pengeluaran sudah melebihi batas bulanan' : 'Batas bulanan terlampaui setelah Berulang mendatang';
     } else {
       const aman = ratio < 0.75;
       chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('check_circle', 'Aman');
       if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
-      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari` + periodeText(sum);
+      perdayEl.textContent = `≈ ${fmtRp(Math.max(0, perDay))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
     }
     paintSisaUsed(sum);
     return;
   }
   setBar(sisa <= 0 ? 'bg-light-expense' : 'bg-light-income', masuk > 0 ? (keluar / masuk) * 100 : 0);
-  if (sisa <= 0) {
+  if (sisa - upcoming <= 0) {
     chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-expense-container text-light-on-expense-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('error', 'Lewat batas');
-    perdayEl.textContent = 'Pengeluaran sudah melebihi pemasukan bulan ini';
+    perdayEl.textContent = sisa <= 0 ? 'Pengeluaran sudah melebihi pemasukan bulan ini' : 'Sisa habis setelah Berulang mendatang bulan ini';
     state.lastPerDay = null;
     paintSisaUsed(sum);
     return;
   }
-  const perDay = Math.floor(sisa / daysLeft);
+  const perDay = Math.floor((sisa - upcoming) / daysLeft);
   state.lastPerDay = perDay;
   const aman = perDay >= 50000;
   chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-income-container text-light-on-income-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
@@ -815,7 +879,7 @@ function paintSisaHero(sum) {
   if (!aman) { chip.className = 'status-chip px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md inline-flex items-center gap-1 shrink-0';
       setChip('warning', 'Tipis'); }
   if (!aman) setBar('bg-light-primary', masuk > 0 ? (keluar / masuk) * 100 : 0);
-  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari` + periodeText(sum);
+  perdayEl.textContent = `≈ ${fmtRp(perDay)} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
   paintSisaUsed(sum);
 }
 
@@ -837,6 +901,7 @@ function paintSisaUsed(sum) {
 }
 
 async function loadHome() {
+  flushOfflineQueue(); // kirim catatan yang tertangkap saat offline (bila ada)
   let sumCache = null, recentCache = [];
   const month = monthNow();
   const now = new Date();
@@ -860,6 +925,7 @@ async function loadHome() {
     const sum = await api('/summary?month=' + month);
     sumCache = sum;
     state.periode = sum.periode || null;
+    state.danaTarget = Number(sum.dana_target) || 0;
     paintSisaHero(sum);
     const cats = sum.pengeluaran_per_kategori || [];
     const catsCard = $('#home-cats-card');
@@ -1616,6 +1682,7 @@ function resetTxForm() {
   const form = $('#form-tx');
   form.reset();
   form.id.value = '';
+  state.txRef = newClientRef(); // niat mencatat baru = kunci idempotensi baru
   form.date.value = new Date().toISOString().slice(0, 10);
   $('#tx-form-title').textContent = 'Catat Transaksi';
   $('#tx-delete').classList.add('hidden');
@@ -1681,10 +1748,12 @@ $('#form-tx').addEventListener('submit', async (e) => {
     note: form.note.value || null,
   };
   if (!payload.amount) { formError(form, 'Nominal harus lebih dari 0.'); return; }
+  if (!form.id.value) payload.client_ref = state.txRef || (state.txRef = newClientRef());
   setBusy(form, true, 'Menyimpan…');
   try {
     if (form.id.value) await api('/transactions/' + form.id.value, { method: 'PUT', body: payload });
     else await api('/transactions', { method: 'POST', body: payload });
+    state.txRef = null;
     state.editingTx = null;
     await loadWallets();
     showApp('home');
@@ -1733,6 +1802,16 @@ async function fillWalletMonths() {
 function renderWallets() {
   const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
   $('#wallets-total').textContent = fmtRp(total);
+  const availEl = $('#wallets-available');
+  if (availEl) {
+    const dana = Number(state.danaTarget) || 0;
+    if (dana > 0) {
+      availEl.textContent = `Saldo tersedia ${fmtRp(total - dana)} — setelah menyisihkan dana target ${fmtRp(dana)}`;
+      availEl.classList.remove('hidden');
+    } else {
+      availEl.classList.add('hidden');
+    }
+  }
   $('#wallets-count-note').textContent = state.wallets.length
     ? `${state.wallets.length} dompet · dicatat manual` : 'Belum ada dompet';
   // Bilah komposisi saldo (desain web Stage 15)
@@ -2391,8 +2470,17 @@ $('#form-quick').addEventListener('submit', async (e) => {
   const text = $('#quick-text').value.trim();
   if (!text) return;
   formError(form, '');
-  setBusy(form, true, 'Mengurai…');
   const draftBox = $('#quick-draft');
+  // Tanpa sinyal: tangkap dulu di perangkat, urai & kirim saat online.
+  if (!navigator.onLine) {
+    queueOfflineText(text);
+    $('#quick-text').value = '';
+    draftBox.innerHTML = '';
+    draftBox.classList.add('hidden');
+    toast('Tidak ada sinyal — catatan disimpan di perangkat dan akan dikirim saat online.');
+    return;
+  }
+  setBusy(form, true, 'Mengurai…');
   draftBox.innerHTML = '<p class="muted"><span class="spinner"></span> Mengurai teks Anda…</p>';
   draftBox.classList.remove('hidden');
   try {
@@ -2401,13 +2489,20 @@ $('#form-quick').addEventListener('submit', async (e) => {
   } catch (err) {
     draftBox.innerHTML = '';
     draftBox.classList.add('hidden');
-    formError(form, err.message);
+    if (isNetworkError(err)) {
+      queueOfflineText(text);
+      $('#quick-text').value = '';
+      toast('Sinyal terputus — catatan disimpan di perangkat dan akan dikirim saat online.');
+    } else {
+      formError(form, err.message);
+    }
   }
   finally { setBusy(form, false); }
 });
 
-function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-text')) {
+function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-text'), opts = {}) {
   const cur = { ...draft };
+  const clientRef = opts.ref || newClientRef();
   const catName = () => (state.categories.find(c => c.id === cur.category_id) || {}).name || 'Lainnya';
   const walletName = () => (state.wallets.find(w => w.id === cur.wallet_id) || {}).name || cur.wallet_name || '—';
   const lowConf = Number(cur.confidence) < 0.8;
@@ -2463,8 +2558,10 @@ function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-te
           date: new Date().toISOString().slice(0, 10),
           note: cur.text,
           raw_text: cur.text,
+          client_ref: clientRef,
         },
       });
+      if (opts.onSaved) opts.onSaved();
       inputEl.value = '';
       box.innerHTML = '';
       box.classList.add('hidden');
@@ -2896,8 +2993,10 @@ async function fillProfileSummary() {
   if (vb) vb.classList.toggle('hidden', !state.user?.email_verified_at);
 }
 
+/* Untuk sekarang tombol Edit profil dipakai untuk mengedit foto
+   profil: membuka panel foto yang sama seperti mengetuk foto. */
 $('#profile-edit-btn')?.addEventListener('click', () => {
-  $('#form-profile')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  openAvatarSheet();
 });
 $('#profile-export-pdf')?.addEventListener('click', async () => {
   try { await downloadPdf(monthNow()); } catch (err) { toast(err.message); }
@@ -4067,8 +4166,17 @@ let debtDetail = null;
 async function loadDebts() {
   try {
     state.debts = asArr(await api('/debts'));
+    fillDebtWalletOptions();
     renderDebts();
   } catch (e) { toastError(e.message); }
+}
+function fillDebtWalletOptions() {
+  const sel = $('#debt-wallet');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Tidak ditautkan — saldo tidak bergerak</option>' +
+    (state.wallets || []).map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  sel.value = cur;
 }
 function debtDueChip(d) {
   if (!d.due_date || d.status === 'lunas') return '';
@@ -4117,6 +4225,8 @@ function resetDebtForm() {
   const f = $('#form-debt');
   f.reset();
   f.id.value = '';
+  const wsel = $('#debt-wallet');
+  if (wsel) { wsel.disabled = false; wsel.value = ''; }
   f.direction.value = 'piutang';
   $$('#debt-dir-seg [data-ddir]').forEach(x => x.classList.toggle('active', x.dataset.ddir === 'piutang'));
   $('#debt-dir-seg').classList.remove('hidden');
@@ -4146,6 +4256,7 @@ $('#form-debt').addEventListener('submit', async (e) => {
     due_date: f.due_date.value || null,
     note: f.note.value.trim() || null,
   };
+  if (!wasEdit) payload.wallet_id = f.wallet_id.value ? Number(f.wallet_id.value) : null;
   try {
     if (wasEdit) await api('/debts/' + f.id.value, { method: 'PUT', body: payload });
     else await api('/debts', { method: 'POST', body: payload });
@@ -4174,6 +4285,7 @@ function renderDebtDetail() {
   $('#dd-tube-fill').style.width = pct + '%';
   $('#dd-amounts').textContent = `Terbayar ${fmtRp(d.paid_amount)} dari total ${fmtRp(d.amount)} (${pct}%)`;
   const bits = ['Dicatat ' + fmtDate(String(d.created_at || '').slice(0, 10))];
+  if (d.wallet_id) { const w = (state.wallets || []).find(x => x.id === d.wallet_id); if (w) bits.push('Dompet ' + w.name); }
   if (d.due_date) bits.push('Jatuh tempo ' + fmtDate(d.due_date));
   if (d.status === 'lunas') bits.push('LUNAS');
   $('#dd-meta').textContent = bits.join(' · ');
@@ -4200,6 +4312,8 @@ $('#dd-edit')?.addEventListener('click', () => {
   $('#debt-dir-seg').classList.add('hidden');
   f.person_name.value = d.person_name;
   f.amount.value = fmtMoneyInput(d.amount);
+  const wsel = $('#debt-wallet');
+  if (wsel) { fillDebtWalletOptions(); wsel.value = d.wallet_id ? String(d.wallet_id) : ''; wsel.disabled = true; }
   f.due_date.value = d.due_date ? String(d.due_date).slice(0, 10) : '';
   f.note.value = d.note || '';
   $('#debt-form-title').textContent = 'Ubah catatan utang';
@@ -4388,8 +4502,8 @@ function paintPinStatus() {
   const on = pinEnabled();
   const st = $('#pin-status');
   if (st) st.textContent = on
-    ? 'Status: AKTIF di perangkat ini. Aplikasi akan meminta PIN setiap dibuka.'
-    : 'PIN tersimpan terenkripsi di perangkat ini saja. Saat aktif, aplikasi meminta PIN setiap dibuka.';
+    ? 'Status: AKTIF di perangkat ini. Aplikasi akan meminta PIN setiap dibuka. PIN adalah kunci layar perangkat — bukan pengganti kata sandi akun.'
+    : 'PIN adalah kunci layar perangkat ini saja (tersimpan sebagai hash di perangkat), bukan pengganti kata sandi akun. Pengaman akun tetap kata sandi + verifikasi 2 langkah.';
   const setBtn = $('#pin-set-btn');
   if (setBtn) setBtn.textContent = on ? 'Ubah PIN' : 'Buat PIN';
   $('#pin-disable-btn')?.classList.toggle('hidden', !on);
@@ -4430,6 +4544,25 @@ function paintPinDots() {
   const len = state.pinCtx ? state.pinCtx.buffer.length : 0;
   $$('#pin-dots span').forEach((d, i) => d.classList.toggle('on', i < len));
 }
+/* Kunci percobaan PIN: 5 kali salah → jeda 30 detik, berlipat
+   sampai maks. 5 menit. PIN 6 digit hanya layak sebagai kunci
+   layar bila tebakan dibatasi seperti ini. */
+const pinFailKey = () => 'ml_pin_fails_' + (state.user ? state.user.id : 'anon');
+function pinLockRemaining() {
+  try {
+    const f = JSON.parse(localStorage.getItem(pinFailKey()) || '{}');
+    return Math.max(0, Math.ceil(((f.until || 0) - Date.now()) / 1000));
+  } catch { return 0; }
+}
+function notePinFail() {
+  let f = {};
+  try { f = JSON.parse(localStorage.getItem(pinFailKey()) || '{}'); } catch { /* abaikan */ }
+  f.count = (f.count || 0) + 1;
+  if (f.count >= 5) f.until = Date.now() + Math.min(300, 30 * Math.pow(2, f.count - 5)) * 1000;
+  try { localStorage.setItem(pinFailKey(), JSON.stringify(f)); } catch { /* abaikan */ }
+  return f.count >= 5 ? Math.ceil((f.until - Date.now()) / 1000) : 0;
+}
+function clearPinFails() { try { localStorage.removeItem(pinFailKey()); } catch { /* abaikan */ } }
 $('#pin-pad')?.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-pin]');
   if (!btn || !state.pinCtx) return;
@@ -4469,14 +4602,26 @@ $('#pin-pad')?.addEventListener('click', async (e) => {
     return;
   }
   // unlock & disable: verifikasi terhadap hash tersimpan
-  const ok = (await hashPin(pin)) === localStorage.getItem(pinKey());
-  if (!ok) {
+  const lockLeft = pinLockRemaining();
+  if (lockLeft > 0) {
     const err = $('#pin-error');
-    err.textContent = 'PIN salah, coba lagi.';
+    err.textContent = 'Terlalu banyak percobaan salah. Tunggu ' + lockLeft + ' detik.';
     err.classList.remove('hidden');
     paintPinDots();
     return;
   }
+  const ok = (await hashPin(pin)) === localStorage.getItem(pinKey());
+  if (!ok) {
+    const wait = notePinFail();
+    const err = $('#pin-error');
+    err.textContent = wait > 0
+      ? 'PIN salah. Terlalu banyak percobaan — tunggu ' + wait + ' detik.'
+      : 'PIN salah, coba lagi.';
+    err.classList.remove('hidden');
+    paintPinDots();
+    return;
+  }
+  clearPinFails();
   if (ctx.mode === 'unlock') {
     sessionStorage.setItem('ml_unlocked_' + state.user.id, '1');
     closePinPad();
@@ -5169,6 +5314,7 @@ let cmdkTimer;
 $('#cmdk-input')?.addEventListener('input', (e) => {
   clearTimeout(cmdkTimer);
   const text = e.target.value.trim();
+  state.cmdkRef = null; // teks berubah = niat baru
   const draftEl = $('#cmdk-draft');
   if (text.length < 3) { state.cmdkDraft = null; draftEl.classList.add('hidden'); return; }
   cmdkTimer = setTimeout(async () => {
@@ -5192,12 +5338,13 @@ $('#cmdk-input')?.addEventListener('keydown', async (e) => {
   const text = e.target.value.trim();
   if (!text) return;
   try {
-    const res = await api('/transactions/quick', { method: 'POST', body: { text } });
+    const res = await api('/transactions/quick', { method: 'POST', body: { text, client_ref: state.cmdkRef || (state.cmdkRef = newClientRef()) } });
     if (res.saved === false && res.draft) {
       closeCmdk();
       openTxFromDraft(res.draft);
       return;
     }
+    state.cmdkRef = null;
     const saved = res.transaction;
     closeCmdk();
     await loadWallets();
@@ -5462,9 +5609,10 @@ async function paintHomeWeb(sum, recent) {
     /* --- Kartu Sisa --- */
     const art = webQ('main > section article');
     const masuk = Number(sum.total_masuk) || 0, keluar = Number(sum.total_keluar) || 0, sisa = Number(sum.sisa) || 0;
+    const upcoming = Number(sum.berulang_mendatang) || 0;
     const income = Number(state.prefs?.monthly_income) || 0;
     const limit = income > 0 ? income : masuk;
-    const ratio = limit > 0 ? keluar / limit : 0;
+    const ratio = limit > 0 ? (keluar + upcoming) / limit : 0;
     const cycleDay = Math.min(28, Math.max(1, Number(state.prefs?.cycle_day) || 1));
     let daysLeft = 1;
     if (sum.periode?.sampai) {
@@ -5475,9 +5623,9 @@ async function paintHomeWeb(sum, recent) {
     const amount = art.querySelector('p.font-display');
     if (amount) amount.textContent = fmtRp(sisa);
     const perday = art.querySelector('p.font-body.text-body-md');
-    if (perday) perday.textContent = ratio >= 1 && income > 0
-      ? 'Pengeluaran sudah melebihi batas bulanan'
-      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar) / daysLeft)))} per hari` + periodeText(sum);
+    if (perday) perday.textContent = ratio >= 1 && limit > 0
+      ? (keluar >= limit ? 'Pengeluaran sudah melebihi batas bulanan' : 'Batas terlampaui setelah Berulang mendatang')
+      : `≈ ${fmtRp(Math.max(0, Math.floor((limit - keluar - upcoming) / daysLeft)))} per hari` + (upcoming > 0 ? ` · Berulang mendatang ${fmtRp(upcoming)} sudah dikurangkan` : '') + periodeText(sum);
     const chip = art.querySelector('span.inline-flex.rounded-full');
     if (chip) {
       const varian = ratio >= 1 ? ['bg-error-soft text-error', 'bg-error', 'Lewat batas']
@@ -6145,7 +6293,23 @@ async function renderWalletsWeb() {
   if (!root || !state.wallets.length) return;
   const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
   const totalEl = [...root.querySelectorAll('p')].find(p => /^Rp[\d.]/.test(p.textContent.trim()));
-  if (totalEl) totalEl.textContent = fmtRp(total);
+  if (totalEl) {
+    totalEl.textContent = fmtRp(total);
+    // Saldo tersedia: total dikurangi dana yang sudah disisihkan ke target.
+    const dana = Number(state.danaTarget) || 0;
+    let availEl = totalEl.parentElement.querySelector('[data-tersedia]');
+    if (dana > 0) {
+      if (!availEl) {
+        availEl = document.createElement('p');
+        availEl.dataset.tersedia = '1';
+        availEl.className = 'font-body text-body-sm text-on-surface-muted';
+        totalEl.after(availEl);
+      }
+      availEl.textContent = `Saldo tersedia ${fmtRp(total - dana)} — setelah dana target ${fmtRp(dana)}`;
+    } else if (availEl) {
+      availEl.remove();
+    }
+  }
   const sorted = [...state.wallets].sort((a, b) => Number(b.balance) - Number(a.balance));
   const bar = [...root.querySelectorAll('div')].find(d => d.querySelector(':scope > div[title]'));
   if (bar) {

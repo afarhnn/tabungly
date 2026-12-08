@@ -12,7 +12,7 @@ class Transaction extends Model
 
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type',
-        'amount', 'date', 'note', 'raw_text', 'transfer_group',
+        'amount', 'date', 'note', 'raw_text', 'transfer_group', 'debt_id', 'client_ref',
     ];
 
     protected function casts(): array
@@ -36,5 +36,10 @@ class Transaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function debt(): BelongsTo
+    {
+        return $this->belongsTo(Debt::class);
     }
 }

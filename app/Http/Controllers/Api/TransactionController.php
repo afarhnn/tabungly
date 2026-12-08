@@ -50,6 +50,19 @@ class TransactionController extends Controller
     {
         $data = $this->validatedTransaction($request);
 
+        // Idempotensi: pengiriman ulang dengan client_ref yang sama
+        // mengembalikan transaksi yang sudah ada, bukan ganda.
+        if (! empty($data['client_ref'])) {
+            $existing = $request->user()->transactions()
+                ->where('client_ref', $data['client_ref'])
+                ->first();
+            if ($existing) {
+                return response()->json(
+                    $existing->load(['wallet:id,name', 'category:id,name,type'])
+                );
+            }
+        }
+
         $transaction = $request->user()->transactions()->create($data);
 
         // Koreksi kategori dari teks bebas disimpan sebagai kamus pribadi,
@@ -71,6 +84,22 @@ class TransactionController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $transaction = $this->ownedTransaction($request, $id);
+
+        // Baris yang merupakan bagian dari pasangan/struktural tidak
+        // boleh diubah sepihak: mengubah satu kaki transfer membuat
+        // kedua saldo miring, dan transaksi utang diatur dari
+        // halaman Utang agar catatan & saldo tetap selaras.
+        if ($transaction->transfer_group) {
+            return response()->json([
+                'message' => 'Transaksi pindah saldo tidak dapat diubah. Hapus lalu buat ulang bila perlu.',
+            ], 422);
+        }
+        if ($transaction->debt_id) {
+            return response()->json([
+                'message' => 'Transaksi ini bagian dari catatan Utang & Piutang. Ubah dari halaman Utang.',
+            ], 422);
+        }
+
         $data = $this->validatedTransaction($request, partial: true);
 
         $transaction->update($data);
@@ -80,7 +109,23 @@ class TransactionController extends Controller
 
     public function destroy(Request $request, int $id): JsonResponse
     {
-        $this->ownedTransaction($request, $id)->delete();
+        $transaction = $this->ownedTransaction($request, $id);
+
+        if ($transaction->debt_id) {
+            return response()->json([
+                'message' => 'Transaksi ini bagian dari catatan Utang & Piutang. Hapus dari halaman Utang.',
+            ], 422);
+        }
+
+        // Pindah saldo selalu sepasang: hapus kedua kakinya sekaligus
+        // agar tidak ada dompet yang saldonya tertinggal sebelah.
+        if ($transaction->transfer_group) {
+            $request->user()->transactions()
+                ->where('transfer_group', $transaction->transfer_group)
+                ->delete();
+        } else {
+            $transaction->delete();
+        }
 
         return response()->json(['message' => 'Transaksi dihapus.']);
     }
@@ -90,7 +135,21 @@ class TransactionController extends Controller
         $transaction = Transaction::withTrashed()->find($id);
         abort_if(! $transaction, 404, 'Transaksi tidak ditemukan.');
         abort_if($transaction->user_id !== $request->user()->id, 403, 'Transaksi ini bukan milik Anda.');
-        $transaction->restore();
+
+        if ($transaction->debt_id) {
+            return response()->json([
+                'message' => 'Transaksi ini bagian dari catatan Utang & Piutang. Pulihkan dari halaman Utang.',
+            ], 422);
+        }
+
+        if ($transaction->transfer_group) {
+            Transaction::withTrashed()
+                ->where('user_id', $request->user()->id)
+                ->where('transfer_group', $transaction->transfer_group)
+                ->restore();
+        } else {
+            $transaction->restore();
+        }
 
         return response()->json(['message' => 'Transaksi dipulihkan.']);
     }
@@ -162,6 +221,7 @@ class TransactionController extends Controller
             'date' => [$req, 'date'],
             'note' => ['sometimes', 'nullable', 'string', 'max:255'],
             'raw_text' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'client_ref' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $user = $request->user();

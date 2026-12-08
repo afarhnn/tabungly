@@ -5,15 +5,20 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Debt;
+use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
  * Catatan utang & piutang per orang, dengan pembayaran parsial.
- * Pembayaran dapat ditautkan ke dompet: saat ditautkan, transaksi
- * sungguhan dibuat (pemasukan untuk piutang yang dibayar ke saya,
- * pengeluaran untuk utang yang saya bayar) pada kategori "Lainnya".
+ *
+ * Model transfer (revisi 8 Des 2026): pokok pinjaman dan pembayaran
+ * yang ditautkan ke dompet membuat transaksi sungguhan yang
+ * menggerakkan saldo, tetapi bertanda debt_id sehingga TIDAK
+ * dihitung sebagai pemasukan/pengeluaran pada laporan & AI —
+ * sama seperti pindah saldo (transfer_group).
  */
 class DebtController extends Controller
 {
@@ -37,9 +42,27 @@ class DebtController extends Controller
             'amount' => ['required', 'integer', 'min:1'],
             'note' => ['nullable', 'string', 'max:255'],
             'due_date' => ['nullable', 'date'],
+            'date' => ['sometimes', 'date'],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)],
         ]);
+        $date = $data['date'] ?? now()->toDateString();
+        unset($data['date']);
 
-        $debt = $request->user()->debts()->create($data);
+        $debt = DB::transaction(function () use ($request, $data, $date) {
+            $debt = $request->user()->debts()->create($data);
+
+            // Dompet dipilih: uang pokok benar-benar berpindah, jadi
+            // buat transaksi pokoknya (keluar untuk piutang yang saya
+            // pinjamkan, masuk untuk utang yang saya terima).
+            if (! empty($data['wallet_id'])) {
+                $tx = $this->makeDebtTransaction($request, $debt, (int) $data['wallet_id'], (int) $data['amount'], $date, null);
+                if ($tx) {
+                    $debt->update(['transaction_id' => $tx->id]);
+                }
+            }
+
+            return $debt;
+        });
 
         return response()->json($debt->load('payments'), 201);
     }
@@ -69,14 +92,39 @@ class DebtController extends Controller
             ], 422);
         }
 
-        $debt->update($data);
+        DB::transaction(function () use ($debt, $data) {
+            $debt->update($data);
+
+            // Nominal pokok berubah: transaksi pokok ikut diselaraskan.
+            if (isset($data['amount']) && $debt->transaction_id) {
+                Transaction::where('id', $debt->transaction_id)
+                    ->where('user_id', $debt->user_id)
+                    ->update(['amount' => (int) $data['amount']]);
+            }
+        });
 
         return response()->json($debt->loadSum('payments as paid_amount', 'amount'));
     }
 
     public function destroy(Request $request, int $id): JsonResponse
     {
-        $this->owned($request, $id)->delete();
+        $debt = $this->owned($request, $id);
+
+        DB::transaction(function () use ($request, $debt) {
+            // Transaksi pokok & pembayaran ikut dihapus-lunak agar
+            // saldo kembali seperti sebelum catatan ini ada; restore
+            // mengembalikan semuanya.
+            if ($debt->transaction_id) {
+                $request->user()->transactions()->find($debt->transaction_id)?->delete();
+            }
+            foreach ($debt->payments()->get() as $payment) {
+                if ($payment->transaction_id) {
+                    $request->user()->transactions()->find($payment->transaction_id)?->delete();
+                }
+                $payment->delete();
+            }
+            $debt->delete();
+        });
 
         return response()->json(['message' => 'Catatan utang dihapus.']);
     }
@@ -84,7 +132,19 @@ class DebtController extends Controller
     public function restore(Request $request, int $id): JsonResponse
     {
         $debt = $request->user()->debts()->withTrashed()->findOrFail($id);
-        $debt->restore();
+
+        DB::transaction(function () use ($request, $debt) {
+            $debt->restore();
+            if ($debt->transaction_id) {
+                $request->user()->transactions()->withTrashed()->find($debt->transaction_id)?->restore();
+            }
+            foreach ($debt->payments()->withTrashed()->get() as $payment) {
+                $payment->restore();
+                if ($payment->transaction_id) {
+                    $request->user()->transactions()->withTrashed()->find($payment->transaction_id)?->restore();
+                }
+            }
+        });
 
         return response()->json($debt->loadSum('payments as paid_amount', 'amount'));
     }
@@ -108,24 +168,14 @@ class DebtController extends Controller
         $data['date'] = $data['date'] ?? now()->toDateString();
         $data['user_id'] = $request->user()->id;
 
-        // Tautkan ke dompet: buat transaksi sungguhan yang searah.
+        // Tautkan ke dompet: buat transaksi sungguhan yang searah,
+        // bertanda debt_id agar tidak terbaca sebagai penghasilan/
+        // pengeluaran pada laporan.
         if (!empty($data['wallet_id'])) {
-            $isPiutang = $debt->direction === 'piutang';
-            $category = Category::where('type', $isPiutang ? 'income' : 'expense')
-                ->where('name', 'Lainnya')
-                ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $request->user()->id))
-                ->orderByDesc('user_id')
-                ->first();
-            $tx = $category ? $request->user()->transactions()->create([
-                'wallet_id' => $data['wallet_id'],
-                'category_id' => $category?->id,
-                'type' => $isPiutang ? 'income' : 'expense',
-                'amount' => $data['amount'],
-                'date' => $data['date'],
-                'note' => $data['note'] ?? ($isPiutang
-                    ? 'Pelunasan utang — ' . $debt->person_name
-                    : 'Bayar utang — ' . $debt->person_name),
-            ]) : null;
+            $tx = $this->makeDebtTransaction(
+                $request, $debt, (int) $data['wallet_id'], (int) $data['amount'], $data['date'],
+                $data['note'] ?? null, payment: true
+            );
             if ($tx) $data['transaction_id'] = $tx->id;
         }
 
@@ -167,6 +217,42 @@ class DebtController extends Controller
             $debt->fresh()->loadSum('payments as paid_amount', 'amount')
                 ->load(['payments' => fn ($q) => $q->orderByDesc('date')->orderByDesc('id')])
         );
+    }
+
+    /**
+     * Buat transaksi penanda utang pada kategori "Lainnya".
+     * Piutang: pokok keluar dari dompet, pembayaran masuk kembali.
+     * Utang: pokok masuk ke dompet, pembayaran keluar.
+     */
+    private function makeDebtTransaction(Request $request, Debt $debt, int $walletId, int $amount, string $date, ?string $note, bool $payment = false): ?Transaction
+    {
+        $isPiutang = $debt->direction === 'piutang';
+        // Pokok piutang = uang keluar; pembayarannya = uang masuk.
+        // Pokok utang = uang masuk; pembayarannya = uang keluar.
+        $type = ($isPiutang xor $payment) ? 'expense' : 'income';
+
+        $category = Category::where('type', $type)
+            ->where('name', 'Lainnya')
+            ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $request->user()->id))
+            ->orderByDesc('user_id')
+            ->first();
+        if (! $category) {
+            return null;
+        }
+
+        $defaultNote = $payment
+            ? ($isPiutang ? 'Pelunasan utang — ' . $debt->person_name : 'Bayar utang — ' . $debt->person_name)
+            : ($isPiutang ? 'Pinjaman ke ' . $debt->person_name : 'Utang dari ' . $debt->person_name);
+
+        return $request->user()->transactions()->create([
+            'wallet_id' => $walletId,
+            'category_id' => $category->id,
+            'type' => $type,
+            'amount' => $amount,
+            'date' => $date,
+            'note' => $note ?: $defaultNote,
+            'debt_id' => $debt->id,
+        ]);
     }
 
     private function owned(Request $request, int $id): Debt

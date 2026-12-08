@@ -24,7 +24,8 @@
   </ul>
 
   <h2>Analisis AI</h2>
-  <p>Fitur Analisis AI hanya mengirim <strong>data agregat</strong> ke penyedia model AI (OpenRouter): total pemasukan/pengeluaran, total per kategori, dan perbandingan dengan bulan sebelumnya. Catatan transaksi mentah, nama dompet, nama, dan email Anda <strong>tidak pernah dikirim</strong>. Fitur ini hanya berjalan saat Anda menekan tombolnya.</p>
+  <p>Fitur Analisis AI hanya mengirim <strong>data agregat</strong> ke penyedia model AI (OpenRouter): total pemasukan/pengeluaran, total per kategori, dan perbandingan dengan bulan sebelumnya. Catatan transaksi mentah, nama dompet, nama, dan email Anda <strong>tidak pernah dikirim</strong>. Nama kategori yang Anda buat sendiri disamarkan menjadi label generik ("Kategori kustom") sebelum dikirim, dan arus pindah saldo serta utang/piutang tidak ikut dihitung. Fitur ini hanya berjalan saat Anda menekan tombolnya.</p>
+  <p>Model yang dipakai adalah model gratis pihak ketiga yang dirutekan lewat OpenRouter. Penyedia model dapat memproses — dan sesuai kebijakannya mungkin menyimpan — data masukan yang diterimanya; karena itu yang dikirim memang dibatasi hanya angka agregat tanpa identitas. Bila Anda tidak nyaman, cukup jangan jalankan Analisis AI: seluruh fitur lain tidak mengirim apa pun ke penyedia AI.</p>
 
   <h2>Email</h2>
   <p>Email hanya dipakai untuk verifikasi akun, pengaturan ulang kata sandi, dan balasan masukan bila Anda meminta. Kami tidak mengirim email pemasaran.</p>

@@ -124,7 +124,11 @@ class AiAnalyst
         $scopeWallets = $pref->ai_scope_wallets ?: [];
 
         $base = function ($from, $to) use ($user, $scopeCats, $scopeWallets) {
-            $q = $user->transactions()->whereBetween('date', [$from->toDateString(), $to->toDateString()]);
+            // Pindah saldo & arus utang/piutang bukan pemasukan/
+            // pengeluaran — keduanya dikecualikan dari agregat AI.
+            $q = $user->transactions()->whereBetween('date', [$from->toDateString(), $to->toDateString()])
+                ->whereNull('transfer_group')
+                ->whereNull('debt_id');
             if ($scopeCats) {
                 $q->whereIn('category_id', $scopeCats);
             }
@@ -139,8 +143,25 @@ class AiAnalyst
         $totalOut = (int) $base($start, $end)->where('type', 'expense')->sum('amount');
         $count = (int) $base($start, $end)->count();
 
-        $perCategory = function (string $type) use ($base, $start, $end) {
-            return $base($start, $end)
+        // Nama kategori kustom milik pengguna disamarkan sebelum
+        // dikirim ke model pihak ketiga: diganti label generik
+        // "Kategori kustom N" yang konsisten antar kategori.
+        $customNames = $user->categories()->pluck('name')->all();
+        $maskMap = [];
+        foreach ($customNames as $i => $name) {
+            $maskMap[$name] = 'Kategori kustom ' . ($i + 1);
+        }
+        $mask = function (array $map) use ($maskMap): array {
+            $out = [];
+            foreach ($map as $name => $total) {
+                $key = $maskMap[$name] ?? $name;
+                $out[$key] = ($out[$key] ?? 0) + $total;
+            }
+            return $out;
+        };
+
+        $perCategory = function (string $type) use ($base, $start, $end, $mask) {
+            $rows = $base($start, $end)
                 ->where('transactions.type', $type)
                 ->join('categories', 'categories.id', '=', 'transactions.category_id')
                 ->selectRaw('categories.name as kategori, SUM(transactions.amount) as total')
@@ -149,6 +170,8 @@ class AiAnalyst
                 ->pluck('total', 'kategori')
                 ->map(fn ($v) => (int) $v)
                 ->all();
+
+            return $mask($rows);
         };
 
         $biggest = $base($start, $end)
@@ -166,7 +189,7 @@ class AiAnalyst
             'jumlah_transaksi' => $count,
             'pengeluaran_per_kategori' => $perCategory('expense'),
             'pemasukan_per_kategori' => $perCategory('income'),
-            'pengeluaran_terbesar' => $biggest ? ['kategori' => $biggest->kategori, 'nominal' => (int) $biggest->nominal] : null,
+            'pengeluaran_terbesar' => $biggest ? ['kategori' => ($maskMap[$biggest->kategori] ?? $biggest->kategori), 'nominal' => (int) $biggest->nominal] : null,
             'rata_rata_pengeluaran_harian' => $totalOut > 0 ? (int) round($totalOut / $start->daysInMonth) : 0,
             'bulan_lalu' => [
                 'pemasukan' => (int) $base($prevStart, $prevEnd)->where('type', 'income')->sum('amount'),

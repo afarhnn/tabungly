@@ -47,6 +47,15 @@ class ProfileController extends Controller
         // Kolom password otomatis di-hash oleh casts pada model User.
         $request->user()->update(['password' => $data['password']]);
 
+        // Kata sandi berganti: cabut semua sesi LAIN (konsisten dengan
+        // atur ulang via email); sesi yang sedang dipakai tetap hidup.
+        $current = $request->user()->currentAccessToken();
+        $tokens = $request->user()->tokens();
+        if ($current && isset($current->id)) {
+            $tokens->where('id', '!=', $current->id);
+        }
+        $tokens->delete();
+
         return response()->json(['message' => 'Kata sandi berhasil diubah.']);
     }
 

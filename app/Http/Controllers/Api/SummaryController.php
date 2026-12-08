@@ -105,9 +105,11 @@ class SummaryController extends Controller
         $user = $request->user();
         [$from, $to] = $this->period($request, $month);
 
-        // Pindah saldo tidak dihitung sebagai pemasukan/pengeluaran.
+        // Pindah saldo dan arus utang/piutang tidak dihitung sebagai
+        // pemasukan/pengeluaran: keduanya hanya memindahkan uang.
         $base = $user->transactions()->whereBetween('date', [$from, $to])
-            ->whereNull('transfer_group');
+            ->whereNull('transfer_group')
+            ->whereNull('debt_id');
 
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
         $totalOut = (int) (clone $base)->where('type', 'expense')->sum('amount');
@@ -128,6 +130,56 @@ class SummaryController extends Controller
             'periode' => ['dari' => $from, 'sampai' => $to],
             'dompet' => $user->wallets()->orderBy('id')->get(['id', 'name', 'type', 'initial_balance']),
             'pengeluaran_per_kategori' => $perCategory,
+            // Pengeluaran Berulang yang masih akan jatuh tempo dari
+            // hari ini sampai akhir periode — dipakai untuk Sisa aman
+            // per hari yang jujur (bukan hanya yang sudah keluar).
+            'berulang_mendatang' => $this->upcomingRecurringExpense($request, $from, $to),
+            // Total dana yang sudah disisihkan ke semua target aktif:
+            // saldo dompet dikurangi angka ini = saldo yang benar-benar
+            // bebas dipakai ("saldo tersedia").
+            'dana_target' => (int) $user->savingsGoals()
+                ->withSum('deposits as saved_total', 'amount')
+                ->get()
+                ->sum('saved_total'),
         ];
+    }
+
+    /**
+     * Jumlahkan kejadian pola Berulang bertipe pengeluaran dari hari
+     * ini (atau awal periode, bila periodenya di masa depan) sampai
+     * akhir periode. Kejadian yang sudah lewat dianggap sudah menjadi
+     * transaksi dan sudah terhitung di total_keluar.
+     */
+    private function upcomingRecurringExpense(Request $request, string $from, string $to): int
+    {
+        $start = now()->startOfDay();
+        $fromDate = \Illuminate\Support\Carbon::parse($from)->startOfDay();
+        if ($fromDate->gt($start)) {
+            $start = $fromDate;
+        }
+        $end = \Illuminate\Support\Carbon::parse($to)->endOfDay();
+        if ($start->gt($end)) {
+            return 0;
+        }
+
+        $total = 0;
+        $items = $request->user()->recurringTransactions()
+            ->where('is_active', true)
+            ->where('type', 'expense')
+            ->get();
+        foreach ($items as $item) {
+            $cursor = $item->next_run->copy()->startOfDay();
+            $guard = 0;
+            while ($cursor->lt($start) && $guard++ < 600) {
+                $cursor = $item->advanceFrom($cursor);
+            }
+            $guard = 0;
+            while ($cursor->lte($end) && $guard++ < 600) {
+                $total += (int) $item->amount;
+                $cursor = $item->advanceFrom($cursor);
+            }
+        }
+
+        return $total;
     }
 }

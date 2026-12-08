@@ -59,9 +59,22 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        // Batas per akun: 5 kegagalan per menit untuk satu email, dari
+        // IP mana pun — menahan tebak kata sandi terdistribusi tanpa
+        // menghukum pengguna lain yang berbagi IP yang sama.
+        $akunKey = 'login-akun:' . \Illuminate\Support\Str::lower($data['email']);
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($akunKey, 5)) {
+            $detik = \Illuminate\Support\Facades\RateLimiter::availableIn($akunKey);
+            return response()->json([
+                'message' => "Terlalu banyak percobaan masuk untuk akun ini. Coba lagi dalam {$detik} detik.",
+            ], 429);
+        }
+
         if (! Auth::attempt($data)) {
+            \Illuminate\Support\Facades\RateLimiter::hit($akunKey, 60);
             return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
         }
+        \Illuminate\Support\Facades\RateLimiter::clear($akunKey);
 
         $user = User::where('email', $data['email'])->first();
 

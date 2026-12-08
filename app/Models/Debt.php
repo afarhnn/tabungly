@@ -13,6 +13,7 @@ class Debt extends Model
 
     protected $fillable = [
         'user_id', 'direction', 'person_name', 'amount', 'note', 'due_date',
+        'wallet_id', 'transaction_id',
     ];
 
     protected $appends = ['paid_amount', 'remaining', 'status'];
@@ -33,6 +34,17 @@ class Debt extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(DebtPayment::class);
+    }
+
+    public function wallet(): BelongsTo
+    {
+        return $this->belongsTo(Wallet::class);
+    }
+
+    /** Transaksi pokok yang dibuat saat catatan ini dibuat dengan dompet. */
+    public function principalTransaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class, 'transaction_id');
     }
 
     /** Total terbayar: dari withSum bila tersedia, kalau tidak dihitung. */

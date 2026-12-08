@@ -15,6 +15,23 @@ class RunRecurringTransactions extends Command
 
     public function handle(): int
     {
+        // Kunci proses: dua penjadwal yang tumpang tindih tidak boleh
+        // membuat transaksi yang sama dua kali.
+        $lock = \Illuminate\Support\Facades\Cache::lock('recurring:run', 600);
+        if (! $lock->acquire()) {
+            $this->warn('Mesin berulang sedang berjalan di proses lain; lewati.');
+            return self::SUCCESS;
+        }
+
+        try {
+            return $this->runDue();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function runDue(): int
+    {
         $today = now()->startOfDay();
         $made = 0;
 
@@ -28,21 +45,26 @@ class RunRecurringTransactions extends Command
                         ->where('name', 'Lainnya')
                         ->value('id');
 
-                    // Bila scheduler sempat terlewat beberapa periode, kejar semuanya.
-                    while ($item->next_run->startOfDay()->lte($today)) {
-                        Transaction::create([
-                            'user_id' => $item->user_id,
-                            'wallet_id' => $item->wallet_id,
-                            'category_id' => $categoryId,
-                            'type' => $item->type,
-                            'amount' => $item->amount,
-                            'note' => $item->note,
-                            'date' => $item->next_run->toDateString(),
-                        ]);
-                        $made++;
-                        $item->next_run = $item->advanceFrom($item->next_run);
-                    }
-                    $item->save();
+                    // Pembuatan transaksi + pemajuan next_run dibungkus
+                    // satu transaksi basis data: bila proses mati di
+                    // tengah, keduanya batal bersama — tidak ada
+                    // transaksi yatim yang akan dibuat ulang esoknya.
+                    \Illuminate\Support\Facades\DB::transaction(function () use ($item, $today, $categoryId, &$made) {
+                        while ($item->next_run->startOfDay()->lte($today)) {
+                            Transaction::create([
+                                'user_id' => $item->user_id,
+                                'wallet_id' => $item->wallet_id,
+                                'category_id' => $categoryId,
+                                'type' => $item->type,
+                                'amount' => $item->amount,
+                                'note' => $item->note,
+                                'date' => $item->next_run->toDateString(),
+                            ]);
+                            $made++;
+                            $item->next_run = $item->advanceFrom($item->next_run);
+                        }
+                        $item->save();
+                    });
                 }
             });
 

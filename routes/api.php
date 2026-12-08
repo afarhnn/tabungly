@@ -22,9 +22,13 @@ use Illuminate\Support\Facades\Route;
 // Publik — dibatasi throttle supaya tidak diserang tebak kata sandi / spam daftar.
 Route::middleware('throttle:5,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
+// Masuk: batas per IP dilonggarkan (30/menit) karena banyak pengguna
+// sah berbagi satu IP (WiFi kampus); perlindungan tebak kata sandi
+// dipindah ke batas PER AKUN di AuthController (5 kegagalan/menit
+// per email, dari IP mana pun).
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
 Route::post('/email/resend-public', [AuthController::class, 'resendVerificationPublic'])->middleware('throttle:3,1');
 Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1');
