@@ -4009,3 +4009,100 @@ html[data-theme="dark"] .debt-chip.soon { background: #3A2E17; color: #F2C14E; }
   }
   .tx-web main { padding-bottom: 2rem; }
 }
+
+/* ================= v102: SIDEBAR KACA GELAP ala referensi =================
+   Sidebar web = panel kaca gelap (hutan pekat) di mode terang maupun gelap,
+   seperti referensi Sir: logo di atas, item aktif pil kaca terang bertepi
+   tipis, tombol panel di kanan atas saat bentang, dan tombol bentang di
+   KAKI sidebar saat ciut. */
+.sb-foot { display: none; }
+.theme-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .35); }
+.theme-seg { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .5); }
+.theme-seg button { border: 0; background: transparent; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); padding: .42rem .9rem; border-radius: 999px; }
+.theme-seg button.active { background: var(--forest); color: #fff; box-shadow: 0 6px 14px -8px rgba(11, 36, 32, .6); }
+html[data-theme="dark"] .theme-switch-row { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .theme-seg { background: rgba(255, 255, 255, .06); }
+
+@media (min-width: 1024px) {
+  #app .sidebar {
+    background: linear-gradient(168deg, rgba(26, 58, 46, .93), rgba(6, 22, 17, .96)) !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    color: #EAF4EE;
+    box-shadow: 24px 0 48px -24px rgba(4, 20, 14, .45), inset 0 1px 0 rgba(255, 255, 255, .14), inset 1px 0 0 rgba(255, 255, 255, .05) !important;
+    scrollbar-color: rgba(255, 255, 255, .25) transparent;
+  }
+  #app .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .25); }
+  #app .sidebar > div:first-of-type > div:first-child { border-color: rgba(255, 255, 255, .09); }
+  #app .sidebar .font-headline .text-on-surface { color: #F4F8F5; }
+  #app .sidebar .font-headline .text-primary { color: #8FE3B6; }
+  #app .sidebar nav > div > p, #app .sidebar nav > p {
+    color: rgba(214, 232, 222, .42); letter-spacing: .12em;
+  }
+  #app .sidebar .web-nav-item {
+    color: #C7D8CF; border: 1px solid transparent;
+    font-size: .95rem; font-weight: 500; letter-spacing: .01em;
+    border-radius: 12px;
+  }
+  #app .sidebar .web-nav-item .material-symbols-outlined { color: #9DB4A8; }
+  #app .sidebar .web-nav-item:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+  #app .sidebar .web-nav-item:hover .material-symbols-outlined { color: #D9EDE2; }
+  #app .sidebar .web-nav-item[aria-current="page"] {
+    background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .22);
+    color: #fff;
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .2);
+  }
+  #app .sidebar .web-nav-item[aria-current="page"] .material-symbols-outlined { color: #B6F2D7; }
+  #app .sidebar .pt-2.border-t { border-color: rgba(255, 255, 255, .09); }
+  #side-account {
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  }
+  #side-account:hover { background: rgba(255, 255, 255, .11); }
+  #side-account #side-avatar { border-color: rgba(255, 255, 255, .3); }
+  .side-account-text #side-name { color: #fff; }
+  .side-account-text #side-email { color: rgba(234, 244, 238, .55); }
+  .side-account-chev { color: rgba(234, 244, 238, .45); }
+  #sb-toggle, #sb-toggle-b {
+    width: 2rem; height: 2rem; border-radius: 10px;
+    background: rgba(255, 255, 255, .07); color: #EAF4EE;
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  #sb-toggle:hover, #sb-toggle-b:hover { background: rgba(255, 255, 255, .15); }
+  #sb-toggle .material-symbols-outlined, #sb-toggle-b .material-symbols-outlined { font-size: 1.15rem; }
+  .sb-foot {
+    align-items: center; justify-content: center;
+    padding: .75rem .8rem;
+    border-top: 1px solid rgba(255, 255, 255, .09);
+  }
+}
+/* Kaki sidebar hanya tampil saat ciut: rel >=1280 dan rel dasar 1024-1279. */
+@media (min-width: 1280px) {
+  body.sb-collapsed .sb-foot { display: flex; }
+  body.sb-collapsed #app .sidebar #sb-toggle { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279.5px) {
+  .sb-foot { display: flex; }
+  body.sb-open .sb-foot { display: none; }
+  /* Bentang di atas konten: lebar penuh, label kembali, isi halaman diam. */
+  body.sb-open #app .sidebar {
+    width: 15.75rem !important;
+    box-shadow: 36px 0 64px -28px rgba(4, 20, 14, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
+  }
+  body.sb-open #app .sidebar .web-nav-item { width: auto; margin-inline: 0; }
+  body.sb-open #app .sidebar .web-nav-item span:last-child { display: inline; }
+  body.sb-open #app .sidebar > div:first-of-type > div:first-child span { display: inline-flex; }
+  body.sb-open #app .sidebar .web-nav-item { justify-content: flex-start; padding-left: .8rem; padding-right: .8rem; font-size: .95rem; }
+  body.sb-open #app .sidebar nav > div > p, body.sb-open #app .sidebar nav > p { display: block; }
+  body.sb-open #app .sidebar > div:first-of-type > div:first-child .font-headline { display: block; }
+  body.sb-open #app .sidebar #sb-toggle { display: inline-flex; }
+  body.sb-open #app .sidebar #side-account {
+    justify-content: flex-start; padding: .55rem .65rem; margin: .8rem .8rem 0; width: calc(100% - 1.6rem);
+    background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  }
+  body.sb-open #app .sidebar #side-account .side-account-text { display: flex; }
+  body.sb-open #app .sidebar #side-account .side-account-chev { display: block; }
+}

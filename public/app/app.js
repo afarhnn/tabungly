@@ -603,23 +603,25 @@ async function confirmLogout() {
   if (await confirmDialog('Keluar dari Tabungly?', 'Anda perlu masuk lagi untuk melihat data keuangan Anda.', 'Keluar', false)) logout(true);
 }
 $('#btn-logout').addEventListener('click', confirmLogout);
-/* Ciutkan/bentangkan sidebar web (keadaan diingat). */
+/* Ciutkan/bentangkan sidebar web (keadaan diingat).
+   >=1280: ciut jadi rel ikon (sb-collapsed). 1024-1279: rel adalah keadaan
+   dasar; tombol di kaki sidebar membentangkannya sebagai panel di atas
+   konten (sb-open), tombol di header menutupnya lagi. */
 (() => {
   const t = $('#sb-toggle');
-  if (!t) return;
-  const icon = t.querySelector('.material-symbols-outlined');
-  const apply = () => {
-    const c = document.body.classList.contains('sb-collapsed');
-    if (icon) icon.textContent = c ? 'chevron_right' : 'chevron_left';
-    t.title = c ? 'Bentangkan sidebar' : 'Ciutkan sidebar';
-  };
+  const tb = $('#sb-toggle-b');
+  if (!t && !tb) return;
   if (localStorage.getItem('tabungly_sb') === '1') document.body.classList.add('sb-collapsed');
-  apply();
-  t.addEventListener('click', () => {
-    const c = document.body.classList.toggle('sb-collapsed');
-    localStorage.setItem('tabungly_sb', c ? '1' : '0');
-    apply();
-  });
+  const toggle = () => {
+    if (window.innerWidth >= 1280) {
+      const c = document.body.classList.toggle('sb-collapsed');
+      localStorage.setItem('tabungly_sb', c ? '1' : '0');
+    } else {
+      document.body.classList.toggle('sb-open');
+    }
+  };
+  t?.addEventListener('click', toggle);
+  tb?.addEventListener('click', toggle);
 })();
 
 const sideLogout = $('#btn-logout-side');
@@ -7235,14 +7237,14 @@ async function loadSecurityWeb() {
   try {
     const s = await api('/two-factor/status');
     profTfEnabled = s.enabled;
-    const card = [...root.querySelectorAll('section, article, div')].filter(a => /Autentikasi Dua Faktor/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+    const card = [...root.querySelectorAll('section, article, div')].filter(a => /Autentikasi Dua Faktor/.test(a.textContent) && a.querySelector('button[role="switch"]')).sort((a, b) => a.textContent.length - b.textContent.length)[0];
     if (card) {
       const tog = card.querySelector('button[role="switch"], button');
       profTfToggleEl = tog;
       paintTfToggle(card);
     }
   } catch { /* diamkan */ }
-  const pinCard = [...root.querySelectorAll('section, article, div')].filter(a => /Kunci PIN Aplikasi/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  const pinCard = [...root.querySelectorAll('section, article, div')].filter(a => /Kunci PIN Aplikasi/.test(a.textContent) && a.querySelectorAll('button').length >= 2).sort((a, b) => a.textContent.length - b.textContent.length)[0];
   if (pinCard) {
     const btns = [...pinCard.querySelectorAll('button')];
     const ubah = btns.find(b => /Ubah PIN|Buat PIN/.test(b.textContent));
@@ -7329,7 +7331,7 @@ function paintPinToggle(tog) {
 async function loadSessionsWeb() {
   const root = document.querySelector('.profile-web');
   if (!root) return;
-  const card = [...root.querySelectorAll('section, article, div')].filter(a => /Sesi Aktif/.test(a.textContent)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+  const card = [...root.querySelectorAll('section, article, div')].filter(a => /Sesi Aktif/.test(a.textContent) && a.querySelector('tbody')).sort((a, b) => a.textContent.length - b.textContent.length)[0];
   if (!card) return;
   const tbody = card.querySelector('tbody');
   if (!tbody) return;
@@ -7422,6 +7424,33 @@ function initProfWeb() {
         col.appendChild(p);
       };
       embed('preferensi', 'Preferensi', document.querySelector('#view-settings-preferences .card'));
+      const prefSec = col.querySelector('[data-prof-panel="preferensi"] section');
+      if (prefSec) {
+        const row = document.createElement('div');
+        row.className = 'theme-switch-row';
+        row.innerHTML = '<div><p class="font-label text-label-lg text-on-surface">Tampilan</p><p class="font-body text-body-sm text-on-surface-muted">Terang, gelap, atau mengikuti sistem. Mode gelap tetap memakai kaca cair.</p></div>'
+          + '<div class="theme-seg" role="group" aria-label="Pilih tema tampilan">'
+          + '<button type="button" data-theme-mode="terang">Terang</button>'
+          + '<button type="button" data-theme-mode="gelap">Gelap</button>'
+          + '<button type="button" data-theme-mode="sistem">Sistem</button></div>';
+        const h2 = prefSec.querySelector('h2');
+        if (h2) h2.after(row); else prefSec.prepend(row);
+        window.__paintThemeSeg = () => {
+          const cur = (state.prefs && state.prefs.theme) || localStorage.getItem('tabungly_theme') || 'terang';
+          row.querySelectorAll('[data-theme-mode]').forEach(b => b.classList.toggle('active', b.dataset.themeMode === cur));
+        };
+        window.__paintThemeSeg();
+        row.querySelectorAll('[data-theme-mode]').forEach(b => b.addEventListener('click', () => {
+          const mode = b.dataset.themeMode;
+          try { localStorage.setItem('tabungly_theme', mode); } catch { /* abaikan */ }
+          if (state.prefs) state.prefs.theme = mode;
+          const pd = document.querySelector('#pref-dark');
+          if (pd) pd.checked = resolvedDark();
+          applyTheme();
+          savePref({ theme: mode }, document.querySelector('#pref-saved-theme'));
+          window.__paintThemeSeg();
+        }));
+      }
       embed('notifikasi', 'Notifikasi', document.querySelector('#view-settings-notifications .card'));
       embed('ai', 'Pengaturan AI', document.querySelector('#view-settings-ai .card'));
       embed('bantuan', 'Bantuan', document.querySelector('#form-feedback'));
@@ -7455,7 +7484,7 @@ function initProfWeb() {
         }
         else if (t === 'Keamanan') setProfPanel('security');
         else if (t === 'Data & Privasi') setProfPanel('privasi');
-        else if (t === 'Preferensi') setProfPanel('preferensi');
+        else if (t === 'Preferensi') { setProfPanel('preferensi'); if (window.__paintThemeSeg) window.__paintThemeSeg(); }
         else if (t === 'Notifikasi') setProfPanel('notifikasi');
         else if (t === 'Pengaturan AI') setProfPanel('ai');
         else if (t === 'Bantuan') setProfPanel('bantuan');
