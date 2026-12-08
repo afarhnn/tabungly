@@ -2234,3 +2234,39 @@
 }
 
 }
+
+/* ================================================================
+   v104 — AUTH WEB PAS-VIEWPORT (perintah Sir 9 Des 2026)
+   Halaman masuk/daftar/lupa/verifikasi menyesuaikan ukuran laptop:
+   tinggi selalu tepat 100dvh (tanpa scroll halaman), tipografi dan
+   jarak memampat mulus di layar pendek. Akar masalah lama: salinan
+   Stitch membawa min-height 1024px sehingga halaman selalu bisa
+   di-scroll di semua ukuran laptop.
+   ================================================================ */
+@media (min-width: 1024px) {
+  .auth-wrap:not(.hidden) { height: 100dvh; overflow: hidden; }
+  .auth-shell, .auth-main, .auth-web { height: 100%; }
+  .auth-shell { min-height: 0; }
+  .auth-main .auth-card { height: 100%; }
+  .auth-web > div { min-height: 0 !important; height: 100%; }
+  .auth-web > div > section, .auth-web > div > main { min-height: 0; }
+  .auth-web h1 { font-size: clamp(28px, 5.4vh, 40px); line-height: 1.14; }
+  #form-2fa.web-show {
+    max-height: calc(100dvh - 3rem); overflow-y: auto;
+    box-shadow: 0 0 0 100vmax rgba(8, 28, 22, .52), 0 24px 64px -16px rgba(11, 46, 39, .35);
+  }
+}
+@media (min-width: 1024px) and (max-height: 860px) {
+  .auth-web > div > section, .auth-web > div > main { padding: 1.9rem !important; }
+  .auth-web > div > section { gap: 1.4rem !important; }
+  .auth-web > div > section > div { gap: 1.4rem !important; }
+  .auth-web > div > main > div { padding: 1.6rem !important; gap: 1.15rem !important; }
+}
+@media (min-width: 1024px) and (max-height: 680px) {
+  .auth-web > div > section, .auth-web > div > main { padding: 1.15rem !important; }
+  .auth-web > div > section { gap: .9rem !important; }
+  .auth-web > div > section > div { gap: .9rem !important; }
+  .auth-web > div > main > div { padding: 1.15rem !important; gap: .85rem !important; }
+  .auth-web main input { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+  .auth-web section .backdrop-blur-md { padding: 1rem !important; gap: .8rem !important; }
+}
