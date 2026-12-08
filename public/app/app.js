@@ -663,6 +663,7 @@ async function confirmLogout() {
   if (await confirmDialog('Keluar dari Tabungly?', 'Anda perlu masuk lagi untuk melihat data keuangan Anda.', 'Keluar', false)) logout(true);
 }
 $('#btn-logout').addEventListener('click', confirmLogout);
+$('#btn-logout-web')?.addEventListener('click', confirmLogout);
 /* Ciutkan/bentangkan sidebar web (keadaan diingat).
    >=1280: ciut jadi rel ikon (sb-collapsed). 1024-1279: rel adalah keadaan
    dasar; tombol di kaki sidebar membentangkannya sebagai panel di atas
