@@ -10,10 +10,10 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=99">
+<link rel="stylesheet" href="/app/styles.css?v=100">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="/app/tw.css?v=99">
-  <link rel="stylesheet" href="/app/tw-web.css?v=99">
+<link rel="stylesheet" href="/app/tw.css?v=100">
+  <link rel="stylesheet" href="/app/tw-web.css?v=100">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -529,14 +529,25 @@
           <span class="font-headline text-headline-md tracking-tight">
             <span class="text-on-surface">Tabung</span><span class="text-primary">ly</span>
           </span>
+          <button type="button" id="sb-toggle" aria-label="Ciutkan atau bentangkan sidebar" title="Ciutkan sidebar"><span class="material-symbols-outlined">chevron_left</span></button>
         </div>
+
+        <!-- Akun (gaya referensi: di atas, bisa diklik ke Profil) -->
+        <button type="button" id="side-account" data-nav="profile" aria-label="Buka profil akun">
+          <span id="side-avatar" class="avatar web-avatar">?</span>
+          <span class="side-account-text">
+            <span id="side-name">Aan</span>
+            <span id="side-email">—</span>
+          </span>
+          <span class="material-symbols-outlined side-account-chev" aria-hidden="true">chevron_right</span>
+        </button>
 
         <!-- Grouped Navigation -->
         <nav aria-label="Navigasi Utama" class="px-3 py-4 flex flex-col gap-5">
           <!-- UTAMA -->
           <div class="flex flex-col gap-1">
             <p class="px-3 pb-1 font-label text-label-sm text-on-surface-muted uppercase">Utama</p>
-            <a href="#" data-nav="home" title="Beranda" aria-current="page" class="web-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-lg border-l-4 border-primary">
+            <a href="#" data-nav="home" title="Beranda" aria-current="page" class="web-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary-soft text-on-primary-soft font-label text-label-lg border border-primary/25 shadow-sm">
               <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">home</span>
               <span>Beranda</span>
             </a>
@@ -589,20 +600,6 @@
         </nav>
       </div>
 
-      <!-- Bottom User Card + Keluar (No upgrade/premium banner) -->
-      <div class="p-3 border-t border-border flex flex-col gap-2">
-        <div class="flex items-center gap-3 p-2.5 rounded-md bg-surface-soft border border-border">
-          <div id="side-avatar" class="avatar web-avatar w-9 h-9 rounded-full shrink-0 border border-border">?</div>
-          <div class="min-w-0 flex-1">
-            <p class="font-label text-label-lg text-on-surface truncate"><span id="side-name">Aan</span></p>
-            <p class="font-body text-body-sm text-on-surface-muted truncate"><span id="side-email">—</span></p>
-          </div>
-        </div>
-        <button type="button" id="btn-logout-side" class="flex items-center gap-2.5 px-3 py-2 rounded-md text-on-surface-muted hover:bg-error-soft hover:text-error font-label text-label-lg transition-colors duration-state-change w-full text-left">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-          <span>Keluar</span>
-        </button>
-      </div>
     </aside>
 
 
@@ -643,7 +640,7 @@
             <span id="bell-badge-desk" class="hidden w-2 h-2 rounded-full bg-primary absolute top-2 right-2" aria-hidden="true"></span>
           </button>
 
-          <div id="desk-avatar" class="avatar web-avatar w-9 h-9 rounded-full border border-border hidden sm:block shrink-0">?</div>
+          <button type="button" id="desk-avatar" data-nav="profile" aria-label="Buka profil" class="avatar web-avatar w-10 h-10 rounded-full border border-border hidden sm:block shrink-0 cursor-pointer">?</button>
 
           <!-- COMPONENT: button-with-icon -->
           <button id="btn-catat-desk" data-nav="tx-form" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap shrink-0">
@@ -793,6 +790,14 @@
                   </div>
                 </div>
 
+                <div class="flex items-center gap-2">
+                <!-- Jenis diagram: Garis | Batang | Area -->
+                <div role="tablist" aria-label="Jenis diagram" class="inline-flex items-center p-1 rounded-md bg-surface-soft border border-border gap-1">
+                  <button type="button" role="tab" aria-selected="true" data-charttype="garis" class="chart-type-btn px-2 py-1 rounded-sm bg-card text-on-surface border border-border transition-colors" aria-label="Diagram garis" title="Diagram garis"><span class="material-symbols-outlined text-[16px] block">show_chart</span></button>
+                  <button type="button" role="tab" aria-selected="false" data-charttype="batang" class="chart-type-btn px-2 py-1 rounded-sm text-on-surface-muted hover:text-on-surface transition-colors" aria-label="Diagram batang" title="Diagram batang"><span class="material-symbols-outlined text-[16px] block">bar_chart</span></button>
+                  <button type="button" role="tab" aria-selected="false" data-charttype="area" class="chart-type-btn px-2 py-1 rounded-sm text-on-surface-muted hover:text-on-surface transition-colors" aria-label="Diagram area" title="Diagram area"><span class="material-symbols-outlined text-[16px] block">stacked_line_chart</span></button>
+                </div>
+
                 <!-- Tabs: Mingguan | Bulanan | Tahunan -->
                 <div role="tablist" aria-label="Rentang waktu arus kas" class="inline-flex items-center p-1 rounded-md bg-surface-soft border border-border gap-1">
                   <button type="button" role="tab" aria-selected="false" data-period="mingguan" class="cashflow-tab px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface transition-colors">
@@ -805,6 +810,7 @@
                     <span>Tahunan</span>
                   </button>
                 </div>
+                </div>
               </header>
 
               <!-- Interactive SVG Chart with dashed vertical crosshair + floating white tooltip -->
@@ -814,6 +820,10 @@
                     <linearGradient id="incomeAreaGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stop-color="#0F5D4E" stop-opacity="0.22"></stop>
                       <stop offset="100%" stop-color="#0F5D4E" stop-opacity="0.01"></stop>
+                    </linearGradient>
+                    <linearGradient id="expenseAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#34A853" stop-opacity="0.20"></stop>
+                      <stop offset="100%" stop-color="#34A853" stop-opacity="0.01"></stop>
                     </linearGradient>
                   </defs>
 
@@ -831,10 +841,12 @@
                     <text x="40" y="156">0</text>
                   </g>
 
+                  <path id="expense-area" d="" fill="url(#expenseAreaGrad)" style="display:none"></path>
                   <path id="income-area" d="M 74 74 L 172 64 L 270 52 L 368 68 L 466 46 L 564 42 L 564 152 L 74 152 Z" fill="url(#incomeAreaGrad)"></path>
                   <path id="income-line" d="M 74 74 L 172 64 L 270 52 L 368 68 L 466 46 L 564 42" fill="none" stroke="#0F5D4E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                   <path id="expense-line" d="M 74 114 L 172 106 L 270 98 L 368 110 L 466 104 L 564 112" fill="none" stroke="#34A853" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>
 
+                  <g id="chart-bars"></g>
                   <line id="chart-crosshair" x1="564" y1="16" x2="564" y2="152" stroke="#475569" stroke-width="1.25" stroke-dasharray="4 4"></line>
                   <circle id="dot-income" cx="564" cy="42" r="4.5" fill="#FFFFFF" stroke="#0F5D4E" stroke-width="2.5"></circle>
                   <circle id="dot-expense" cx="564" cy="112" r="4.5" fill="#FFFFFF" stroke="#34A853" stroke-width="2.5"></circle>
@@ -898,7 +910,7 @@
 
               <!-- Carousel Dots + Quick Switch -->
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2" role="group" aria-label="Pilih dompet">
+                <div class="flex items-center gap-2" role="group" aria-label="Pilih dompet" id="wallet-dots">
                   <button type="button" data-wallet="0" aria-label="Tunai" class="wallet-dot w-5 h-2 rounded-full bg-primary transition-all"></button>
                   <button type="button" data-wallet="1" aria-label="GoPay" class="wallet-dot w-2 h-2 rounded-full bg-border hover:bg-on-surface-muted transition-all"></button>
                   <button type="button" data-wallet="2" aria-label="BCA" class="wallet-dot w-2 h-2 rounded-full bg-border hover:bg-on-surface-muted transition-all"></button>
@@ -1438,6 +1450,20 @@
           </section>
 
           <!-- Transactions Table -->
+          <div role="region" aria-label="Aksi massal transaksi terpilih" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-on-surface text-card rounded-full px-5 py-2.5 shadow-lg border border-border/20 flex items-center gap-4">
+            <span class="font-label text-label-sm text-primary-soft tabular-nums whitespace-nowrap">3 dipilih</span>
+            <span class="text-primary-soft/40" aria-hidden="true">·</span>
+            <button type="button" class="font-label text-label-sm text-card hover:text-accent transition-colors whitespace-nowrap">Ubah kategori</button>
+            <span class="text-primary-soft/40" aria-hidden="true">·</span>
+            <button type="button" class="font-label text-label-sm text-card hover:text-accent transition-colors whitespace-nowrap">Pindah dompet</button>
+            <span class="text-primary-soft/40" aria-hidden="true">·</span>
+            <button type="button" class="font-label text-label-sm text-accent hover:underline whitespace-nowrap">Hapus</button>
+          
+            <span class="tx-bulk-target hidden items-center gap-2">
+              <select id="web-bulk-select" class="px-3 py-1 rounded-full bg-white/10 text-card border border-white/25 font-label text-label-sm outline-none"></select>
+              <button type="button" id="web-bulk-apply" class="font-label text-label-sm text-card hover:text-accent">Terapkan</button>
+              <button type="button" id="web-bulk-cancel" class="font-label text-label-sm text-primary-soft/70 hover:text-card">Batal</button>
+            </span></div>
           <section aria-label="Daftar Transaksi" class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 overflow-hidden">
             <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable">
               <table class="w-full border-collapse text-left">
@@ -1625,21 +1651,6 @@
               </div>
             </div>
           </div></div>
-<!-- Floating Action Bar for Selected Rows -->
-          <div role="region" aria-label="Aksi massal transaksi terpilih" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-on-surface text-card rounded-full px-5 py-2.5 shadow-lg border border-border/20 flex items-center gap-4">
-            <span class="font-label text-label-sm text-primary-soft tabular-nums whitespace-nowrap">3 dipilih</span>
-            <span class="text-primary-soft/40" aria-hidden="true">·</span>
-            <button type="button" class="font-label text-label-sm text-card hover:text-accent transition-colors whitespace-nowrap">Ubah kategori</button>
-            <span class="text-primary-soft/40" aria-hidden="true">·</span>
-            <button type="button" class="font-label text-label-sm text-card hover:text-accent transition-colors whitespace-nowrap">Pindah dompet</button>
-            <span class="text-primary-soft/40" aria-hidden="true">·</span>
-            <button type="button" class="font-label text-label-sm text-accent hover:underline whitespace-nowrap">Hapus</button>
-          
-            <span class="tx-bulk-target hidden items-center gap-2">
-              <select id="web-bulk-select" class="px-3 py-1 rounded-full bg-white/10 text-card border border-white/25 font-label text-label-sm outline-none"></select>
-              <button type="button" id="web-bulk-apply" class="font-label text-label-sm text-card hover:text-accent">Terapkan</button>
-              <button type="button" id="web-bulk-cancel" class="font-label text-label-sm text-primary-soft/70 hover:text-card">Batal</button>
-            </span></div>
         </main>
 
 <aside aria-label="Ringkasan Filter Transaksi" class="w-full xl:w-[300px] shrink-0 border-t xl:border-t-0 xl:border-l border-border p-page-pad flex flex-col gap-gap-grid bg-surface">
@@ -1776,6 +1787,20 @@
           <button type="button" class="link-btn hidden" id="tx-clear-filters">Hapus semua filter</button>
         </div>
       </div>
+      <div class="tx-bulk hidden" id="tx-bulk">
+        <strong id="tx-bulk-count">0 dipilih</strong>
+        <span class="tx-bulk-actions">
+          <button class="btn ghost small-btn" type="button" id="tx-bulk-cat">Ubah kategori</button>
+          <button class="btn ghost small-btn" type="button" id="tx-bulk-wallet">Pindah dompet</button>
+          <button class="btn danger small-btn" type="button" id="tx-bulk-delete">Hapus</button>
+          <button class="link-btn" type="button" id="tx-bulk-clear">Batalkan pilihan</button>
+        </span>
+        <span class="tx-bulk-target hidden" id="tx-bulk-target">
+          <select id="tx-bulk-select"></select>
+          <button class="btn primary small-btn" type="button" id="tx-bulk-apply">Terapkan</button>
+          <button class="link-btn" type="button" id="tx-bulk-cancel">Batal</button>
+        </span>
+      </div>
       <div id="tx-list"></div>
       <div class="card hidden" id="tx-summary-panel">
         <h3>Ringkasan Periode</h3>
@@ -1795,20 +1820,6 @@
           <button class="btn ghost small-btn" type="button" id="tx-prev-page">Sebelumnya</button>
           <span id="tx-page-nums"></span>
           <button class="btn ghost small-btn" type="button" id="tx-next-page">Berikutnya</button>
-        </span>
-      </div>
-      <div class="tx-bulk hidden" id="tx-bulk">
-        <strong id="tx-bulk-count">0 dipilih</strong>
-        <span class="tx-bulk-actions">
-          <button class="btn ghost small-btn" type="button" id="tx-bulk-cat">Ubah kategori</button>
-          <button class="btn ghost small-btn" type="button" id="tx-bulk-wallet">Pindah dompet</button>
-          <button class="btn danger small-btn" type="button" id="tx-bulk-delete">Hapus</button>
-          <button class="link-btn" type="button" id="tx-bulk-clear">Batalkan pilihan</button>
-        </span>
-        <span class="tx-bulk-target hidden" id="tx-bulk-target">
-          <select id="tx-bulk-select"></select>
-          <button class="btn primary small-btn" type="button" id="tx-bulk-apply">Terapkan</button>
-          <button class="link-btn" type="button" id="tx-bulk-cancel">Batal</button>
         </span>
       </div>
       <button class="add-row-btn" type="button" id="btn-catat-bottom" data-nav="tx-form">＋ Catat transaksi</button>
@@ -4485,7 +4496,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v99</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v100</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -5098,6 +5109,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=99"></script>
+<script src="/app/app.js?v=100"></script>
 </body>
 </html>
