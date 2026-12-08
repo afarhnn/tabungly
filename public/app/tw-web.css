@@ -2301,3 +2301,15 @@
   font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
 }
+
+/* ================================================================
+   v106 — WEB TANPA TOMBOL KEMBALI MUBAZIR (perintah Sir 9 Des 2026)
+   Halaman fitur yang sudah ada di sidebar (Laporan, Analisis AI,
+   Target, Utang & Piutang, Berulang, Kategori) tidak memerlukan
+   panah kembali ke Beranda di web — navigasinya cukup lewat
+   sidebar. Tombol kembali tetap hidup di HP, di sub-halaman
+   Profil, dan di halaman detail (.wd-back berlabel).
+   ================================================================ */
+@media (min-width: 1024px) {
+  .view-back[data-nav="home"] { display: none; }
+}
