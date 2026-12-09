@@ -67,6 +67,51 @@ class DebtController extends Controller
         return response()->json($debt->load('payments'), 201);
     }
 
+    /**
+     * Bagi tagihan menjadi beberapa piutang sekaligus (FR-DEBT-09):
+     * hasil lembar "Bagi tagihan" di halaman Utang — tiap orang yang
+     * dipilih menjadi satu catatan piutang sebesar bagiannya. Dompet
+     * opsional: bila dipilih, pokok tiap piutang benar-benar keluar
+     * dari dompet itu (model transfer utang seperti biasa).
+     */
+    public function split(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'date' => ['sometimes', 'date'],
+            'due_date' => ['nullable', 'date'],
+            'note' => ['nullable', 'string', 'max:255'],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.person_name' => ['required', 'string', 'max:100'],
+            'items.*.amount' => ['required', 'integer', 'min:1'],
+        ]);
+        $date = $data['date'] ?? now()->toDateString();
+
+        $created = DB::transaction(function () use ($request, $data, $date) {
+            $out = [];
+            foreach ($data['items'] as $item) {
+                $debt = $request->user()->debts()->create([
+                    'direction' => 'piutang',
+                    'person_name' => $item['person_name'],
+                    'amount' => (int) $item['amount'],
+                    'note' => $data['note'] ?? null,
+                    'due_date' => $data['due_date'] ?? null,
+                ]);
+                if (! empty($data['wallet_id'])) {
+                    $tx = $this->makeDebtTransaction($request, $debt, (int) $data['wallet_id'], (int) $item['amount'], $date, null);
+                    if ($tx) {
+                        $debt->update(['transaction_id' => $tx->id]);
+                    }
+                }
+                $out[] = $debt;
+            }
+
+            return $out;
+        });
+
+        return response()->json($created, 201);
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         $debt = $this->owned($request, $id)

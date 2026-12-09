@@ -18,6 +18,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Alamat Pemilik Aplikasi
+    |--------------------------------------------------------------------------
+    |
+    | Tujuan pemberitahuan operasional untuk pemilik, misalnya permintaan
+    | pemulihan 2FA (FR-AUTH-16). Diisi lewat env MAIL_OWNER; kosong
+    | berarti pemberitahuan pemilik dilewati.
+    |
+    */
+
+    'owner' => env('MAIL_OWNER'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Mailer Configurations
     |--------------------------------------------------------------------------
     |

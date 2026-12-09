@@ -23,6 +23,9 @@ class TransferController extends Controller
             'from_wallet_id' => ['required', 'integer'],
             'to_wallet_id' => ['required', 'integer', 'different:from_wallet_id'],
             'amount' => ['required', 'integer', 'min:1'],
+            // Biaya admin opsional (FR-TX-11): ongkos nyata perpindahan,
+            // dicatat sebagai pengeluaran terpisah berkategori Biaya admin.
+            'fee' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'date' => ['sometimes', 'date'],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
@@ -45,8 +48,9 @@ class TransferController extends Controller
         $date = $data['date'] ?? now()->toDateString();
         $noteOut = ($data['note'] ?? null) ?: 'Pindah saldo ke ' . $to->name;
         $noteIn = ($data['note'] ?? null) ?: 'Pindah saldo dari ' . $from->name;
+        $fee = (int) ($data['fee'] ?? 0);
 
-        $pair = DB::transaction(function () use ($user, $from, $to, $data, $catOut, $catIn, $group, $date, $noteOut, $noteIn) {
+        $result = DB::transaction(function () use ($user, $from, $to, $data, $catOut, $catIn, $group, $date, $noteOut, $noteIn, $fee) {
             $out = Transaction::create([
                 'user_id' => $user->id, 'wallet_id' => $from->id, 'category_id' => $catOut->id,
                 'type' => 'expense', 'amount' => $data['amount'], 'date' => $date,
@@ -58,12 +62,39 @@ class TransferController extends Controller
                 'note' => $noteIn, 'transfer_group' => $group, 'kind' => 'transfer',
             ]);
 
-            return [$out, $in];
+            // Biaya admin: transaksi TERPISAH kind 'fee' (terhitung di
+            // laporan sebagai pengeluaran, sesuai aturan counted()).
+            // Sengaja TIDAK satu transfer_group dengan pasangan pindahan:
+            // menghapus pasangan tidak menghapus ongkos yang sudah nyata
+            // terbayar; biaya dapat dihapus sendiri dari daftar transaksi.
+            $feeTx = null;
+            if ($fee > 0) {
+                $feeCat = Category::where('type', 'expense')
+                    ->where('name', 'Biaya admin')
+                    ->where(fn ($q) => $q->where('user_id', $user->id)->orWhereNull('user_id'))
+                    ->orderByRaw('user_id IS NULL')
+                    ->first();
+                if (! $feeCat) {
+                    $feeCat = Category::create([
+                        'user_id' => $user->id, 'name' => 'Biaya admin', 'type' => 'expense', 'icon' => 'receipt_long',
+                    ]);
+                }
+                $feeTx = Transaction::create([
+                    'user_id' => $user->id, 'wallet_id' => $from->id, 'category_id' => $feeCat->id,
+                    'type' => 'expense', 'amount' => $fee, 'date' => $date,
+                    'note' => 'Biaya admin pindah saldo ke ' . $to->name,
+                    'kind' => 'fee',
+                ]);
+            }
+
+            return [[$out, $in], $feeTx];
         });
+        [$pair, $feeTx] = $result;
 
         return response()->json([
             'transfer_group' => $group,
             'transactions' => $pair,
+            'fee_transaction' => $feeTx,
         ], 201);
     }
 }

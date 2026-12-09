@@ -32,6 +32,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
 Route::post('/email/resend-public', [AuthController::class, 'resendVerificationPublic'])->middleware('throttle:3,1');
 Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1');
+// Pemulihan 2FA manual (FR-AUTH-16): dari layar tantangan (challenge) — publik tapi dibatasi.
+Route::post('/two-factor/recovery-request', [AuthController::class, 'requestTwoFactorRecovery'])->middleware('throttle:3,1');
 Route::post('/feedback-public', [FeedbackController::class, 'storePublic'])->middleware('throttle:3,1');
 
 // Perlu login (token Sanctum). token.active menegakkan kedaluwarsa
@@ -43,6 +45,8 @@ Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
 
     // Profil: ubah nama/email, kata sandi, foto, ekspor data, dan hapus akun.
     Route::get('/profile/export', [ProfileController::class, 'export']);
+    // Ekspor semua data sebagai arsip ZIP berisi CSV (FR-EXP-01).
+    Route::get('/export/all', [ProfileController::class, 'exportAll']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/profile/email/resend', [ProfileController::class, 'resendPendingEmail'])->middleware('throttle:3,1');
     Route::post('/profile/email/cancel', [ProfileController::class, 'cancelPendingEmail']);
@@ -124,6 +128,8 @@ Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
 
     // Catatan utang & piutang
     Route::get('/debts', [DebtController::class, 'index']);
+    // Bagi tagihan menjadi beberapa piutang sekaligus (FR-DEBT-09) — sebelum /debts/{id}.
+    Route::post('/debts/split', [DebtController::class, 'split']);
     Route::post('/debts', [DebtController::class, 'store']);
     Route::get('/debts/{id}', [DebtController::class, 'show']);
     Route::put('/debts/{id}', [DebtController::class, 'update']);

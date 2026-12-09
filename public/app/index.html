@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=111">
-<link rel="stylesheet" href="/app/tw.css?v=111">
-  <link rel="stylesheet" href="/app/tw-web.css?v=111">
+<link rel="stylesheet" href="/app/styles.css?v=112">
+<link rel="stylesheet" href="/app/tw.css?v=112">
+  <link rel="stylesheet" href="/app/tw-web.css?v=112">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -165,6 +165,8 @@
           <p class="error hidden"></p>
           <button class="btn primary" type="submit">Verifikasi &amp; masuk</button>
           <button class="btn ghost" type="button" id="btn-2fa-back">Kembali</button>
+          <p class="auth-alt" style="margin-top:.6rem">Kehilangan authenticator &amp; kode cadangan? <a href="#" id="btn-2fa-recovery">Minta pemulihan 2FA</a></p>
+          <p class="muted small hidden" id="tf-recovery-note"></p>
         </form>
         <p class="auth-alt">Belum punya akun? <a href="#" data-nav="register">Daftar</a></p>
       </section>
@@ -2653,70 +2655,7 @@
           </article>
         </section>
 
-        <!-- Row 4: Split Bill Card -->
-        <section aria-label="Kalkulator Split Bill" class="bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-title text-title-md text-on-surface">Split Bill</h2>
-            <span class="font-body text-body-sm text-on-surface-muted">Bagi tagihan makan atau nongkrong dengan cepat</span>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Left Form -->
-            <form id="web-split-form" class="flex flex-col gap-4">
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-sm text-on-surface-muted uppercase">Total Tagihan</span>
-                <div class="relative flex items-center">
-                  <span class="font-headline text-title-md text-on-surface-muted absolute left-3.5">Rp</span>
-                  <input id="web-split-total" type="text" value="240000" inputmode="numeric" class="w-full pl-11 pr-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-headline text-title-md text-on-surface tabular-nums focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">
-                </div>
-              </label>
-
-              <label class="flex flex-col gap-1.5">
-                <span class="font-label text-label-sm text-on-surface-muted uppercase">Daftar Nama (pisahkan dengan koma)</span>
-                <textarea id="web-split-names" rows="3" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface focus:bg-card focus:border-primary focus-visible:ring-2 focus-visible:ring-primary outline-none">Aan, Budi, Citra, Dinda</textarea>
-              </label>
-
-              <div>
-                <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 transition-opacity">Hitung</button>
-              </div>
-            </form>
-
-            <!-- Right Result List -->
-            <div class="rounded-lg bg-surface-soft border border-border p-4 flex flex-col justify-between gap-4">
-              <div class="flex flex-col gap-2">
-                <div class="flex items-center justify-between pb-2 border-b border-border">
-                  <span class="font-label text-label-sm text-on-surface-muted uppercase">Hasil Pembagian</span>
-                  <span id="web-split-summary" class="font-label text-label-sm text-primary tabular-nums">4 orang · Rp60.000 / orang</span>
-                </div>
-                <ul id="web-split-list" class="divide-y divide-border">
-                  <li class="py-2 flex items-center justify-between">
-                    <span class="font-label text-label-lg text-on-surface">Aan</span>
-                    <span class="font-label text-label-lg text-on-surface tabular-nums">Rp60.000</span>
-                  </li>
-                  <li class="py-2 flex items-center justify-between">
-                    <span class="font-label text-label-lg text-on-surface">Budi</span>
-                    <span class="font-label text-label-lg text-on-surface tabular-nums">Rp60.000</span>
-                  </li>
-                  <li class="py-2 flex items-center justify-between">
-                    <span class="font-label text-label-lg text-on-surface">Citra</span>
-                    <span class="font-label text-label-lg text-on-surface tabular-nums">Rp60.000</span>
-                  </li>
-                  <li class="py-2 flex items-center justify-between">
-                    <span class="font-label text-label-lg text-on-surface">Dinda</span>
-                    <span class="font-label text-label-lg text-on-surface tabular-nums">Rp60.000</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div class="flex justify-end">
-                <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-card border border-border text-on-surface font-label text-label-sm hover:bg-primary-soft transition-colors">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
-                  <span>Salin hasil</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <!-- Split Bill pindah ke Utang & Piutang (Fase 4, FR-DEBT-09). -->
 
         <!-- Bottom CTA Link -->
         <div class="flex justify-center pt-1 pb-4">
@@ -2774,14 +2713,7 @@
         </div>
         <p class="muted small">Berkas tersimpan sebagai tabungly-&lt;bulan&gt; (mis. tabungly-2026-11).</p>
       </div>
-      <div class="card" id="split-card">
-        <h3>Split Bill</h3>
-        <label>Total tagihan (Rp) <input type="number" id="split-total" min="1" step="any" placeholder="125000"></label>
-        <label>Nama (satu per baris) <textarea id="split-people" rows="4" placeholder="Aan&#10;Fathi&#10;Azmi&#10;Nugraha"></textarea></label>
-        <button class="btn primary" type="button" id="split-go">Hitung</button>
-        <div id="split-result"></div>
-        <button class="btn ghost hidden" type="button" id="split-copy">Salin hasil</button>
-      </div>
+      <!-- Split Bill pindah ke Utang & Piutang (Fase 4, FR-DEBT-09). -->
     </section>
 
     <!-- Analisis AI -->
@@ -3326,7 +3258,7 @@
 
     <!-- Utang & piutang -->
     <section id="view-debts" class="view hidden">
-      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Utang &amp; Piutang</h2><button class="btn primary small-btn" type="button" id="btn-debt-add-head">＋ Utang</button></div>
+      <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Utang &amp; Piutang</h2><button class="btn ghost small-btn" type="button" id="btn-split-open">Bagi tagihan</button><button class="btn primary small-btn" type="button" id="btn-debt-add-head">＋ Utang</button></div>
       <div class="debt-summary">
         <div class="card debt-sum-card"><p class="muted small">Piutang beredar</p><p class="debt-sum-num" id="debt-sum-piutang">Rp0</p><p class="muted small" id="debt-sum-piutang-n">0 catatan</p></div>
         <div class="card debt-sum-card"><p class="muted small">Utang saya</p><p class="debt-sum-num expense" id="debt-sum-utang">Rp0</p><p class="muted small" id="debt-sum-utang-n">0 catatan</p></div>
@@ -4792,7 +4724,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v111</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v112</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4805,7 +4737,7 @@
           <div id="del-account-box" class="hidden" style="margin-top:.8rem">
           <p class="muted small">Sebelum menghapus, Anda bisa mengunduh salinan semua data akun (profil, dompet, transaksi, target, utang, berulang, kategori) sebagai berkas JSON.</p>
           <div class="row-btns" style="margin-bottom:.8rem">
-            <button class="btn ghost" type="button" id="del-account-export">⤓ Unduh salinan data saya</button>
+            <button class="btn ghost" type="button" id="del-account-export">⤓ Unduh salinan data saya (ZIP berisi CSV)</button>
           </div>
           <label>Kata sandi Anda (untuk memastikan ini benar Anda)
             <span class="pw-wrap"><input type="password" id="del-account-pw" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
@@ -5060,6 +4992,43 @@
     </div>
   </div>
 
+  <!-- Lembar Bagi Tagihan (FR-DEBT-09): hasil per orang dapat langsung
+       dijadikan catatan piutang lewat POST /debts/split. -->
+  <div id="split-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Bagi tagihan">
+      <div class="sheet-head">
+        <h3>Bagi tagihan</h3>
+        <button class="sheet-x" type="button" data-close-sheet="split-overlay" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-split">
+        <label>Total tagihan (Rp) <input type="text" name="total" required inputmode="numeric" placeholder="300.000"></label>
+        <label>Untuk apa? (catatan) <input type="text" name="note" maxlength="255" placeholder="misal: Makan malam di Warteg Bahari"></label>
+        <label>Tanggal <input type="date" name="date" required></label>
+        <label>Jatuh tempo (opsional) <input type="date" name="due_date"></label>
+        <label>Dompet asal (opsional)
+          <select name="wallet_id" id="split-wallet"><option value="">Tidak ditautkan — saldo tidak bergerak</option></select>
+        </label>
+        <p class="muted small">Bila dompet dipilih, uang pokok tiap piutang benar-benar keluar dari dompet itu, sama seperti piutang biasa.</p>
+        <div class="debt-seg" id="split-mode-seg">
+          <button type="button" data-smode="rata" class="active">Sama rata</button>
+          <button type="button" data-smode="manual">Atur sendiri</button>
+        </div>
+        <div id="split-rata-box">
+          <label>Nama (satu per baris) <textarea name="names" rows="4" placeholder="Budi&#10;Citra&#10;Dinda"></textarea></label>
+          <button class="btn ghost" type="button" id="split-compute">Hitung bagian</button>
+        </div>
+        <div id="split-manual-box" class="hidden">
+          <div id="split-manual-rows"></div>
+          <button class="btn ghost" type="button" id="split-add-row">＋ Tambah orang</button>
+          <button class="btn ghost" type="button" id="split-manual-apply">Pakai daftar ini</button>
+        </div>
+        <div id="split-rows"></div>
+        <p class="error hidden"></p>
+        <button class="btn primary hidden" type="button" id="split-all">Jadikan semua piutang</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Panel Sesuaikan Saldo Dompet (FR-WALLET-05) -->
   <div id="adjust-overlay" class="sheet-overlay hidden">
     <div class="sheet" role="dialog" aria-label="Sesuaikan saldo dompet">
@@ -5236,8 +5205,9 @@
         <button class="btn ghost tr-swap" type="button" id="tr-swap" aria-label="Tukar arah"><span class="material-symbols-outlined">swap_vert</span><span class="tr-swap-label">Tukar arah</span></button>
         <label class="tr-field"><span class="tr-ic material-symbols-outlined" id="tr-to-ic">account_balance_wallet</span><span class="tr-fields"><span class="tr-lab">Ke</span><select name="to_wallet_id" id="tr-to" required></select></span></label>
         <label class="tr-amount"><span class="tr-lab2">Nominal</span><span class="tr-amt-box"><span class="rp">Rp</span><input type="text" name="amount" required inputmode="numeric" placeholder="100.000"></span></label>
+        <label>Biaya admin (opsional) <input type="text" name="fee" inputmode="numeric" placeholder="0 — misal 2.500 untuk biaya transfer bank"></label>
         <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="misal: Top up GoPay mingguan"></label>
-        <p class="tr-info">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran.</p>
+        <p class="tr-info">ⓘ Pindah saldo tidak dihitung sebagai pemasukan atau pengeluaran. Biaya admin, bila diisi, dicatat sebagai pengeluaran terpisah berkategori Biaya admin.</p>
         <p class="error hidden"></p>
         <button class="btn primary" type="submit">Pindahkan</button>
         <button class="btn ghost" type="button" data-close-sheet="transfer-sheet">Batal</button>
@@ -5554,6 +5524,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=111"></script>
+<script src="/app/app.js?v=112"></script>
 </body>
 </html>

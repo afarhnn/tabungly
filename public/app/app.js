@@ -1319,6 +1319,23 @@ $('#btn-2fa-back').addEventListener('click', () => {
   $('#form-login').classList.remove('hidden');
 });
 
+/* Minta pemulihan 2FA (FR-AUTH-16): tercatat + diteruskan ke pemilik
+   untuk diproses manual; identitas diverifikasi lewat email terdaftar. */
+$('#btn-2fa-recovery')?.addEventListener('click', async (e) => {
+  e.preventDefault();
+  const note = $('#tf-recovery-note');
+  try {
+    const data = await api('/two-factor/recovery-request', {
+      method: 'POST',
+      body: { challenge: state.tfChallenge },
+    });
+    if (note) { note.textContent = data.message; note.classList.remove('hidden'); }
+    toast('Permintaan pemulihan terkirim.');
+  } catch (err) {
+    if (note) { note.textContent = err.message; note.classList.remove('hidden'); }
+  }
+});
+
 $('#form-register').addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
@@ -3112,6 +3129,8 @@ $('#form-transfer')?.addEventListener('submit', async (e) => {
     amount: parseMoney(form.amount.value),
     note: form.note.value || null,
   };
+  const fee = parseMoney(form.fee?.value || '');
+  if (fee > 0) payload.fee = fee;
   if (!payload.amount || payload.amount < 1) { formError(form, 'Nominal harus lebih dari 0.'); return; }
   if (payload.from_wallet_id === payload.to_wallet_id) { formError(form, 'Dompet asal dan tujuan harus berbeda.'); return; }
   const toName = (state.wallets.find(w => w.id === payload.to_wallet_id) || {}).name || 'dompet tujuan';
@@ -3123,7 +3142,7 @@ $('#form-transfer')?.addEventListener('submit', async (e) => {
     renderWallets();
     if (state.walletDetailId) fillWalletDetail();
     const ids = (res.transactions || []).map(t => t.id);
-    toastAction(`${fmtRp(payload.amount)} dipindahkan ke ${toName}`, 'Urungkan', async () => {
+    toastAction(`${fmtRp(payload.amount)} dipindahkan ke ${toName}` + (payload.fee ? ` · biaya admin ${fmtRp(payload.fee)} tercatat sebagai pengeluaran` : ''), 'Urungkan', async () => {
       try {
         for (const id of ids) await api('/transactions/' + id, { method: 'DELETE' });
         await loadWallets();
@@ -3841,6 +3860,7 @@ moneyify($('#form-deposit')?.amount, false);
 moneyify($('#form-goal-use')?.amount, false);
 moneyify($('#form-recurring')?.amount, false);
 moneyify($('#form-transfer')?.amount, false);
+moneyify($('#form-transfer')?.fee, false);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/app/sw.js').catch(() => {});
   /* Saat service worker versi baru mengambil alih, muat ulang halaman
@@ -4248,23 +4268,24 @@ $('#btn-delete-account').addEventListener('click', () => {
   $('#del-account-box').classList.remove('hidden');
   $('#del-account-pw').focus();
 });
-/* Unduh salinan semua data akun (JSON) — ditawarkan sebelum hapus. */
+/* Unduh salinan semua data akun sebagai arsip ZIP berisi CSV
+   (FR-EXP-01) — ditawarkan sebelum hapus akun & di Data & privasi. */
 $('#del-account-export')?.addEventListener('click', async () => {
   try {
-    const res = await fetch('/api/profile/export', {
-      headers: { 'Authorization': 'Bearer ' + state.token, 'Accept': 'application/json' },
+    const res = await fetch('/api/export/all', {
+      headers: { 'Authorization': 'Bearer ' + state.token, 'Accept': 'application/zip' },
     });
     if (!res.ok) throw new Error('Gagal menyiapkan ekspor (HTTP ' + res.status + ').');
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tabungly-data-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '.json';
+    a.download = 'tabungly-data-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '.zip';
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('Salinan data diunduh.');
+    toast('Salinan data (ZIP berisi CSV) diunduh.');
   } catch (err) { toast(err.message); }
 });
 $('#del-account-cancel').addEventListener('click', () => {
@@ -5250,7 +5271,9 @@ $('#form-recurring')?.addEventListener('submit', async (e) => {
   setBusy(form, false);
 });
 
-/* ================= Laporan: PDF + split bill ================= */
+/* ================= Laporan: PDF =================
+   (Split bill pindah ke Utang & Piutang pada Fase 4 / FR-DEBT-09 —
+   mesin hitungnya kini di lembar Bagi tagihan, bukan di Laporan.) */
 async function downloadPdf(month) {
   const res = await fetch('/api/transactions/export-pdf?month=' + month, {
     headers: { 'Authorization': 'Bearer ' + state.token },
@@ -5380,29 +5403,6 @@ $('#share-send')?.addEventListener('click', async () => {
 $('#report-export-pdf')?.addEventListener('click', async () => {
   try { await downloadPdf($('#report-month').value || monthNow()); }
   catch (err) { toast(err.message); }
-});
-
-$('#split-go')?.addEventListener('click', () => {
-  const total = Number($('#split-total').value);
-  const names = $('#split-people').value.split('\n').map(s => s.trim()).filter(Boolean);
-  const box = $('#split-result');
-  if (!total || total < 1) { box.innerHTML = '<p class="error">Isi total tagihan dulu.</p>'; return; }
-  if (names.length < 2) { box.innerHTML = '<p class="error">Tulis minimal 2 nama (satu per baris).</p>'; return; }
-  const base = Math.floor(total / names.length);
-  let sisa = total - base * names.length;
-  const rows = names.map(n => {
-    const extra = sisa > 0 ? 1 : 0;
-    if (sisa > 0) sisa--;
-    return { n, v: base + extra };
-  });
-  box.innerHTML = '<h4>Hasil bagi rata</h4>' + rows.map(r => `
-    <div class="bill-row"><span>${esc(r.n)}</span><strong>${fmtRp(r.v)}</strong></div>`).join('') +
-    `<button class="btn ghost" type="button" id="split-copy">Salin hasil</button>`;
-  $('#split-copy').addEventListener('click', async () => {
-    const text = 'Split bill Tabungly — total ' + fmtRp(total) + '\n' + rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
-    try { await navigator.clipboard.writeText(text); toast('Hasil disalin — tinggal tempel ke chat.'); }
-    catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
-  });
 });
 
 /* ================= Profil: masukan + instal ================= */
@@ -5819,6 +5819,122 @@ async function deletePayment(payId) {
     });
   } catch (e) { toastError(e.message); }
 }
+
+/* ================= Bagi tagihan (FR-DEBT-09) =================
+   Lembar di halaman Utang & Piutang (kedua struktur): total dibagi
+   sama rata atau diatur sendiri, lalu tiap orang dapat dijadikan
+   piutang lewat POST /debts/split. Mesin hitungnya satu-satunya di
+   sini — pintu lama di Laporan sudah dihapus. */
+let splitRows = [];
+function renderSplitRows() {
+  const box = $('#split-rows');
+  if (!box) return;
+  box.innerHTML = splitRows.map((r, i) => `
+    <div class="split-row" style="display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)">
+      <span style="flex:1">${esc(r.name)}</span>
+      <strong>${fmtRp(r.amount)}</strong>
+      ${r.done
+        ? '<span class="muted small">✓ jadi piutang</span>'
+        : `<button class="btn ghost small-btn" type="button" data-split-make="${i}">Jadikan piutang</button>`}
+    </div>`).join('');
+  $('#split-all')?.classList.toggle('hidden', !splitRows.some(r => !r.done));
+  box.querySelectorAll('[data-split-make]').forEach(btn => btn.addEventListener('click', () => makeSplitDebt(Number(btn.dataset.splitMake), btn)));
+}
+async function postSplitItems(items, btn) {
+  const f = $('#form-split');
+  const payload = {
+    items,
+    date: f.date.value,
+    due_date: f.due_date.value || null,
+    note: f.note.value.trim() || null,
+    wallet_id: f.wallet_id.value ? Number(f.wallet_id.value) : null,
+  };
+  if (btn) setBusy(btn, true, 'Membuat…');
+  try {
+    await api('/debts/split', { method: 'POST', body: payload });
+    return true;
+  } finally { if (btn) setBusy(btn, false); }
+}
+async function makeSplitDebt(i, btn) {
+  const r = splitRows[i];
+  if (!r || r.done) return;
+  const err = $('#form-split .error');
+  try {
+    await postSplitItems([{ person_name: r.name, amount: r.amount }], btn);
+    r.done = true;
+    renderSplitRows();
+    loadDebts();
+    toast('Piutang untuk ' + r.name + ' dibuat: ' + fmtRp(r.amount) + '.');
+  } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+}
+$('#split-all')?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const err = $('#form-split .error');
+  const remaining = splitRows.filter(r => !r.done);
+  if (!remaining.length) return;
+  try {
+    await postSplitItems(remaining.map(r => ({ person_name: r.name, amount: r.amount })), btn);
+    splitRows.forEach(r => { r.done = true; });
+    renderSplitRows();
+    loadDebts();
+    toast(remaining.length + ' piutang dibuat dari bagi tagihan.');
+  } catch (e2) { err.textContent = e2.message; err.classList.remove('hidden'); }
+});
+function openSplitSheet() {
+  const f = $('#form-split');
+  f.reset();
+  f.date.value = new Date().toISOString().slice(0, 10);
+  $('#split-wallet').innerHTML = '<option value="">Tidak ditautkan — saldo tidak bergerak</option>' +
+    (state.wallets || []).map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  splitRows = [];
+  renderSplitRows();
+  $('#split-manual-rows').innerHTML = '';
+  addSplitManualRow(); addSplitManualRow();
+  f.querySelector('.error').classList.add('hidden');
+  $('#split-overlay').classList.remove('hidden');
+}
+$('#btn-split-open')?.addEventListener('click', openSplitSheet);
+$('#split-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'split-overlay') e.target.classList.add('hidden'); });
+$$('#split-mode-seg [data-smode]').forEach(btn => btn.addEventListener('click', () => {
+  $$('#split-mode-seg [data-smode]').forEach(b => b.classList.toggle('active', b === btn));
+  const manual = btn.dataset.smode === 'manual';
+  $('#split-rata-box').classList.toggle('hidden', manual);
+  $('#split-manual-box').classList.toggle('hidden', !manual);
+}));
+$('#split-compute')?.addEventListener('click', () => {
+  const f = $('#form-split');
+  const err = f.querySelector('.error');
+  const total = parseMoney(f.total.value);
+  const names = f.names.value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!total || total < 1) { err.textContent = 'Isi total tagihan dulu.'; err.classList.remove('hidden'); return; }
+  if (!names.length) { err.textContent = 'Isi minimal satu nama.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  const base = Math.floor(total / names.length);
+  let sisa = total - base * names.length;
+  splitRows = names.map(n => ({ name: n, amount: base + (sisa-- > 0 ? 1 : 0), done: false }));
+  renderSplitRows();
+});
+function addSplitManualRow() {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:.5rem;margin-bottom:.5rem';
+  row.innerHTML = '<input type="text" data-sm-name maxlength="100" placeholder="Nama" style="flex:1">'
+    + '<input type="text" data-sm-amount inputmode="numeric" placeholder="Rp bagian" style="width:9rem">';
+  moneyify(row.querySelector('[data-sm-amount]'), false);
+  $('#split-manual-rows').append(row);
+}
+$('#split-add-row')?.addEventListener('click', addSplitManualRow);
+$('#split-manual-apply')?.addEventListener('click', () => {
+  const err = $('#form-split .error');
+  const rows = [...$$('#split-manual-rows > div')].map(div => ({
+    name: div.querySelector('[data-sm-name]').value.trim(),
+    amount: parseMoney(div.querySelector('[data-sm-amount]').value),
+  })).filter(r => r.name && r.amount > 0);
+  if (!rows.length) { err.textContent = 'Isi minimal satu orang dengan nominal bagiannya.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  splitRows = rows.map(r => ({ name: r.name, amount: r.amount, done: false }));
+  renderSplitRows();
+});
+moneyify($('#form-split')?.total, false);
 
 /* ================= Pengaturan: Keamanan (2FA, PIN, sesi) ================= */
 async function loadSecurity() {
@@ -7936,7 +8052,7 @@ const rQ = (sel) => document.querySelector('.report-web ' + sel);
 const rQAll = (sel) => [...document.querySelectorAll('.report-web ' + sel)];
 const REPORT_DONUT_COLORS = ['#0F5D4E', '#34A853', '#0A3D33', '#94A3B8', '#7FB69E'];
 let reportWebInit = false;
-let webSplitState = null;
+/* webSplitState dihapus bersama pintu split bill Laporan (Fase 4). */
 
 function reportDelta(cmp, keys) {
   const p = cmp?.perbandingan || {};
@@ -8110,33 +8226,10 @@ function initReportWeb() {
   const pdfB = [...root.querySelectorAll('button')].find(b => /Unduh PDF/.test(b.textContent));
   if (csvB) csvB.addEventListener('click', () => $('#report-export')?.click());
   if (pdfB) pdfB.addEventListener('click', () => $('#report-export-pdf')?.click());
-  const copyB = [...root.querySelectorAll('button')].find(b => /Salin hasil/.test(b.textContent));
-  if (copyB) copyB.addEventListener('click', async () => {
-    if (!webSplitState) { toast('Hitung dulu pembagiannya.'); return; }
-    const text = 'Split bill Tabungly — total ' + fmtRp(webSplitState.total) + '\n' + webSplitState.rows.map(r => `${r.n}: ${fmtRp(r.v)}`).join('\n');
-    try { await navigator.clipboard.writeText(text); toast('Hasil disalin — tinggal tempel ke chat.'); }
-    catch { toast('Tidak bisa menyalin otomatis di browser ini.'); }
-  });
   const aiLink = [...root.querySelectorAll('a, button')].find(b => /Minta Analisis AI/.test(b.textContent));
   if (aiLink) aiLink.addEventListener('click', () => { const m = $('#report-month').value; const ai = $('#ai-month'); if (m && ai) ai.value = m; showApp('ai'); });
-  /* Split bill web */
-  $('#web-split-form')?.addEventListener('submit', (e) => e.preventDefault());
-  const goB = [...root.querySelectorAll('button')].find(b => /Hitung/.test(b.textContent));
-  if (goB) goB.type = 'button';
-  if (goB) goB.addEventListener('click', () => {
-    const total = Number(String($('#web-split-total')?.value || '').replace(/[^\d]/g, ''));
-    const names = ($('#web-split-names')?.value || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean);
-    const sumBox = $('#web-split-summary'), listBox = $('#web-split-list');
-    if (!listBox) return;
-    if (!total || total < 1) { listBox.innerHTML = '<p class="font-body text-body-sm text-error">Isi total tagihan dulu.</p>'; return; }
-    if (names.length < 2) { listBox.innerHTML = '<p class="font-body text-body-sm text-error">Tulis minimal 2 nama (pisahkan dengan koma atau baris baru).</p>'; return; }
-    const base = Math.floor(total / names.length);
-    let sisa = total - base * names.length;
-    const rows = names.map(n => { const extra = sisa > 0 ? 1 : 0; if (sisa > 0) sisa--; return { n, v: base + extra }; });
-    if (sumBox) sumBox.textContent = `${names.length} orang · ${fmtRp(rows[0].v)} / orang`;
-    webSplitState = { total, rows };
-    listBox.innerHTML = rows.map(r => `<li class="py-2 flex items-center justify-between"><span class="font-label text-label-lg text-on-surface">${esc(r.n)}</span><strong class="font-label text-label-lg text-on-surface tabular-nums">${fmtRp(r.v)}</strong></li>`).join('');
-  });
+  /* Split bill web DIHAPUS dari Laporan (Fase 4, FR-DEBT-09):
+     fitur pindah ke Utang & Piutang sebagai lembar Bagi tagihan. */
 }
 
 /* ===== Analisis AI Web (salinan Stitch): 3 keadaan + data ===== */

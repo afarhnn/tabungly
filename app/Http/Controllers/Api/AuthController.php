@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Notifications\VerifyEmailId;
+use App\Support\SecurityNotify;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,6 +74,8 @@ class AuthController extends Controller
 
         if (! Auth::attempt($data)) {
             \Illuminate\Support\Facades\RateLimiter::hit($akunKey, 60);
+            // Jejak keamanan (NFR-09): percobaan masuk yang gagal.
+            SecurityEvent::record(User::where('email', $data['email'])->first(), 'login_failed', $request, $data['email']);
             return response()->json(['message' => 'Email atau kata sandi salah.'], 401);
         }
         \Illuminate\Support\Facades\RateLimiter::clear($akunKey);
@@ -99,6 +103,8 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
+
+        SecurityEvent::record($user, 'login_success', $request);
 
         return response()->json([
             'user' => $user,
@@ -143,9 +149,50 @@ class AuthController extends Controller
         \Illuminate\Support\Facades\Cache::forget('2fa-challenge:' . $data['challenge']);
         $token = $user->createToken($request->input('device_name') ?: 'moneylog')->plainTextToken;
 
+        SecurityEvent::record($user, 'login_success', $request);
+
         return response()->json([
             'user' => $user,
             'token' => $token,
+        ]);
+    }
+
+    /**
+     * Minta pemulihan 2FA (FR-AUTH-16): pengguna yang kehilangan
+     * authenticator DAN kode cadangan memintanya dari layar tantangan
+     * (memakai challenge yang masih hidup) atau saat masih masuk dari
+     * perangkat lain. Permintaan tercatat sebagai security_event dan
+     * diteruskan ke email pemilik aplikasi (env MAIL_OWNER) untuk
+     * diproses manual dengan `tabungly:reset-2fa`.
+     */
+    public function requestTwoFactorRecovery(Request $request): JsonResponse
+    {
+        $user = $request->user('sanctum');
+        if (! $user && $request->filled('challenge')) {
+            $userId = \Illuminate\Support\Facades\Cache::get('2fa-challenge:' . $request->input('challenge'));
+            $user = $userId ? User::find($userId) : null;
+        }
+
+        if (! $user || ! $user->hasTwoFactorEnabled()) {
+            return response()->json([
+                'message' => 'Permintaan tidak dapat diproses. Pastikan Anda meminta dari layar verifikasi 2 langkah sesudah masuk, atau hubungi pemilik lewat email terdaftar Anda.',
+            ], 422);
+        }
+
+        SecurityEvent::record($user, 'two_factor_recovery_requested', $request);
+
+        $owner = (string) config('mail.owner');
+        if ($owner !== '') {
+            try {
+                \Illuminate\Support\Facades\Notification::route('mail', $owner)
+                    ->notify(new \App\Notifications\TwoFactorRecoveryRequestedId($user, $request->ip()));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json([
+            'message' => 'Permintaan pemulihan terkirim ke pemilik Tabungly. Identitas Anda akan diverifikasi lewat email terdaftar sebelum 2FA dinonaktifkan; periksa kotak masuk Anda.',
         ]);
     }
 
@@ -219,6 +266,9 @@ class AuthController extends Controller
 
             // Kata sandi berganti: cabut semua token lama.
             $user->tokens()->delete();
+
+            SecurityEvent::record($user, 'password_reset');
+            SecurityNotify::alert($user, 'password_reset');
 
             event(new PasswordReset($user));
         });

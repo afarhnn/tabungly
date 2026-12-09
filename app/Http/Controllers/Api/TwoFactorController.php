@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\SecurityEvent;
 use App\Services\Totp;
+use App\Support\SecurityNotify;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -63,6 +65,9 @@ class TwoFactorController extends Controller
             )),
         ])->save();
 
+        SecurityEvent::record($user, 'two_factor_enabled', $request);
+        SecurityNotify::alert($user, 'two_factor_enabled');
+
         // Kode cadangan ditampilkan SEKALI ini saja; yang tersimpan hanya hash-nya.
         return response()->json([
             'message' => 'Autentikasi dua langkah aktif.',
@@ -85,6 +90,9 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        SecurityEvent::record($user, 'two_factor_disabled', $request);
+        SecurityNotify::alert($user, 'two_factor_disabled');
 
         return response()->json(['message' => 'Autentikasi dua langkah dinonaktifkan.']);
     }

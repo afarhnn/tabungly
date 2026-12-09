@@ -47,6 +47,18 @@
 </details>
 
 <details>
+  <summary>Saya kehilangan aplikasi authenticator dan kode cadangan 2FA. Bagaimana memulihkan akun?</summary>
+  <p>Pemulihan 2FA diproses <strong>manual oleh pemilik Tabungly</strong> agar tidak bisa disalahgunakan orang lain:</p>
+  <ol>
+    <li>Di layar verifikasi 2 langkah (sesudah memasukkan kata sandi), ketuk <strong>“Minta pemulihan 2FA”</strong>. Permintaan Anda tercatat dan diteruskan ke pemilik. Anda juga bisa mengirim permintaan dari <strong>email yang terdaftar</strong> di akun Anda.</li>
+    <li>Pemilik memverifikasi bahwa permintaan benar datang dari pemilik email terdaftar itu.</li>
+    <li>Bila sah, pemilik menonaktifkan 2FA akun Anda dan prosesnya tercatat di jejak keamanan akun. Anda menerima email pemberitahuan bahwa 2FA telah diatur ulang.</li>
+    <li>Masuk kembali dengan kata sandi, lalu aktifkan lagi verifikasi 2 langkah dari <strong>Profil &gt; Keamanan</strong> dan simpan kode cadangan yang baru di tempat aman.</li>
+  </ol>
+  <p>Selama 2FA masih aktif dan Anda tidak bisa melewati verifikasi, akun tidak dapat dibuka dengan cara lain — ini disengaja demi keamanan data keuangan Anda.</p>
+</details>
+
+<details>
   <summary>Bagaimana menghapus akun saya?</summary>
   <p>Di halaman <strong>Profil</strong> ada zona <strong>Hapus akun</strong>. Penghapusan bersifat permanen: akun, dompet, transaksi, dan foto Anda hilang dan tidak bisa dikembalikan.</p>
 </details>

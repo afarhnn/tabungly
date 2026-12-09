@@ -4242,3 +4242,15 @@ body.menu-baru .prof-old { display: none; }
 /* --- Onboarding 2 langkah --- */
 #onboarding2 .ob-card { position: relative; }
 .ob2-x { position: absolute; top: .6rem; right: .6rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; z-index: 2; }
+
+/* ===== Kontras teks petunjuk (NFR-12, Fase 4 v112) =====
+   Placeholder adalah teks: varian pudar 65–75% dari #475569 di atas
+   Cream hanya ±3,3–3,9:1. Dipakai #64748B solid (4,55:1 di Cream
+   #FAFAF8; 4,76:1 di putih) dan #9DB4A8 di mode gelap (6,99:1 di
+   kartu #12291F; 7,79:1 di latar #0A1F19). Slate merek #94A3B8
+   (2,45:1 di Cream) hanya untuk aksen dekoratif grafik/donat —
+   tidak pernah untuk teks; token teks utama memang sudah lolos:
+   tinta #0F172A 17,08:1 & redup #475569 7,25:1 di Cream. */
+input::placeholder, textarea::placeholder { color: #64748B !important; opacity: 1; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #9DB4A8 !important; }

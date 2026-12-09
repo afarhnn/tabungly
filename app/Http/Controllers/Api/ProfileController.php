@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\SecurityEvent;
+use App\Support\SecurityNotify;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -49,6 +51,7 @@ class ProfileController extends Controller
         // tertunda dan kirim tautan konfirmasi ke alamat BARU.
         // Email lama tetap berlaku penuh sampai tautan diklik.
         $user->update(['pending_email' => $data['email']]);
+        SecurityEvent::record($user, 'email_change_requested', $request, $data['email']);
         \Illuminate\Support\Facades\Notification::route('mail', $data['email'])
             ->notify(new \App\Notifications\VerifyPendingEmailId($user->fresh()));
 
@@ -102,6 +105,9 @@ class ProfileController extends Controller
             $tokens->where('id', '!=', $current->id);
         }
         $tokens->delete();
+
+        SecurityEvent::record($request->user(), 'password_changed', $request);
+        SecurityNotify::alert($request->user(), 'password_changed');
 
         return response()->json(['message' => 'Kata sandi berhasil diubah.']);
     }
@@ -215,6 +221,94 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Ekspor SEMUA data sebagai satu arsip ZIP berisi CSV per kelompok
+     * (FR-EXP-01): profil, dompet, transaksi, kategori, target, setoran
+     * target, utang, pembayaran utang, berulang. Hanya data pengguna
+     * yang sedang masuk. Ditawarkan di Profil > Data & privasi dan pada
+     * layar Hapus akun, menggantikan tawaran ekspor JSON di UI
+     * (endpoint JSON /profile/export tetap ada).
+     */
+    public function exportAll(Request $request)
+    {
+        $user = $request->user();
+
+        $csv = function (array $header, iterable $rows): string {
+            $fh = fopen('php://temp', 'r+');
+            fputcsv($fh, $header);
+            foreach ($rows as $row) {
+                fputcsv($fh, $row);
+            }
+            rewind($fh);
+            $out = stream_get_contents($fh);
+            fclose($fh);
+
+            return $out;
+        };
+        $tgl = fn ($d) => $d ? \Illuminate\Support\Carbon::parse($d)->format('Y-m-d') : '';
+
+        $files = [];
+        $files['profil.csv'] = $csv(['kolom', 'isi'], [
+            ['nama', $user->name],
+            ['email', $user->email],
+            ['terdaftar_sejak', $user->created_at?->toIso8601String()],
+            ['diekspor_pada', now()->toIso8601String()],
+        ]);
+        $files['dompet.csv'] = $csv(['nama', 'tipe', 'saldo_awal', 'saldo', 'diarsipkan_pada', 'dihapus_pada'],
+            $user->wallets()->withTrashed()->get()->map(fn ($w) => [
+                $w->name, $w->type, (int) $w->initial_balance, $w->trashed() ? '' : (int) $w->balance,
+                $w->archived_at?->toIso8601String() ?? '', $w->deleted_at?->toIso8601String() ?? '',
+            ]));
+        $files['kategori.csv'] = $csv(['nama', 'tipe', 'ikon'],
+            $user->categories()->get()->map(fn ($c) => [$c->name, $c->type, $c->icon]));
+        $files['transaksi.csv'] = $csv(['tanggal', 'tipe', 'nominal', 'kategori', 'dompet', 'catatan', 'jenis', 'dihapus_pada'],
+            $user->transactions()->withTrashed()->with(['wallet:id,name', 'category:id,name'])
+                ->orderBy('date')->orderBy('id')->get()
+                ->map(fn ($t) => [
+                    $tgl($t->date), $t->type, (int) $t->amount, $t->category?->name, $t->wallet?->name,
+                    $t->note, $t->kind, $t->deleted_at?->toIso8601String() ?? '',
+                ]));
+        $goals = $user->savingsGoals()->withTrashed()->with('deposits')->get();
+        $files['target.csv'] = $csv(['nama', 'target_nominal', 'status', 'dibuat_pada'],
+            $goals->map(fn ($g) => [$g->name, (int) $g->target_amount, $g->status, $g->created_at?->format('Y-m-d')]));
+        $depositRows = [];
+        foreach ($goals as $g) {
+            foreach ($g->deposits as $d) {
+                $depositRows[] = [$g->name, $tgl($d->date), (int) $d->amount, $d->note];
+            }
+        }
+        $files['setoran_target.csv'] = $csv(['target', 'tanggal', 'nominal', 'catatan'], $depositRows);
+        $debts = $user->debts()->withTrashed()->with('payments')->get();
+        $files['utang.csv'] = $csv(['nama', 'arah', 'nominal', 'jatuh_tempo', 'catatan'],
+            $debts->map(fn ($d) => [$d->person_name, $d->direction, (int) $d->amount, $tgl($d->due_date), $d->note]));
+        $payRows = [];
+        foreach ($debts as $d) {
+            foreach ($d->payments as $p) {
+                $payRows[] = [$d->person_name, $tgl($p->date), (int) $p->amount];
+            }
+        }
+        $files['pembayaran_utang.csv'] = $csv(['nama', 'tanggal', 'nominal'], $payRows);
+        $files['berulang.csv'] = $csv(['catatan', 'tipe', 'nominal', 'frekuensi', 'mode', 'aktif', 'jalan_berikutnya'],
+            $user->recurringTransactions()->withTrashed()->get()->map(fn ($r) => [
+                $r->note, $r->type, (int) $r->amount, $r->frequency, $r->mode ?? 'auto',
+                $r->is_active ? 'ya' : 'tidak', $tgl($r->next_run),
+            ]));
+
+        $tmp = tempnam(sys_get_temp_dir(), 'tabungly-export-');
+        $zip = new \ZipArchive;
+        if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
+            return response()->json(['message' => 'Gagal menyiapkan arsip ekspor.'], 500);
+        }
+        foreach ($files as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        $zip->close();
+
+        return response()->download($tmp, 'tabungly-data-' . now()->format('Ymd') . '.zip', [
+            'Content-Type' => 'application/zip',
+        ])->deleteFileAfterSend(true);
+    }
+
     // Hapus akun beserta seluruh datanya secara permanen (FR-PROF-11).
     // Wajib kata sandi yang benar dan mengetik "HAPUS". Semua baris
     // milik pengguna — termasuk yang terhapus lunak — dihapus
@@ -228,6 +322,10 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Jejak terakhir akun ini (NFR-09): tercatat sebelum baris
+        // penggunanya hilang; security_events memang tanpa FK.
+        SecurityEvent::record($user, 'account_deleted', $request);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
             if ($user->avatar) {

@@ -46,5 +46,8 @@ Route::get('/email/verify-pending/{id}/{hash}', function (Request $request, int 
         'email_verified_at' => now(),
     ])->save();
 
+    \App\Models\SecurityEvent::record($user, 'email_changed', $request);
+    \App\Support\SecurityNotify::alert($user, 'email_changed');
+
     return view('email-terverifikasi');
 })->middleware('signed')->name('verification.verify-pending');

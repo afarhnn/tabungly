@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\SecurityEvent;
 use App\Services\Webauthn;
+use App\Support\SecurityNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -86,6 +88,9 @@ class PasskeyController extends Controller
             ['public_key' => $pem, 'sign_count' => $signCount, 'label' => $data['label'] ?? 'Perangkat ini'],
         );
 
+        SecurityEvent::record($user, 'passkey_added', $request);
+        SecurityNotify::alert($user, 'passkey_added');
+
         return response()->json([
             'id' => $passkey->id,
             'credential_id' => $passkey->credential_id,
@@ -106,6 +111,8 @@ class PasskeyController extends Controller
     {
         $passkey = $request->user()->passkeys()->findOrFail($id);
         $passkey->delete();
+        SecurityEvent::record($request->user(), 'passkey_removed', $request);
+        SecurityNotify::alert($request->user(), 'passkey_removed');
         return response()->json(['message' => 'Sidik jari dihapus.']);
     }
 
