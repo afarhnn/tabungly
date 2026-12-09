@@ -31,7 +31,7 @@ class InboxService
             return $existing;
         }
 
-        return $user->inboxItems()->create([
+        $item = $user->inboxItems()->create([
             'type' => 'recurring_due',
             'ref_type' => 'recurring',
             'ref_id' => $data['recurring_id'],
@@ -39,6 +39,11 @@ class InboxService
             'status' => 'open',
             'due_on' => $dueDate,
         ]);
+
+        // Fase 5: entri tagihan baru juga didorong ke perangkat.
+        app(PushService::class)->notifyInboxItem($item);
+
+        return $item;
     }
 
     /** Kabar pencatatan otomatis — selalu entri baru, tidak didedupe. */
@@ -121,7 +126,7 @@ class InboxService
                 $existing->update(['payload' => $payload]);
                 continue;
             }
-            $user->inboxItems()->create([
+            $item = $user->inboxItems()->create([
                 'type' => 'debt_due',
                 'ref_type' => 'debt',
                 'ref_id' => $debt->id,
@@ -136,6 +141,10 @@ class InboxService
                 'status' => 'open',
                 'due_on' => $due,
             ]);
+
+            // Fase 5: utang yang baru masuk jendela jatuh tempo
+            // didorong ke perangkat (entri lama yang disegarkan tidak).
+            app(PushService::class)->notifyInboxItem($item);
         }
     }
 

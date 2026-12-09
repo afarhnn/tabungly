@@ -1,10 +1,10 @@
-const CACHE = 'tabungly-v112';
+const CACHE = 'tabungly-v113';
 const SHELL = [
   '/app/',
   '/app/index.html',
-  '/app/styles.css?v=112',
-  '/app/tw.css?v=112',
-  '/app/app.js?v=112',
+  '/app/styles.css?v=113',
+  '/app/tw.css?v=113',
+  '/app/app.js?v=113',
   '/app/fonts/material-symbols-outlined.woff2',
   '/app/manifest.webmanifest',
   '/app/icons/icon-192.png?v=3',
@@ -50,5 +50,33 @@ self.addEventListener('fetch', (e) => {
       caches.open(CACHE).then((c) => c.put(e.request, copy));
       return res;
     }))
+  );
+});
+
+/* Web Push (Fase 5): pengingat Perlu dicek dari server. Payload JSON
+   {title, body, url} dibuat PushService di server. */
+self.addEventListener('push', (e) => {
+  let data = { title: 'Tabungly', body: 'Ada hal yang perlu dicek di Tabungly.' };
+  try {
+    if (e.data) data = Object.assign(data, e.data.json());
+  } catch (err) { /* payload bukan JSON: pakai bawaan */ }
+  e.waitUntil(self.registration.showNotification(data.title, {
+    body: data.body,
+    icon: '/app/icons/icon-192.png?v=3',
+    badge: '/app/icons/icon-192.png?v=3',
+    data: { url: data.url || '/app/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || '/app/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if (w.url.includes('/app') && 'focus' in w) return w.focus();
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });

@@ -36,7 +36,7 @@ class InboxController extends Controller
 
         $items = $user->inboxItems()
             ->open()
-            ->orderByRaw("CASE WHEN type = 'auto_logged' THEN 1 ELSE 0 END")
+            ->orderByRaw("CASE WHEN type IN ('auto_logged', 'budget_warning') THEN 1 ELSE 0 END")
             ->orderByRaw('due_on IS NULL')
             ->orderBy('due_on')
             ->orderBy('created_at')
@@ -46,7 +46,8 @@ class InboxController extends Controller
 
         // Kabar otomatis hilang setelah dilihat: daftar ini sudah
         // menampilkannya sekali, jadi tandai selesai di server.
-        $autoIds = $items->where('type', 'auto_logged')->pluck('id');
+        // Peringatan anggaran (Fase 5) diperlakukan sama.
+        $autoIds = $items->whereIn('type', ['auto_logged', 'budget_warning'])->pluck('id');
         if ($autoIds->isNotEmpty()) {
             $user->inboxItems()->whereIn('id', $autoIds)->update(['status' => 'dismissed']);
         }
@@ -146,6 +147,7 @@ class InboxController extends Controller
             'goal_reached' => $this->resolveSimple($item, $action),
             'onboarding_offer' => $this->resolveSimple($item, $action),
             'auto_logged' => $this->resolveSimple($item, $action),
+            'budget_warning' => $this->resolveSimple($item, $action),
             default => response()->json(['message' => 'Jenis entri tidak dikenal.'], 422),
         };
     }

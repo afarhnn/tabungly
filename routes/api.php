@@ -92,6 +92,16 @@ Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
     Route::post('/inbox/offline-drafts', [\App\Http\Controllers\Api\InboxController::class, 'storeOfflineDraft']);
     Route::post('/inbox/{id}/resolve', [\App\Http\Controllers\Api\InboxController::class, 'resolve']);
 
+    // Web Push (Fase 5): langganan notifikasi Perlu dicek ke perangkat.
+    Route::get('/push/key', [\App\Http\Controllers\Api\PushController::class, 'key']);
+    Route::post('/push/subscribe', [\App\Http\Controllers\Api\PushController::class, 'subscribe']);
+    Route::post('/push/unsubscribe', [\App\Http\Controllers\Api\PushController::class, 'unsubscribe']);
+
+    // Anggaran per kategori (FR-BUD-01, Fase 5).
+    Route::get('/budgets', [\App\Http\Controllers\Api\BudgetController::class, 'index']);
+    Route::put('/budgets/{category}', [\App\Http\Controllers\Api\BudgetController::class, 'upsert']);
+    Route::delete('/budgets/{category}', [\App\Http\Controllers\Api\BudgetController::class, 'destroy']);
+
     // Target tabungan + setoran
     Route::apiResource('goals', GoalController::class)->except(['show']);
     Route::post('/goals/{id}/deposits', [GoalController::class, 'storeDeposit']);

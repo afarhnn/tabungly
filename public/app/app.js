@@ -694,7 +694,7 @@ function paintHbFirst(total) {
 function paintHomeBaruCek(items) {
   const card = $('#hb-cek');
   if (!card) return;
-  const actionable = items.filter(i => i.type !== 'auto_logged');
+  const actionable = items.filter(i => i.type !== 'auto_logged' && i.type !== 'budget_warning');
   card.classList.toggle('hidden', !actionable.length);
   const rows = $('#hb-cek-rows');
   if (rows) rows.innerHTML = actionable.slice(0, 3).map(i => inboxRowHtml(i, false)).join('');
@@ -3322,6 +3322,7 @@ function renderCategories() {
     }
   }));
   if (isDesktop()) renderCatsWeb();
+  renderBudgets();
 }
 
 function resetCategoryForm() {
@@ -3483,6 +3484,7 @@ async function paintWeekStrip() {
 
 async function loadReport() {
   paintWeekStrip();
+  paintReportBudgets();
   const input = $('#report-month');
   if (!input.value) input.value = monthNow();
   const month = input.value;
@@ -3629,6 +3631,9 @@ function inboxRowHtml(it, web) {
     inner = head('Lengkapi profil keuanganmu', esc(p.message || 'Isi pemasukan bulanan & tanggal gajian agar Sisa aman per hari tampil akurat.'))
       + btns(`<button class="btn primary" type="button" data-inbox-offer="${it.id}">Isi sekarang</button>
           <button class="btn ghost" type="button" data-inbox-offer-dismiss="${it.id}">Nanti saja</button>`);
+  } else if (it.type === 'budget_warning') {
+    inner = head('⚠ Anggaran ' + esc(p.category_name || 'kategori'),
+      `Sudah ${p.percent || 0}% terpakai — ${fmtRp(p.spent)} dari ${fmtRp(p.limit)} periode ini`);
   } else if (it.type === 'offline_draft') {
     inner = head(esc(p.text || 'Draf offline'), `Draf offline${p.date ? ' · ' + fmtDate(p.date) : ''}${p.amount ? ' · terbaca ' + fmtRp(p.amount) : ''}`)
       + btns(`<button class="btn primary" type="button" data-inbox-dsave="${it.id}">Simpan</button>
@@ -3665,7 +3670,7 @@ async function loadInbox() {
   try {
     const items = asArr(await api('/inbox'));
     state.inboxItems = items;
-    const actionable = items.filter(i => i.type !== 'auto_logged').length;
+    const actionable = items.filter(i => i.type !== 'auto_logged' && i.type !== 'budget_warning').length;
     const card = $('#home-cek-card');
     const box = $('#home-cek');
     if (card && box) {
@@ -3861,8 +3866,10 @@ moneyify($('#form-goal-use')?.amount, false);
 moneyify($('#form-recurring')?.amount, false);
 moneyify($('#form-transfer')?.amount, false);
 moneyify($('#form-transfer')?.fee, false);
+moneyify($('#form-budget')?.monthly_amount, false);
+let swRegPromise = null;
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/app/sw.js').catch(() => {});
+  swRegPromise = navigator.serviceWorker.register('/app/sw.js').catch(() => null);
   /* Saat service worker versi baru mengambil alih, muat ulang halaman
      sekali saja agar kode terbaru langsung berjalan - tanpa ritual
      tutup-buka manual. Bendera sesi mencegah putaran muat ulang. */
@@ -5535,6 +5542,8 @@ function loadPrefsView() {
   paintPeriodPreview();
   paintThemeSeg2();
   maybeMoveNotifCard();
+  // Fase 5: saklar push mencerminkan langganan nyata peramban ini.
+  refreshPushToggle();
 }
 $('#pref-cycle')?.addEventListener('change', (e) => {
   paintPeriodPreview();
@@ -5557,6 +5566,172 @@ $('#pref-income')?.addEventListener('change', (e) => {
     document.getElementById(id)?.addEventListener('change', (e) =>
       savePref({ [key]: e.target.checked }, $('#ntf-saved')));
   });
+
+/* ================= Web Push (Fase 5) =================
+   Saklar "Notifikasi push" di Preferensi > Pengingat. Keadaan
+   saklar selalu mencerminkan langganan NYATA di PushManager
+   peramban ini, bukan sekadar preferensi server. */
+function pushSupported() {
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+function urlB64ToUint8(b64) {
+  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+async function refreshPushToggle() {
+  const tgl = document.getElementById('ntf-push');
+  const note = document.getElementById('ntf-push-note');
+  if (!tgl) return;
+  if (!pushSupported()) {
+    tgl.checked = false;
+    tgl.disabled = true;
+    if (note) note.textContent = 'Peramban ini tidak mendukung notifikasi push — pengingat hanya tampil di dalam aplikasi (lonceng & kartu Beranda).';
+    return;
+  }
+  tgl.disabled = false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    tgl.checked = !!sub;
+    if (note) note.textContent = sub
+      ? 'Pengingat tagihan & utang jatuh tempo didorong ke perangkat ini.'
+      : 'Dorong pengingat tagihan & utang jatuh tempo ke perangkat ini.';
+  } catch { tgl.checked = false; }
+}
+document.getElementById('ntf-push')?.addEventListener('change', async (e) => {
+  const tgl = e.target;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (tgl.checked) {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { tgl.checked = false; toast('Izin notifikasi tidak diberikan peramban.'); return; }
+      const res = await api('/push/key');
+      if (!res.public_key) { tgl.checked = false; toast('Notifikasi push belum dikonfigurasi di server.'); return; }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(res.public_key) });
+      await api('/push/subscribe', { method: 'POST', body: sub.toJSON() });
+      toast('Notifikasi push aktif di perangkat ini.');
+    } else {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await api('/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } }).catch(() => {});
+        await sub.unsubscribe();
+      }
+      toast('Notifikasi push dimatikan di perangkat ini.');
+    }
+  } catch (err) { toast(err.message); }
+  refreshPushToggle();
+});
+
+/* ================= Anggaran per kategori (FR-BUD-01, Fase 5) ================= */
+function budgetItemHtml(b, withActions) {
+  const pct = Math.max(0, Number(b.percent) || 0);
+  const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+  return `<div class="budget-item">
+    <div class="budget-top"><strong>${esc(b.category_name || '')}</strong><span class="muted small">${fmtRp(b.spent)} / ${fmtRp(b.monthly_amount)} · ${pct}%</span></div>
+    <div class="budget-bar ${cls}"><i style="width:${Math.min(100, pct)}%"></i></div>
+    ${withActions ? `<div class="row-btns" style="margin-top:.4rem"><button class="btn ghost" type="button" data-budget-edit="${b.category_id}">Ubah</button></div>` : ''}
+  </div>`;
+}
+async function loadBudgets() {
+  try { state.budgets = await api('/budgets'); } catch { state.budgets = null; }
+  return state.budgets;
+}
+async function renderBudgets() {
+  const sel = $('#budget-cat');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = state.categories.filter(c => c.type === 'expense')
+      .map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    if (cur) sel.value = cur;
+  }
+  const list = $('#budget-list');
+  if (!list) return;
+  const data = await loadBudgets();
+  const rows = data && Array.isArray(data.budgets) ? data.budgets : [];
+  list.innerHTML = rows.length ? rows.map(b => budgetItemHtml(b, true)).join('')
+    : '<p class="muted">Belum ada anggaran. Pilih kategori di bawah lalu tetapkan batasnya.</p>';
+  list.querySelectorAll('[data-budget-edit]').forEach(btn => btn.addEventListener('click', () => {
+    const b = rows.find(r => r.category_id === Number(btn.dataset.budgetEdit));
+    if (!b) return;
+    if (sel) sel.value = String(b.category_id);
+    const form = $('#form-budget');
+    if (form) { form.monthly_amount.value = fmtMoneyInput(b.monthly_amount); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    $('#budget-delete')?.classList.remove('hidden');
+  }));
+}
+async function paintReportBudgets() {
+  const data = await loadBudgets();
+  const rows = data && Array.isArray(data.budgets) ? data.budgets : [];
+  const card = $('#report-budgets-card');
+  if (card) {
+    if (!rows.length) {
+      card.classList.add('hidden');
+    } else {
+      const per = $('#report-budgets-period');
+      if (per && data.periode) per.textContent = 'Periode ' + fmtDate(data.periode.dari) + ' – ' + fmtDate(data.periode.sampai);
+      $('#report-budgets').innerHTML = rows.map(b => budgetItemHtml(b, false)).join('');
+      card.classList.remove('hidden');
+    }
+  }
+  // Web: salinan Stitch .report-web dilukis terpisah oleh
+  // renderReportWeb, jadi bagian anggaran disisipkan ke sana juga.
+  const main = document.querySelector('.report-web main');
+  if (main) {
+    let sec = document.getElementById('report-budgets-web');
+    if (!rows.length) {
+      sec?.remove();
+    } else {
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.id = 'report-budgets-web';
+        sec.setAttribute('aria-label', 'Anggaran per Kategori');
+        sec.className = 'bg-card/75 backdrop-blur-xl backdrop-saturate-150 border border-border rounded-lg shadow-lg shadow-primary/10 ring-1 ring-inset ring-card/80 p-5 flex flex-col gap-4';
+        main.appendChild(sec);
+      }
+      sec.innerHTML = '<h3 class="font-headline text-title-md text-on-surface">Anggaran per Kategori</h3>'
+        + rows.map(b => budgetItemHtml(b, false)).join('');
+    }
+  }
+}
+$('#form-budget')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const catId = Number(form.category_id.value);
+  const amount = parseMoney(form.monthly_amount.value);
+  const err = form.querySelector('.error');
+  if (!catId || !amount) {
+    err.textContent = 'Pilih kategori dan isi batas yang valid.';
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  try {
+    await api('/budgets/' + catId, { method: 'PUT', body: { monthly_amount: amount } });
+    toast('Anggaran disimpan.');
+    $('#budget-delete')?.classList.remove('hidden');
+    renderBudgets();
+  } catch (e2) { err.textContent = e2.message; err.classList.remove('hidden'); }
+});
+$('#budget-cat')?.addEventListener('change', () => {
+  const rows = state.budgets && Array.isArray(state.budgets.budgets) ? state.budgets.budgets : [];
+  const b = rows.find(r => r.category_id === Number($('#budget-cat').value));
+  const form = $('#form-budget');
+  if (form) form.monthly_amount.value = b ? fmtMoneyInput(b.monthly_amount) : '';
+  $('#budget-delete')?.classList.toggle('hidden', !b);
+});
+$('#budget-delete')?.addEventListener('click', async () => {
+  const catId = Number($('#budget-cat')?.value);
+  if (!catId) return;
+  try {
+    await api('/budgets/' + catId, { method: 'DELETE' });
+    toast('Anggaran dihapus.');
+    const form = $('#form-budget');
+    if (form) form.monthly_amount.value = '';
+    $('#budget-delete')?.classList.add('hidden');
+    renderBudgets();
+  } catch (err) { toast(err.message); }
+});
 
 /* ================= Pengaturan: AI ================= */
 function loadAiSettings() {

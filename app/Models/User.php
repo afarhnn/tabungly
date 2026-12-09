@@ -116,4 +116,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(Feedback::class);
     }
+
+    /** Langganan Web Push per perangkat (Fase 5). */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /** Anggaran per kategori (FR-BUD-01, Fase 5). */
+    public function categoryBudgets(): HasMany
+    {
+        return $this->hasMany(CategoryBudget::class);
+    }
 }

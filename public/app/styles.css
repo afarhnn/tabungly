@@ -4254,3 +4254,13 @@ body.menu-baru .prof-old { display: none; }
 input::placeholder, textarea::placeholder { color: #64748B !important; opacity: 1; }
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder { color: #9DB4A8 !important; }
+
+/* Anggaran per kategori (FR-BUD-01, Fase 5): bar kemajuan pemakaian
+   anggaran. Hijau aman, kuning >= 80%, merah >= 100%. */
+.budget-item { padding: .55rem 0; border-top: 1px solid var(--line); }
+.budget-item:first-child { border-top: 0; }
+.budget-top { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.budget-bar { height: 8px; border-radius: 99px; background: rgba(128, 148, 140, .28); overflow: hidden; margin-top: .35rem; }
+.budget-bar i { display: block; height: 100%; background: #34A853; border-radius: 99px; transition: width .3s ease; }
+.budget-bar.warn i { background: #E8A13A; }
+.budget-bar.over i { background: #B3261E; }

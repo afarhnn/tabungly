@@ -42,7 +42,9 @@ class InboxItem extends Model
     /** Item yang butuh tindakan pengguna (bukan kabar otomatis). */
     public function scopeActionable($query)
     {
-        return $query->where('type', '!=', 'auto_logged');
+        // auto_logged dan budget_warning sama-sama kabar: tampil di
+        // daftar, tidak dihitung lencana, gugur setelah dilihat.
+        return $query->whereNotIn('type', ['auto_logged', 'budget_warning']);
     }
 
     /** Ditunda sampai besok: sembunyi hari ini, muncul lagi besok. */

@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=112">
-<link rel="stylesheet" href="/app/tw.css?v=112">
-  <link rel="stylesheet" href="/app/tw-web.css?v=112">
+<link rel="stylesheet" href="/app/styles.css?v=113">
+<link rel="stylesheet" href="/app/tw.css?v=113">
+  <link rel="stylesheet" href="/app/tw-web.css?v=113">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -2695,6 +2695,10 @@
         <div id="report-bars"></div>
         <div id="report-cats"></div>
       </div>
+      <div class="card hidden" id="report-budgets-card">
+        <div class="panel-head"><h3>Anggaran per Kategori</h3><span class="muted small" id="report-budgets-period"></span></div>
+        <div id="report-budgets"></div>
+      </div>
       <div class="card">
         <h3>Total per Dompet</h3>
         <div id="report-wallets"></div>
@@ -4150,6 +4154,20 @@
       </div>
       <div class="hidden" id="cat-default"></div>
       <div class="hidden" id="cat-mine"></div>
+      <div class="card">
+        <h3>Anggaran per kategori</h3>
+        <p class="muted small">Batas pengeluaran per periode gajian (mengikuti tanggal gajian di Preferensi). Peringatan muncul di Perlu dicek saat pemakaian mencapai 80% dan 100%.</p>
+        <div id="budget-list"></div>
+        <form id="form-budget">
+          <label>Kategori pengeluaran
+            <select name="category_id" id="budget-cat"></select>
+          </label>
+          <label>Batas per periode (Rp) <input type="text" name="monthly_amount" inputmode="numeric" placeholder="500000"></label>
+          <p class="error hidden"></p>
+          <button class="btn primary" type="submit" id="budget-submit">Simpan anggaran</button>
+          <button class="btn ghost hidden" type="button" id="budget-delete">Hapus anggaran ini</button>
+        </form>
+      </div>
       <div class="card form-collapsed">
         <h3 id="cat-form-title">Tambah kategori</h3>
         <form id="form-category">
@@ -4724,7 +4742,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v112</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v113</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4833,8 +4851,9 @@
         <h2>Notifikasi</h2>
       </div>
       <div class="card">
-        <p class="muted">Pengingat tampil di dalam aplikasi (lonceng &amp; kartu Beranda). Tabungly tidak mengirim notifikasi dorong ke perangkat Anda.</p>
+        <p class="muted">Pengingat tampil di dalam aplikasi (lonceng &amp; kartu Beranda). Dengan Notifikasi push aktif, pengingat Perlu dicek juga didorong ke perangkat ini.</p>
         <div class="setting-row"><div><strong>Pengingat tagihan rutin</strong><p class="muted small">Kartu Berulang Mendatang &amp; lonceng.</p></div><label class="switch"><input type="checkbox" id="ntf-bills"><span></span></label></div>
+        <div class="setting-row"><div><strong>Notifikasi push</strong><p class="muted small" id="ntf-push-note">Dorong pengingat tagihan &amp; utang jatuh tempo ke perangkat ini.</p></div><label class="switch"><input type="checkbox" id="ntf-push"><span></span></label></div>
         <div class="setting-row"><div><strong>Rekap mingguan</strong><p class="muted small">Kartu Rekap Minggu Ini di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-reports"><span></span></label></div>
         <div class="setting-row"><div><strong>Progres target tabungan</strong><p class="muted small">Kartu target teratas di Beranda.</p></div><label class="switch"><input type="checkbox" id="ntf-goals"><span></span></label></div>
         <div class="setting-row"><div><strong>Wawasan AI</strong><p class="muted small">Panel wawasan AI di Beranda (web).</p></div><label class="switch"><input type="checkbox" id="ntf-ai"><span></span></label></div>
@@ -5524,6 +5543,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=112"></script>
+<script src="/app/app.js?v=113"></script>
 </body>
 </html>
