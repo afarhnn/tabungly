@@ -105,14 +105,14 @@ class SummaryController extends Controller
         $user = $request->user();
         [$from, $to] = $this->period($request, $month);
 
-        // Pindah saldo dan arus utang/piutang tidak dihitung sebagai
-        // pemasukan/pengeluaran: keduanya hanya memindahkan uang.
-        // Transaksi penyesuaian saldo (FR-WALLET-05) juga dikecualikan:
-        // ia penanda koreksi hitungan, bukan pemasukan/pengeluaran.
+        // Aturan hitung tunggal (Fase 1 Cetak Biru Rombak, K6): hanya
+        // transaksi kind 'normal' dan 'fee' yang dihitung sebagai
+        // pemasukan/pengeluaran. Pindah saldo (transfer), arus
+        // utang/piutang (debt), dan penyesuaian saldo (adjustment)
+        // hanya memindahkan/mengoreksi uang — tetap menggerakkan
+        // saldo, tetapi tidak masuk total laporan.
         $base = $user->transactions()->whereBetween('date', [$from, $to])
-            ->whereNull('transfer_group')
-            ->whereNull('debt_id')
-            ->where('adjustment', false);
+            ->counted();
 
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
         $totalOut = (int) (clone $base)->where('type', 'expense')->sum('amount');
@@ -121,12 +121,12 @@ class SummaryController extends Controller
         // orang lain periode ini mengurangi sisa aman — meminjamkan
         // Rp300rb membuat jatah harian turun, walau arus utang tetap
         // di LUAR total pemasukan/pengeluaran laporan. Yang dihitung:
-        // semua transaksi bertanda debt_id bertipe expense (pokok
+        // semua transaksi kind 'debt' bertipe expense (pokok
         // piutang keluar + pembayaran utang saya) dikurangi pembayaran
         // piutang yang masuk kembali. Pokok "utang saya" (income)
         // tidak ikut — meminjam tidak membuat sisa terasa lebih aman.
         $debtExpense = (int) $user->transactions()->whereBetween('date', [$from, $to])
-            ->whereNotNull('debt_id')->where('type', 'expense')->sum('amount');
+            ->where('kind', 'debt')->where('type', 'expense')->sum('amount');
         $piutangPaymentTxIds = \App\Models\DebtPayment::query()
             ->join('debts', 'debts.id', '=', 'debt_payments.debt_id')
             ->where('debts.user_id', $user->id)

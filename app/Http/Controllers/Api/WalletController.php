@@ -146,7 +146,7 @@ class WalletController extends Controller
             'amount' => abs($diff),
             'date' => now()->toDateString(),
             'note' => 'Penyesuaian saldo',
-            'adjustment' => true,
+            'kind' => 'adjustment',
         ]);
 
         return response()->json([

@@ -87,7 +87,7 @@ class TransactionController extends Controller
 
         // Transaksi penyesuaian saldo adalah penanda hitungan, bukan
         // catatan biasa: mengubahnya akan mengacaukan penyesuaian.
-        if ($transaction->adjustment) {
+        if ($transaction->kind === 'adjustment') {
             return response()->json([
                 'message' => 'Transaksi penyesuaian saldo tidak dapat diubah.',
             ], 422);
@@ -118,7 +118,7 @@ class TransactionController extends Controller
     {
         $transaction = $this->ownedTransaction($request, $id);
 
-        if ($transaction->adjustment) {
+        if ($transaction->kind === 'adjustment') {
             return response()->json([
                 'message' => 'Transaksi penyesuaian saldo tidak dapat dihapus.',
             ], 422);
@@ -155,7 +155,7 @@ class TransactionController extends Controller
             ], 422);
         }
 
-        if ($transaction->adjustment) {
+        if ($transaction->kind === 'adjustment') {
             return response()->json([
                 'message' => 'Transaksi penyesuaian saldo tidak dapat dihapus.',
             ], 422);
@@ -238,8 +238,11 @@ class TransactionController extends Controller
             'user' => $request->user(),
             'month' => $month,
             'transactions' => $transactions,
-            'totalIn' => (int) $transactions->where('adjustment', false)->where('type', 'income')->sum('amount'),
-            'totalOut' => (int) $transactions->where('adjustment', false)->where('type', 'expense')->sum('amount'),
+            // Aturan hitung tunggal (K6): total laporan hanya dari
+            // kind 'normal'/'fee' — transfer, utang, dan penyesuaian
+            // tidak lagi ikut total PDF (menyamakan dengan Ringkasan).
+            'totalIn' => (int) $transactions->filter(fn ($t) => $t->isCounted())->where('type', 'income')->sum('amount'),
+            'totalOut' => (int) $transactions->filter(fn ($t) => $t->isCounted())->where('type', 'expense')->sum('amount'),
         ]);
 
         return $pdf->download('tabungly-' . $month . '.pdf');

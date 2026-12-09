@@ -177,7 +177,7 @@ class ProfileController extends Controller
                     'dompet' => $t->wallet?->name, 'kategori' => $t->category?->name,
                     'pindah_saldo' => $t->transfer_group !== null,
                     'arus_utang' => $t->debt_id !== null,
-                    'penyesuaian_saldo' => (bool) $t->adjustment,
+                    'penyesuaian_saldo' => $t->kind === 'adjustment',
                     'dihapus_pada' => $t->deleted_at?->toIso8601String(),
                 ])->all(),
             'target' => $user->savingsGoals()->withTrashed()->with('deposits')->get()

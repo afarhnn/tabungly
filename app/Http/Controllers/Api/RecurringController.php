@@ -42,6 +42,11 @@ class RecurringController extends Controller
     {
         $data = $this->validated($request);
 
+        // Standar pola BARU (K4 Cetak Biru Rombak): "Tanya dulu"
+        // (confirm). Pola lama tidak diubah — migrasi v107 memberi
+        // mereka 'auto' dan nilai tersimpan tidak disentuh di sini.
+        $data['mode'] = $data['mode'] ?? 'confirm';
+
         $item = $request->user()->recurringTransactions()->create($data);
 
         return response()->json($item->load(['wallet:id,name', 'category:id,name']), 201);

@@ -252,6 +252,7 @@ class DebtController extends Controller
             'date' => $date,
             'note' => $note ?: $defaultNote,
             'debt_id' => $debt->id,
+            'kind' => 'debt',
         ]);
     }
 

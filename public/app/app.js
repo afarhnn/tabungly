@@ -1333,7 +1333,7 @@ function txItemHtml(t) {
   const sign = t.type === 'income' ? '+' : '−';
   const note = t.note || (t.category ? t.category.name : 'Transaksi');
   const jam = t.created_at ? new Date(t.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') : '';
-  const meta = `${t.adjustment ? 'Penyesuaian · ' : ''}${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
+  const meta = `${t.kind === 'adjustment' ? 'Penyesuaian · ' : ''}${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
   return `<div class="tx-item" data-tx="${t.id}">
     <div class="tx-ava ${t.type === 'income' ? 't-in' : 't-out'}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
     <div class="tx-main"><div class="note">${esc(note)}</div><div class="meta">${esc(meta)}</div></div>
@@ -5525,7 +5525,7 @@ function renderRecentTable(container, items) {
   container.innerHTML = `<table class="recent-table"><thead><tr><th>Kategori</th><th>Catatan</th><th>Tanggal</th><th>Dompet</th><th style="text-align:right">Nominal</th></tr></thead><tbody>
     ${items.map(t => `<tr class="tx-item" data-tx="${t.id}">
       <td>${esc(t.category ? t.category.name : 'Lainnya')}</td>
-      <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.adjustment ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
+      <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.kind === 'adjustment' ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
       <td>${new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</td>
       <td>${esc(t.wallet ? t.wallet.name : '')}</td>
       <td class="num ${t.type}" style="text-align:right">${t.type === 'income' ? '+' : '−'}${fmtRp(t.amount)}</td>
@@ -5539,7 +5539,7 @@ function txRowHtml(t) {
   return `<tr class="tx-row tx-item" data-tx="${t.id}">
     <td><input type="checkbox" class="tx-check" data-id="${t.id}" ${sel} aria-label="Pilih transaksi"></td>
     <td>${new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</td>
-    <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.adjustment ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
+    <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.kind === 'adjustment' ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
     <td>${esc(t.category ? t.category.name : 'Lainnya')}</td>
     <td>${esc(t.wallet ? t.wallet.name : '')}</td>
     <td class="num ${t.type}">${t.type === 'income' ? '+' : '−'}${fmtRp(t.amount)}</td>

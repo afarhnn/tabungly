@@ -50,12 +50,12 @@ class TransferController extends Controller
             $out = Transaction::create([
                 'user_id' => $user->id, 'wallet_id' => $from->id, 'category_id' => $catOut->id,
                 'type' => 'expense', 'amount' => $data['amount'], 'date' => $date,
-                'note' => $noteOut, 'transfer_group' => $group,
+                'note' => $noteOut, 'transfer_group' => $group, 'kind' => 'transfer',
             ]);
             $in = Transaction::create([
                 'user_id' => $user->id, 'wallet_id' => $to->id, 'category_id' => $catIn->id,
                 'type' => 'income', 'amount' => $data['amount'], 'date' => $date,
-                'note' => $noteIn, 'transfer_group' => $group,
+                'note' => $noteIn, 'transfer_group' => $group, 'kind' => 'transfer',
             ]);
 
             return [$out, $in];

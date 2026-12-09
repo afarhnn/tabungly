@@ -91,7 +91,7 @@ class WalletArchiveAdjustTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('selisih', 150000)
             ->assertJsonPath('transaction.type', 'income')
-            ->assertJsonPath('transaction.adjustment', true);
+            ->assertJsonPath('transaction.kind', 'adjustment');
         $this->assertSame(250000, $this->wallet->fresh()->balance);
 
         // Turun: 250.000 -> 80.000 (selisih -170.000, tipe expense).

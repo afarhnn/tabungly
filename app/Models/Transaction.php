@@ -12,7 +12,11 @@ class Transaction extends Model
 
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type',
-        'amount', 'date', 'note', 'raw_text', 'transfer_group', 'debt_id', 'client_ref', 'adjustment',
+        'amount', 'date', 'note', 'raw_text', 'transfer_group', 'debt_id', 'client_ref', 'kind',
+    ];
+
+    protected $attributes = [
+        'kind' => 'normal',
     ];
 
     protected function casts(): array
@@ -20,8 +24,23 @@ class Transaction extends Model
         return [
             'amount' => 'integer',
             'date' => 'date:Y-m-d',
-            'adjustment' => 'boolean',
         ];
+    }
+
+    /**
+     * Jenis baris menurut Cetak Biru Rombak (K6): 'normal' dan 'fee'
+     * adalah satu-satunya yang dihitung sebagai pemasukan/pengeluaran.
+     * 'transfer', 'debt', dan 'adjustment' hanya memindahkan atau
+     * mengoreksi uang — tetap menggerakkan saldo, tidak masuk agregat.
+     */
+    public function isCounted(): bool
+    {
+        return in_array($this->kind, ['normal', 'fee'], true);
+    }
+
+    public function scopeCounted($query)
+    {
+        return $query->whereIn('kind', ['normal', 'fee']);
     }
 
     public function user(): BelongsTo

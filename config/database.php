@@ -38,8 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            // NFR-06 Cetak Biru Rombak: WAL membuat baca tidak
+            // mengunci tulis, dan busy_timeout memberi toleransi
+            // 5 detik saat basis data sedang sibuk (bukan langsung
+            // galat "database is locked").
+            'busy_timeout' => 5000,
+            'journal_mode' => 'WAL',
             'synchronous' => null,
             'transaction_mode' => 'DEFERRED',
         ],
