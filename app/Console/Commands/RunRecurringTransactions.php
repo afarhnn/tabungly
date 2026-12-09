@@ -51,37 +51,43 @@ class RunRecurringTransactions extends Command
                     // transaksi yatim yang akan dibuat ulang esoknya.
                     \Illuminate\Support\Facades\DB::transaction(function () use ($item, $today, $categoryId, &$made) {
                         while ($item->next_run->startOfDay()->lte($today)) {
+                            $dueDate = $item->next_run->toDateString();
                             if ($item->mode === 'confirm') {
-                                // Mode konfirmasi (FR-REC-04): JANGAN buat
-                                // transaksi — buat catatan "perlu dicek"
-                                // untuk kejadian ini, lalu jadwal maju
-                                // seperti biasa.
-                                \App\Models\RecurringPending::firstOrCreate(
-                                    [
-                                        'recurring_transaction_id' => $item->id,
-                                        'due_date' => $item->next_run->toDateString(),
-                                    ],
-                                    [
-                                        'user_id' => $item->user_id,
-                                        'type' => $item->type,
-                                        'amount' => $item->amount,
-                                        'note' => $item->note,
-                                        'category_id' => $categoryId,
-                                        'wallet_id' => $item->wallet_id,
-                                        'status' => 'pending',
-                                    ]
-                                );
+                                // Mode "Tanya dulu" (FR-REC-04): JANGAN buat
+                                // transaksi — buat entri Perlu dicek di
+                                // inbox_items (FR-NAV-02; menggantikan
+                                // recurring_pendings v107), lalu jadwal
+                                // maju seperti biasa.
+                                \App\Services\InboxService::recurringDue($item->user, [
+                                    'recurring_id' => $item->id,
+                                    'type' => $item->type,
+                                    'amount' => $item->amount,
+                                    'note' => $item->note,
+                                    'category_id' => $categoryId,
+                                    'wallet_id' => $item->wallet_id,
+                                ], $dueDate);
                             } else {
-                                Transaction::create([
+                                $tx = Transaction::create([
                                     'user_id' => $item->user_id,
                                     'wallet_id' => $item->wallet_id,
                                     'category_id' => $categoryId,
                                     'type' => $item->type,
                                     'amount' => $item->amount,
                                     'note' => $item->note,
-                                    'date' => $item->next_run->toDateString(),
+                                    'date' => $dueDate,
                                 ]);
                                 $made++;
+                                // Kabar untuk pemilik: pencatatan otomatis
+                                // meninggalkan satu baris info di Perlu
+                                // dicek (hilang setelah dilihat).
+                                \App\Services\InboxService::autoLogged($item->user, [
+                                    'recurring_id' => $item->id,
+                                    'transaction_id' => $tx->id,
+                                    'type' => $item->type,
+                                    'amount' => $item->amount,
+                                    'note' => $item->note,
+                                    'date' => $dueDate,
+                                ]);
                             }
                             $item->next_run = $item->advanceFrom($item->next_run);
                         }

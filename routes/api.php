@@ -80,6 +80,13 @@ Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
     Route::post('/recurrings/pending/{id}/skip', [\App\Http\Controllers\Api\RecurringPendingController::class, 'skip']);
     Route::apiResource('recurrings', RecurringController::class)->except(['show']);
 
+    // Perlu dicek di server (FR-NAV-02): satu daftar tindakan tertunda
+    // untuk lonceng & kartu Beranda di HP dan web.
+    Route::get('/inbox', [\App\Http\Controllers\Api\InboxController::class, 'index']);
+    Route::get('/inbox/count', [\App\Http\Controllers\Api\InboxController::class, 'count']);
+    Route::post('/inbox/offline-drafts', [\App\Http\Controllers\Api\InboxController::class, 'storeOfflineDraft']);
+    Route::post('/inbox/{id}/resolve', [\App\Http\Controllers\Api\InboxController::class, 'resolve']);
+
     // Target tabungan + setoran
     Route::apiResource('goals', GoalController::class)->except(['show']);
     Route::post('/goals/{id}/deposits', [GoalController::class, 'storeDeposit']);

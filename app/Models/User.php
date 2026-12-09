@@ -101,6 +101,12 @@ class User extends Authenticatable
         return $this->hasMany(RecurringPending::class);
     }
 
+    /** Kotak masuk "Perlu dicek" (FR-NAV-02). */
+    public function inboxItems(): HasMany
+    {
+        return $this->hasMany(InboxItem::class);
+    }
+
     public function savingsGoals(): HasMany
     {
         return $this->hasMany(SavingsGoal::class);

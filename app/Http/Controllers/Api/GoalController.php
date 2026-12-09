@@ -90,6 +90,10 @@ class GoalController extends Controller
 
         $goal->deposits()->create($data);
 
+        // Target baru saja tercapai? Tinggalkan entri di Perlu dicek
+        // (FR-NAV-02) supaya dana yang terkumpul punya ujung: dipakai.
+        \App\Services\InboxService::goalReached($goal->fresh());
+
         return response()->json($goal->fresh()->load('deposits'), 201);
     }
 

@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=109">
-<link rel="stylesheet" href="/app/tw.css?v=109">
-  <link rel="stylesheet" href="/app/tw-web.css?v=109">
+<link rel="stylesheet" href="/app/styles.css?v=110">
+<link rel="stylesheet" href="/app/tw.css?v=110">
+  <link rel="stylesheet" href="/app/tw-web.css?v=110">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -608,8 +608,8 @@
 
 
   <div id="bell-panel" class="bell-panel hidden">
-    <div class="bp-head"><strong>Berulang mendatang</strong><button class="link-btn" data-nav="recurring">Kelola ›</button></div>
-    <div id="bell-list"><p class="muted">Tidak ada tagihan yang mendekat.</p></div>
+    <div class="bp-head"><strong>Perlu dicek</strong></div>
+    <div id="bell-list"><p class="muted">Tidak ada yang perlu dicek.</p></div>
   </div>
 
   <main class="content">
@@ -1339,7 +1339,7 @@
             <h3 class="font-display text-title-lg text-light-on-surface">Perlu dicek</h3>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md" id="cek-count">0</span>
           </header>
-          <p class="muted small" style="margin:0">Tagihan Berulang bermode "Konfirmasi dulu" yang sudah jatuh tempo. Catat hanya bila memang sudah dibayar.</p>
+          <p class="muted small" style="margin:0">Hal yang menunggu keputusanmu: tagihan Berulang, utang jatuh tempo, target tercapai, dan draf offline. Catat hanya bila memang sudah terjadi.</p>
           <div id="home-cek" class="flex flex-col divide-y divide-light-outline-variant"></div>
         </article>
       </div>
@@ -1853,6 +1853,12 @@
           </button>
         </div>
 
+        <!-- Kolom teks bebas: parser mengisi kolom modal secara langsung -->
+        <label class="flex flex-col gap-1.5" id="catat-text-web-wrap">
+          <span class="font-label text-label-sm text-on-surface-muted uppercase">Ketik seperti chat</span>
+          <input type="text" id="catat-text-web" placeholder="misal: nasi padang 25rb" autocomplete="off" maxlength="255" class="w-full px-3.5 py-2.5 rounded-md bg-surface-soft border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-card focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+        </label>
+
         <!-- Segmented Control: Keluar | Masuk | Pindah -->
         <div role="tablist" aria-label="Jenis transaksi" class="grid grid-cols-3 p-1 rounded-md bg-surface-soft border border-border gap-1">
           <button type="button" role="tab" aria-selected="true" class="seg-btn py-2 rounded-sm bg-card border border-border text-on-surface font-label text-label-lg transition-colors">
@@ -1928,6 +1934,9 @@
           <button type="button" class="px-5 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors">
             <span>Batal</span>
           </button>
+          <button type="button" id="tx-save-more-web" class="px-5 py-2.5 rounded-full border border-primary text-primary font-label text-label-lg hover:bg-primary-soft transition-colors">
+            <span>Simpan &amp; tambah lagi</span>
+          </button>
           <button type="button" class="px-6 py-2.5 rounded-full bg-primary text-on-primary shadow-sm shadow-primary/20 font-label text-label-lg hover:opacity-90 transition-opacity">
             <span>Simpan</span>
           </button>
@@ -1944,6 +1953,14 @@
         <div class="tx-parse-banner stitch hidden bg-light-surface-card border border-light-outline-variant rounded-md px-3 py-2 flex items-center justify-between gap-2" id="tx-parse-banner">
           <span id="tx-parse-text" class="font-body text-body-md"></span>
           <button class="font-label text-label-lg text-light-on-primary-container underline shrink-0 px-2 min-h-[36px]" type="button" id="tx-parse-focus">Ubah</button>
+        </div>
+        <div class="catat-text-wrap stitch" id="catat-text-wrap">
+          <label class="block font-label text-label-md text-light-on-surface" for="catat-text">Ketik seperti chat — kolom di bawah terisi otomatis</label>
+          <input type="text" id="catat-text" placeholder="misal: nasi padang 25rb" autocomplete="off" maxlength="255" class="w-full min-h-[44px] rounded-md border border-light-outline-variant bg-light-surface-card px-3 font-body text-body-md">
+          <div class="flex flex-wrap items-center gap-2" style="margin-top:.5rem">
+            <span class="font-label text-label-md text-light-on-surface-variant">Sering dicatat:</span>
+            <span id="txform-freq-chips" class="flex flex-wrap gap-1.5"></span>
+          </div>
         </div>
         <form id="form-tx">
           <input type="hidden" name="id">
@@ -1966,6 +1983,7 @@
           <label class="stitch block"><input type="text" name="note" maxlength="255" placeholder="Catatan opsional (misal: nasi padang)" class="w-full min-h-[44px] rounded-md border border-light-outline-variant bg-light-surface-card px-3 font-body text-body-md"></label>
           <p class="error hidden"></p>
           <button class="btn primary stitch w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary font-label text-label-lg" type="submit">Simpan</button>
+          <button class="btn ghost stitch w-full min-h-[44px] rounded-full font-label text-label-lg" type="button" id="tx-save-more">Simpan &amp; tambah lagi</button>
           <button class="btn danger hidden" type="button" id="tx-delete">Hapus transaksi</button>
           <button class="btn ghost" type="button" data-nav="tx">Batal</button>
         </form>
@@ -3224,6 +3242,7 @@
         <p class="muted small hidden" id="dd-note"></p>
       </div>
       <button class="btn primary" type="button" id="dd-pay-btn">Catat pembayaran</button>
+      <button class="btn ghost hidden" type="button" id="dd-copy-btn">Salin pesan tagih</button>
       <div class="card">
         <h3>Riwayat Pembayaran</h3>
         <div id="debt-payments"><p class="muted">Belum ada pembayaran.</p></div>
@@ -4545,7 +4564,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v109</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v110</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -5236,6 +5255,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=109"></script>
+<script src="/app/app.js?v=110"></script>
 </body>
 </html>

@@ -2336,3 +2336,21 @@
   }
 }
 @keyframes ppSideIn { from { transform: translateX(48px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* ================================================================
+   v110 — FASE 2: PANEL CATAT TUNGGAL & PERLU DICEK SERVER
+   - Mode Pindah kini tinggal di dalam panel Catat juga di web
+     (sheet Pindah terpisah pensiun): saat .tf-active, kartu klasik
+     yang memuat formulir transfer yang tampil, cermin web bersembunyi.
+   ================================================================ */
+@media (min-width: 1024px) {
+  #view-tx-form.tf-active .txform-web { display: none !important; }
+  #view-tx-form.tf-active > .card {
+    display: block !important; width: 560px; max-width: 94vw;
+    max-height: 92dvh; overflow-y: auto; margin: 0 auto;
+    animation: panel-in .2s cubic-bezier(.2, 0, 0, 1);
+  }
+  /* Panel di tengah layar: pada viewport pendek kartu modal tidak
+     boleh terpotong di atas — batasi tinggi & gulir di dalam kartu. */
+  .txform-web > * { max-height: calc(100dvh - 32px); overflow-y: auto; }
+}
