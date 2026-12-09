@@ -4115,3 +4115,130 @@ html[data-theme="dark"] .theme-seg { background: rgba(255, 255, 255, .06); }
 .tx-adj-badge { display: inline-block; padding: .05rem .45rem; border-radius: 999px; background: var(--sand, #E7EFEA); color: var(--forest, #0F5D4E); font-size: .68rem; font-weight: 700; vertical-align: middle; }
 .trash-item { align-items: center; }
 .trash-item .btn { flex: none; margin-left: .6rem; }
+
+/* ================================================================
+   FASE 3 — Struktur baru (hanya aktif dengan body.menu-baru)
+   Semua aturan diikat ke penanda fitur per pengguna; struktur lama
+   tidak berubah sedikit pun saat penanda mati.
+   ================================================================ */
+body:not(.menu-baru) .mb-only { display: none !important; }
+
+/* --- Navigasi bawah baru: 4 tab + Catat --- */
+#bnav2 { display: none; }
+@media (max-width: 1023.98px) {
+  body.menu-baru nav.bottomnav:not(#bnav2) { display: none; }
+  body.menu-baru #bnav2 { display: flex; }
+  body.no-bnav #bnav2 { display: none; }
+}
+
+/* --- Sidebar web baru --- */
+#side-nav2 { display: none; }
+body.menu-baru #side-nav2 { display: flex; }
+body.menu-baru #side-nav-old { display: none; }
+
+/* --- Bilah segmen Rencana / Wawasan (HP) --- */
+.grp-bar { display: none; }
+@media (max-width: 1023.98px) {
+  body.grp-rencana #rencana-bar, body.grp-wawasan #wawasan-bar {
+    display: block; position: sticky; top: 0; z-index: 15;
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding: .55rem .8rem .6rem;
+  }
+  body.grp-rencana #view-goals .view-back,
+  body.grp-rencana #view-recurring .view-back,
+  body.grp-rencana #view-debts .view-back,
+  body.grp-wawasan #view-report .view-back,
+  body.grp-wawasan #view-ai .view-back,
+  body.grp-wawasan #view-rekap .view-back { display: none; }
+}
+.grp-segs { display: flex; gap: .4rem; }
+.grp-segs button {
+  flex: 1; min-height: 40px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); border-radius: 999px; font: inherit; font-weight: 600;
+  font-size: .85rem; cursor: pointer; padding: .35rem .4rem;
+}
+.grp-segs button.active { background: var(--green); border-color: var(--green); color: #fff; }
+.rencana-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: .55rem; }
+.rs-item { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.rs-item span { font-size: .66rem; color: var(--muted, #64748B); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-item strong { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- Beranda baru (HP) --- */
+#home-baru { display: none; }
+@media (max-width: 1023.98px) {
+  body.menu-baru #home-baru { display: flex; flex-direction: column; gap: .8rem; margin: 0 1rem; }
+  body.menu-baru .wallet-title { display: none; }
+  body.menu-baru .fitur-card,
+  body.menu-baru .home-carousel-wrap,
+  body.menu-baru #home-carousel,
+  body.menu-baru #home-bills-card,
+  body.menu-baru #home-cats-card,
+  body.menu-baru #home-cek-card { display: none !important; }
+  body.menu-baru #home-baru #home-recent-card { margin-left: 0; margin-right: 0; }
+}
+.hb-card { display: flex; flex-direction: column; gap: .45rem; }
+.hb-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.hb-head h3 { margin: 0; }
+.cek-badge { background: var(--green); color: #fff; border-radius: 999px; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; padding: 0 .35rem; }
+.hb-first { flex-direction: row; align-items: center; gap: .7rem; text-align: left; cursor: pointer; font: inherit; color: var(--ink); width: 100%; }
+.hb-first-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--sand, #E7EFEA); color: var(--green); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hb-first-tx { flex: 1; display: flex; flex-direction: column; }
+.hb-catat {
+  display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 52px;
+  border: 1px solid var(--line); background: var(--card); color: var(--muted, #64748B);
+  border-radius: 999px; padding: .6rem 1rem; font: inherit; font-size: .95rem;
+  cursor: pointer; text-align: left; box-shadow: 0 2px 10px rgba(11,36,32,.05);
+}
+.hb-catat .hb-catat-send { margin-left: auto; color: var(--green); }
+.hb-sisa-main { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left; width: 100%; }
+.hb-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #64748B); font-weight: 700; }
+.hb-perday { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+.hb-bills { background: none; border: 0; border-top: 1px dashed var(--line); padding: .5rem 0 0; font: inherit; font-size: .85rem; color: var(--green); font-weight: 600; cursor: pointer; text-align: left; }
+.hb-saldo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.hb-saldo-grid > div { display: flex; flex-direction: column; gap: .15rem; }
+.hb-saldo-grid strong { font-size: 1.15rem; }
+.hb-dana { background: none; border: 0; padding: 0; font: inherit; font-size: .82rem; color: var(--green); font-weight: 600; cursor: pointer; text-align: left; }
+.hb-goals-row { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .2rem; }
+.hb-goal { flex: 0 0 150px; display: flex; flex-direction: column; gap: .35rem; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: .6rem .7rem; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.hb-goal-name { font-weight: 700; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-goal-bar { height: 6px; border-radius: 999px; background: var(--sand, #E7EFEA); overflow: hidden; }
+.hb-goal-bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.hb-goal-amt { font-size: .72rem; color: var(--muted, #64748B); }
+.sisa-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--line); }
+.sisa-row:last-of-type { border-bottom: 0; }
+
+/* --- Transaksi struktur baru --- */
+.tx-chips2 { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .6rem 0 0; }
+.tx-strip2 { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; margin-top: .6rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: .88rem; }
+.tx-strip2 .in { color: var(--green); }
+.tx-strip2 .out { color: #DC2626; }
+#tx-menu-wrap { position: relative; display: inline-flex; }
+.tx-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 210px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(11,36,32,.16); padding: .35rem; display: flex; flex-direction: column; }
+.tx-menu button { background: none; border: 0; font: inherit; color: var(--ink); text-align: left; padding: .55rem .6rem; border-radius: 8px; cursor: pointer; }
+.tx-menu button:hover { background: var(--sand, #E7EFEA); }
+.tx-badge { display: inline-block; padding: .02rem .45rem; border-radius: 999px; background: var(--sand, #E7EFEA); color: var(--forest, #0F5D4E); font-size: .66rem; font-weight: 700; vertical-align: middle; }
+.tx-check { display: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); color: transparent; align-items: center; justify-content: center; font-size: .8rem; flex: none; margin-right: .1rem; }
+#tx-list.sel-on .tx-check { display: inline-flex; }
+#tx-list .tx-item.selected { background: var(--sand, #E7EFEA); }
+#tx-list .tx-item.selected .tx-check { background: var(--green); border-color: var(--green); color: #fff; }
+.tx-sentinel { text-align: center; padding: .8rem 0 1.2rem; }
+@media (max-width: 1023.98px) {
+  body.menu-baru #view-tx #tx-export, body.menu-baru #view-tx #tx-trash-open { display: none; }
+  body.menu-baru #view-tx .tx-chips { display: none; }
+  body.menu-baru #view-tx .tx-pager { display: none !important; }
+}
+
+/* --- Profil ramping --- */
+@media (max-width: 1023.98px) {
+  body.menu-baru #profile-summary, body.menu-baru #pf-wallets-card { display: none; }
+}
+body.menu-baru .prof-old { display: none; }
+
+/* --- Segmen mini (tema & mode kunci) --- */
+.seg-mini { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg-mini button { border: 0; background: var(--card); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 600; padding: .45rem .8rem; cursor: pointer; }
+.seg-mini button.active { background: var(--green); color: #fff; }
+
+/* --- Onboarding 2 langkah --- */
+#onboarding2 .ob-card { position: relative; }
+.ob2-x { position: absolute; top: .6rem; right: .6rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; z-index: 2; }

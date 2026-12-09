@@ -36,6 +36,8 @@ class PreferenceController extends Controller
             'theme' => ['sometimes', 'in:terang,gelap,sistem'],
             'number_format' => ['sometimes', 'in:penuh,ringkas'],
             'onboarded' => ['sometimes', 'boolean'],
+            'menu_baru' => ['sometimes', 'boolean'],
+            'onboarding_step' => ['sometimes', 'integer', 'min:0', 'max:2'],
             'notif_seen' => ['sometimes', 'nullable', 'array'],
             'notif_seen.*' => ['string', 'max:120'],
         ]);

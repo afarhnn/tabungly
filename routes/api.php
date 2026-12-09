@@ -69,6 +69,7 @@ Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
     Route::post('/transactions/parse', [ParserController::class, 'parse']);
     Route::post('/transactions/quick', [ParserController::class, 'quick']);
     Route::get('/transactions/trash', [TransactionController::class, 'trash']);
+    Route::get('/transactions/totals', [TransactionController::class, 'totals']);
     Route::get('/transactions/export', [TransactionController::class, 'export']);
     Route::get('/transactions/export-pdf', [TransactionController::class, 'exportPdf']);
     Route::apiResource('transactions', TransactionController::class);

@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=110">
-<link rel="stylesheet" href="/app/tw.css?v=110">
-  <link rel="stylesheet" href="/app/tw-web.css?v=110">
+<link rel="stylesheet" href="/app/styles.css?v=111">
+<link rel="stylesheet" href="/app/tw.css?v=111">
+  <link rel="stylesheet" href="/app/tw-web.css?v=111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -542,7 +542,7 @@
         </button>
 
         <!-- Grouped Navigation -->
-        <nav aria-label="Navigasi Utama" class="px-3 py-4 flex flex-col gap-5">
+        <nav id="side-nav-old" aria-label="Navigasi Utama" class="px-3 py-4 flex flex-col gap-5">
           <!-- UTAMA -->
           <div class="flex flex-col gap-1">
             <p class="px-3 pb-1 font-label text-label-sm text-on-surface-muted uppercase">Utama</p>
@@ -594,6 +594,55 @@
             <a href="#" data-nav="settings-preferences" title="Setting" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
               <span>Setting</span>
+            </a>
+          </div>
+        </nav>
+
+        <!-- Navigasi struktur baru (Fase 3, hanya flag menu_baru) -->
+        <nav id="side-nav2" aria-label="Navigasi Utama" class="px-3 py-4 flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <p class="px-3 pb-1 font-label text-label-sm text-on-surface-muted uppercase">Utama</p>
+            <a href="#" data-nav="home" title="Beranda" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+              <span>Beranda</span>
+            </a>
+            <a href="#" data-nav="tx" title="Transaksi" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+              <span>Transaksi</span>
+            </a>
+            <a href="#" data-nav="wallets" title="Dompet" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+              <span>Dompet</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <p class="px-3 pb-1 font-label text-label-sm text-on-surface-muted uppercase">Rencana</p>
+            <a href="#" data-nav="goals" title="Target" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+              <span>Target</span>
+            </a>
+            <a href="#" data-nav="recurring" title="Berulang" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_repeat</span>
+              <span>Berulang</span>
+            </a>
+            <a href="#" data-nav="debts" title="Utang &amp; Piutang" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+              <span>Utang &amp; Piutang</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <p class="px-3 pb-1 font-label text-label-sm text-on-surface-muted uppercase">Wawasan</p>
+            <a href="#" data-nav="report" title="Laporan" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+              <span>Laporan</span>
+            </a>
+            <a href="#" data-nav="ai" title="Analisis AI" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+              <span>Analisis AI</span>
+            </a>
+            <a href="#" data-nav="rekap" title="Rekap" class="web-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_view_week</span>
+              <span>Rekap</span>
             </a>
           </div>
         </nav>
@@ -655,6 +704,23 @@
 
 
     <!-- Beranda -->
+    <!-- Bilah segmen struktur baru (Fase 3): Rencana & Wawasan di HP -->
+    <div id="rencana-bar" class="grp-bar">
+      <div id="rencana-strip" class="rencana-strip"></div>
+      <div class="grp-segs" role="tablist" aria-label="Segmen Rencana">
+        <button type="button" data-seg="goals">Target</button>
+        <button type="button" data-seg="recurring">Berulang</button>
+        <button type="button" data-seg="debts">Utang &amp; Piutang</button>
+      </div>
+    </div>
+    <div id="wawasan-bar" class="grp-bar">
+      <div class="grp-segs" role="tablist" aria-label="Segmen Wawasan">
+        <button type="button" data-seg="report">Laporan</button>
+        <button type="button" data-seg="ai">Analisis AI</button>
+        <button type="button" data-seg="rekap">Rekap</button>
+      </div>
+    </div>
+
     <section id="view-home" class="view">
       <div class="home-web">
         <div class="flex-1 flex flex-col xl:flex-row">
@@ -1190,6 +1256,57 @@
       
 
       <div class="home-sheet">
+      <!-- Beranda struktur baru (Fase 3, hanya flag menu_baru, HP) -->
+      <div id="home-baru">
+        <button type="button" id="hb-first" class="card hb-first hidden">
+          <span class="hb-first-ic"><span class="material-symbols-outlined">edit_note</span></span>
+          <span class="hb-first-tx"><strong>Catat pengeluaran pertamamu</strong><span class="muted small">Ketuk untuk mencoba — contoh: kopi 18rb</span></span>
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+
+        <button type="button" id="hb-catat" class="hb-catat" aria-label="Buka panel Catat">
+          <span class="material-symbols-outlined">edit_square</span>
+          <span>Catat… misal: nasi padang 25rb</span>
+          <span class="material-symbols-outlined hb-catat-send">send</span>
+        </button>
+
+        <div class="card hb-card hidden" id="hb-cek">
+          <div class="hb-head">
+            <h3>Perlu dicek</h3>
+            <span class="cek-badge" id="hb-cek-count">0</span>
+          </div>
+          <div id="hb-cek-rows"></div>
+          <button type="button" class="link-btn hidden" id="hb-cek-all">Lihat semua</button>
+        </div>
+
+        <div class="card hb-card" id="hb-sisa-card">
+          <button type="button" id="hb-sisa-main" class="hb-sisa-main" aria-label="Penjelasan sisa aman per hari">
+            <span class="hb-label">Sisa aman per hari</span>
+            <span class="hb-perday" id="hb-perday">Rp0</span>
+            <span class="muted small" id="hb-sisa-line">Sisa periode Rp0 · 0 hari lagi</span>
+          </button>
+          <button type="button" class="hb-bills" id="hb-bills-line">Tagihan 7 hari ke depan: — ›</button>
+        </div>
+
+        <div class="card hb-card" id="hb-saldo-card">
+          <div class="hb-saldo-grid">
+            <div><span class="hb-label">Total saldo</span><strong id="hb-total">Rp0</strong></div>
+            <div><span class="hb-label">Saldo tersedia</span><strong id="hb-avail">Rp0</strong></div>
+          </div>
+          <button type="button" class="hb-dana hidden" id="hb-dana"></button>
+          <div class="hb-head" style="margin-top:.4rem">
+            <h3>Dompet</h3>
+            <button type="button" class="link-btn" id="hb-all-wallets">Semua dompet ›</button>
+          </div>
+          <div id="hb-wallet-slot"></div>
+        </div>
+
+        <div class="card hb-card hidden" id="hb-goals">
+          <div class="hb-head"><h3>Target aktif</h3></div>
+          <div id="hb-goals-row" class="hb-goals-row"></div>
+        </div>
+      </div>
+
         <div class="stats-row desktop-only">
         <div class="card stat-card" data-nav="wallets" title="Buka dompet">
           <p class="stat-label">Total saldo</p>
@@ -1766,6 +1883,14 @@
           <button class="btn ghost small-btn" type="button" id="tx-trash-open">Baru dihapus</button>
           <button class="btn ghost small-btn" type="button" id="tx-export">⤓ Ekspor CSV</button>
           <button class="btn primary small-btn" type="button" id="btn-catat-head" data-nav="tx-form">＋ Catat</button>
+          <span id="tx-menu-wrap" class="mb-only">
+            <button class="btn ghost small-btn" type="button" id="tx-menu-btn" aria-label="Menu transaksi" aria-haspopup="true">⋯</button>
+            <span id="tx-menu" class="tx-menu hidden">
+              <button type="button" id="tx-menu-csv">Ekspor CSV (hasil filter)</button>
+              <button type="button" id="tx-menu-pdf">Ekspor PDF (hasil filter)</button>
+              <button type="button" id="tx-menu-trash">Baru dihapus</button>
+            </span>
+          </span>
         </div>
       </div>
       <div class="card tx-filters stitch-filters">
@@ -1802,6 +1927,8 @@
           <button type="button" class="link-btn hidden" id="tx-clear-filters">Hapus semua filter</button>
         </div>
       </div>
+      <div class="tx-chips2 mb-only hidden" id="tx-chips2"></div>
+      <div class="tx-strip2 mb-only hidden" id="tx-strip2"></div>
       <div class="tx-bulk hidden" id="tx-bulk">
         <strong id="tx-bulk-count">0 dipilih</strong>
         <span class="tx-bulk-actions">
@@ -2602,6 +2729,14 @@
 
       </div>
       <div class="view-head"><button class="view-back" type="button" data-nav="home" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined">arrow_back</span></button><h2>Laporan</h2></div>
+      <div class="card mb-only hidden" id="week-strip">
+        <h3>Minggu ini</h3>
+        <div class="hb-saldo-grid">
+          <div><span class="hb-label">Masuk</span><strong class="in" id="week-in">Rp0</strong></div>
+          <div><span class="hb-label">Keluar</span><strong id="week-out">Rp0</strong></div>
+        </div>
+        <p class="muted small" id="week-note" style="margin:.3rem 0 0"></p>
+      </div>
       <div class="card month-nav">
         <button class="month-btn" type="button" id="report-prev" aria-label="Bulan sebelumnya">‹</button>
         <input type="month" id="report-month">
@@ -4449,9 +4584,102 @@
         <p class="success hidden" id="verify-sent"></p>
       </div>
 
+      <!-- Menu Profil struktur baru (Fase 3, hanya flag menu_baru) -->
+      <div class="stitch mx-4 flex flex-col gap-2 mb-only" id="profile-menu2">
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-preferences">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">tune</span>
+            <span class="flex flex-col">
+              <span class="font-body text-body-md text-light-on-surface">Preferensi</span>
+              <span class="menu-sub font-label text-label-sm text-light-on-surface-variant">Periode gajian, tema, pengingat</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="categories">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">category</span>
+            <span class="font-body text-body-md text-light-on-surface">Kategori</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-security">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">lock</span>
+            <span class="flex flex-col">
+              <span class="font-body text-body-md text-light-on-surface">Keamanan</span>
+              <span class="menu-sub font-label text-label-sm text-light-on-surface-variant">Kata sandi, 2FA, kunci aplikasi, perangkat</span>
+            </span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        </div>
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Data &amp; privasi</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="pm2-export">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">download</span>
+            <span class="font-body text-body-md text-light-on-surface">Ekspor semua data</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="tx-trash">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">delete_sweep</span>
+            <span class="font-body text-body-md text-light-on-surface">Baru dihapus</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="pm2-delete">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-expense">delete_forever</span>
+            <span class="font-body text-body-md text-light-expense">Hapus akun</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        </div>
+        <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Bantuan</h3>
+        <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/bantuan" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">help_outline</span>
+            <span class="font-body text-body-md text-light-on-surface">Bantuan &amp; FAQ</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="pm2-feedback">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chat_bubble_outline</span>
+            <span class="font-body text-body-md text-light-on-surface">Kirim masukan</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/privasi" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">shield</span>
+            <span class="font-body text-body-md text-light-on-surface">Kebijakan Privasi</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        <a class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" href="/syarat" target="_blank" rel="noopener">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">description</span>
+            <span class="font-body text-body-md text-light-on-surface">Syarat Layanan</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </a>
+        <button class="menu-item hidden w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="pm2-install">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">install_mobile</span>
+            <span class="font-body text-body-md text-light-on-surface">Instal aplikasi</span>
+          </span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant">chevron_right</span>
+        </button>
+        </div>
+      </div>
 
-
-      <div class="stitch mx-4 flex flex-col gap-2">
+      <div class="stitch mx-4 flex flex-col gap-2 prof-old">
         <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Pengaturan</h3>
         <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="settings-preferences">
@@ -4491,7 +4719,7 @@
         </div>
       </div>
 
-      <div class="stitch mx-4 flex flex-col gap-2">
+      <div class="stitch mx-4 flex flex-col gap-2 prof-old">
         <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Data & Privasi</h3>
         <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" type="button" id="profile-export">
@@ -4525,7 +4753,7 @@
         </div>
       </div>
 
-      <div class="stitch mx-4 flex flex-col gap-2">
+      <div class="stitch mx-4 flex flex-col gap-2 prof-old">
         <h3 class="font-body text-body-md text-light-on-surface-variant px-1">Lainnya</h3>
         <div class="liquid-glass-card rounded-xl divide-y divide-light-outline-variant overflow-hidden">
         <button class="menu-item w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-light-surface-container/40" data-nav="ai">
@@ -4564,7 +4792,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v110</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v111</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4644,6 +4872,7 @@
         <label>Masuk tiap tanggal
           <select id="pref-cycle"></select>
         </label>
+        <p class="muted small mb-only" id="pref-period-preview"></p>
         <label>Uang bulanan (perkiraan pemasukan per bulan, Rp)
           <input type="text" id="pref-income" inputmode="numeric" autocomplete="off" placeholder="cth. 4000000 — kosongkan bila belum tahu">
         </label>
@@ -4654,6 +4883,13 @@
         <h3>Tampilan</h3>
         <div class="setting-row"><div><strong>Mata uang utama</strong><p class="muted small">Tabungly memakai Rupiah untuk semua catatan.</p></div><span class="setting-value">IDR (Rp)</span></div>
         <div class="setting-row"><div><strong>Mode gelap</strong><p class="muted small">Tampilan gelap yang nyaman di mata, terutama malam hari.</p></div><label class="switch"><input type="checkbox" id="pref-dark"><span></span></label></div>
+        <div class="setting-row mb-only"><div><strong>Tema tampilan</strong><p class="muted small">Terang, gelap, atau mengikuti sistem perangkat.</p></div>
+          <span class="seg-mini" id="theme-seg2" role="group" aria-label="Pilih tema tampilan">
+            <button type="button" data-theme2="terang">Terang</button>
+            <button type="button" data-theme2="gelap">Gelap</button>
+            <button type="button" data-theme2="sistem">Sistem</button>
+          </span>
+        </div>
         <p class="success hidden" id="pref-saved-theme">Tersimpan.</p>
       </div>
     </section>
@@ -4769,6 +5005,15 @@
             <button class="btn ghost" type="button" id="tf-disable-cancel">Batal</button>
           </div>
         </div>
+      </div>
+      <div class="card mb-only">
+        <h3>Kunci aplikasi</h3>
+        <p class="muted">Pilih cara membuka kunci aplikasi di perangkat ini. Lupa PIN? Gunakan tautan "Lupa PIN" di layar kunci — Anda akan keluar dan masuk lagi dengan kata sandi.</p>
+        <span class="seg-mini" id="lock-mode-seg" role="group" aria-label="Mode kunci aplikasi">
+          <button type="button" data-lockmode="fp">Sidik jari</button>
+          <button type="button" data-lockmode="pin">PIN</button>
+          <button type="button" data-lockmode="keduanya">Keduanya</button>
+        </span>
       </div>
       <div class="card">
         <h3>Kunci PIN aplikasi</h3>
@@ -5242,7 +5487,61 @@
       <button data-nav="tx-form" class="nav-btn add nav-add-glass w-14 h-14 rounded-full text-white inline-flex items-center justify-center shrink-0" type="button" aria-label="Catat transaksi"><span class="material-symbols-outlined text-[28px]">add</span></button>
     </div>
   </nav>
+
+  <!-- Nav bawah struktur baru (Fase 3, hanya flag menu_baru): 4 tab + Catat -->
+  <nav id="bnav2" class="bottomnav stitch" aria-label="Navigasi utama">
+    <div class="bnav-row flex items-center gap-2.5">
+      <div class="floating-nav-glass flex-1 rounded-full p-1.5 grid grid-cols-4 items-center gap-1">
+        <button data-nav="home" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">home</span><span class="nav-label font-label text-label-md">Beranda</span></button>
+        <button data-nav="tx" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">receipt_long</span><span class="nav-label font-label text-label-md">Transaksi</span></button>
+        <button data-nav="rencana" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">target</span><span class="nav-label font-label text-label-md">Rencana</span></button>
+        <button data-nav="wawasan" class="nav-btn min-h-[44px] py-1 flex flex-col items-center justify-center gap-0.5 rounded-full text-light-on-surface-variant"><span class="material-symbols-outlined nav-ic text-[20px]">insights</span><span class="nav-label font-label text-label-md">Wawasan</span></button>
+      </div>
+      <button data-nav="tx-form" class="nav-btn add nav-add-glass w-14 h-14 rounded-full text-white inline-flex items-center justify-center shrink-0" type="button" aria-label="Catat transaksi"><span class="material-symbols-outlined text-[28px]">add</span></button>
+    </div>
+  </nav>
 </div>
+
+  <!-- Lembar penjelasan rumus Sisa aman per hari (Fase 3) -->
+  <div id="sisa-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Penjelasan sisa aman per hari">
+      <div class="sheet-head">
+        <h3>Dari mana angka ini?</h3>
+        <button class="sheet-x" type="button" id="sisa-close" aria-label="Tutup">✕</button>
+      </div>
+      <div id="sisa-rows"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding 2 langkah (Fase 3, FR-PROF-08, hanya flag menu_baru) -->
+  <div id="onboarding2" class="onboarding hidden">
+    <div class="ob-card">
+      <button type="button" class="ob2-x" id="ob2-close" aria-label="Tutup">✕</button>
+      <div class="ob2-step" data-step="1">
+        <h2>Saldo awal dompetmu</h2>
+        <p class="muted">Isi saldo tiap dompet saat ini supaya angka di Beranda langsung benar. Boleh dikosongkan (Rp0) atau dilewati dulu.</p>
+        <div id="ob2-wallets"></div>
+        <div class="row-btns" style="margin-top:1rem">
+          <button class="btn primary" type="button" id="ob2-next1">Lanjut</button>
+          <button class="btn ghost" type="button" id="ob2-skip1">Lewati</button>
+        </div>
+      </div>
+      <div class="ob2-step hidden" data-step="2">
+        <h2>Periode gajian</h2>
+        <p class="muted">Pemasukan bulanan &amp; tanggal gajian membuat "Sisa aman per hari" tampil akurat. Bisa dilewati dan diisi kapan saja di Profil &gt; Preferensi.</p>
+        <label>Pemasukan bulanan (Rp)
+          <input type="text" id="ob2-income" inputmode="numeric" autocomplete="off" placeholder="cth. 4000000">
+        </label>
+        <p class="muted small" style="margin:.6rem 0 .3rem">Gajian tiap tanggal</p>
+        <div id="ob2-days" class="ob-days"></div>
+        <div class="row-btns" style="margin-top:1rem">
+          <button class="btn primary" type="button" id="ob2-done2">Selesai</button>
+          <button class="btn ghost" type="button" id="ob2-skip2">Lewati</button>
+        </div>
+      </div>
+      <div class="ob-dots" id="ob2-dots"><span></span><span></span></div>
+    </div>
+  </div>
 
   <!-- Bagikan rekap bulanan sebagai gambar -->
   <div id="share-overlay" class="sheet-overlay hidden">
@@ -5255,6 +5554,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=110"></script>
+<script src="/app/app.js?v=111"></script>
 </body>
 </html>

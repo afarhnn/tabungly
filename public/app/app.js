@@ -374,6 +374,14 @@ function showAuth(view) {
 const PANEL_VIEWS = ['tx-form', 'wallet-detail', 'goal-detail'];
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
+/* ================= Fase 3: penanda fitur menu baru (K2) =================
+   Struktur baru (nav 4 tab, Beranda ramping, Rencana/Wawasan bersegmen,
+   Profil ramping, onboarding 2 langkah) hanya hidup bila preferensi
+   server `menu_baru` aktif untuk akun ini. Struktur lama tidak diubah. */
+const menuBaru = () => !!(state.prefs && state.prefs.menu_baru);
+const RENCANA_VIEWS = ['goals', 'recurring', 'debts'];
+const WAWASAN_VIEWS = ['report', 'ai', 'rekap'];
+
 /* ================= Riwayat tombol kembali (v85) =================
    Setiap perpindahan tampilan dicatat ke history peramban, sehingga
    tombol kembali di HP bergerak mundur antar tampilan seperti
@@ -405,6 +413,16 @@ window.addEventListener('popstate', (e) => {
 
 function showApp(view) {
   hideToast();
+  // Fase 3 (flag): tab Rencana/Wawasan adalah wadah segmen — arahkan ke
+  // segmen terakhir yang dibuka (bawaan Target / Laporan). Halaman
+  // Notifikasi lama dilebur ke Preferensi.
+  if (menuBaru()) {
+    if (view === 'settings-notifications') view = 'settings-preferences';
+    if (view === 'rencana') view = state.rencanaSeg || 'goals';
+    if (view === 'wawasan') view = state.wawasanSeg || 'report';
+    if (RENCANA_VIEWS.includes(view)) state.rencanaSeg = view;
+    if (WAWASAN_VIEWS.includes(view)) state.wawasanSeg = view;
+  }
   const prevUnder = state.deskUnder;
   $('#auth').classList.add('hidden');
   $('#app').classList.remove('hidden');
@@ -433,12 +451,30 @@ function showApp(view) {
   else if (histView === null) { history.replaceState({ v: view }, ''); histView = view; histDepth = 1; }
   else if (view === prevUnder && PANEL_VIEWS.includes(histView) && histDepth >= 2) { histView = view; history.back(); }
   else if (histView !== view) { history.pushState({ v: view }, ''); histView = view; histDepth++; }
-  document.body.classList.toggle('no-bnav', !['home', 'wallets', 'tx', 'profile'].includes(view));
+  const bnavViews = menuBaru()
+    ? ['home', 'tx', 'tx-trash', 'wallets', 'profile', 'goals', 'recurring', 'debts', 'report', 'ai', 'rekap', 'categories', 'settings-preferences', 'settings-security', 'settings-ai', 'feedback']
+    : ['home', 'wallets', 'tx', 'profile'];
+  document.body.classList.toggle('no-bnav', !bnavViews.includes(view));
   document.body.classList.toggle('on-home', view === 'home');
+  // Fase 3: kelas grup segmen (bilah Rencana/Wawasan hanya di HP).
+  document.body.classList.toggle('grp-rencana', menuBaru() && !desk && RENCANA_VIEWS.includes(view));
+  document.body.classList.toggle('grp-wawasan', menuBaru() && !desk && WAWASAN_VIEWS.includes(view));
   $$('.settings-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view || (view === 'tx-form' && b.dataset.nav === 'tx-form')));
-  const webMap = { 'wallet-detail': 'wallets', 'goal-detail': 'goals', 'tx-form': 'tx', rekap: 'home', feedback: 'settings-preferences' };
-  const webView = webMap[view] || (view.startsWith('settings-') ? 'settings-preferences' : view);
+  $$('#bnav2 .nav-btn').forEach(b => {
+    const k = b.dataset.nav;
+    const on = k === view
+      || (k === 'rencana' && [...RENCANA_VIEWS, 'goal-detail', 'debt-detail'].includes(view))
+      || (k === 'wawasan' && WAWASAN_VIEWS.includes(view))
+      || (k === 'tx' && ['tx-form', 'tx-trash'].includes(view));
+    b.classList.toggle('active', on);
+  });
+  $$('#rencana-bar [data-seg], #wawasan-bar [data-seg]').forEach(b => b.classList.toggle('active', b.dataset.seg === view));
+  if (menuBaru() && !desk && RENCANA_VIEWS.includes(view)) paintRencanaStrip();
+  const webMap = menuBaru()
+    ? { 'wallet-detail': 'wallets', 'goal-detail': 'goals', 'debt-detail': 'debts', 'tx-form': 'tx' }
+    : { 'wallet-detail': 'wallets', 'goal-detail': 'goals', 'tx-form': 'tx', rekap: 'home', feedback: 'settings-preferences' };
+  const webView = webMap[view] || (view.startsWith('settings-') ? (menuBaru() ? 'profile' : 'settings-preferences') : view);
   $$('.web-nav-item').forEach(a => {
     const on = a.dataset.nav === webView;
     a.className = 'web-nav-item ' + (on ? 'relative flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary-soft text-on-primary-soft font-label text-label-lg border border-primary/25 shadow-sm' : 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-muted hover:bg-surface-soft hover:text-on-surface font-label text-label-lg transition-colors duration-state-change');
@@ -509,7 +545,10 @@ function enterApp(user) {
     const fresh = user.created_at && (Date.now() - new Date(user.created_at).getTime()) < 10 * 60 * 1000;
     if (state.justRegistered || (fresh && !(state.prefs && state.prefs.onboarded_at))) {
       state.justRegistered = false;
-      maybeOnboarding();
+      // Fase 3 (FR-PROF-08): pendaftar baru pada struktur baru melewati
+      // onboarding 2 langkah; struktur lama tetap 4 langkah.
+      if (menuBaru()) maybeOnboarding2();
+      else maybeOnboarding();
     }
   });
 }
@@ -517,7 +556,673 @@ function enterApp(user) {
 async function loadPrefs() {
   try { state.prefs = await api('/preferences'); }
   catch { state.prefs = null; }
+  document.body.classList.toggle('menu-baru', menuBaru());
   applyTheme();
+  if (menuBaru()) initMenuBaru();
+}
+
+/* ================= Fase 3: inisialisasi struktur baru =================
+   Berjalan sekali saat penanda terbaca aktif: relokasi node Beranda
+   (pelukis lama menulis berdasarkan id, jadi relokasi aman) dan
+   pengikatan tombol-tombol struktur baru. */
+function initMenuBaru() {
+  if (state.mbInit) return;
+  state.mbInit = true;
+  const slot = $('#hb-wallet-slot');
+  const hw = $('#home-wallet');
+  if (slot && hw) slot.appendChild(hw);
+  const hb = $('#home-baru');
+  const recent = $('#home-recent-card');
+  if (hb && recent) hb.appendChild(recent);
+  $('#hb-catat')?.addEventListener('click', () => openCatatPanel(''));
+  $('#hb-first')?.addEventListener('click', () => openCatatPanel('kopi 18rb'));
+  $('#hb-cek-all')?.addEventListener('click', (e) => { e.stopPropagation(); $('#btn-bell')?.click(); });
+  $('#hb-cek-rows')?.addEventListener('click', onInboxClick);
+  $('#hb-sisa-main')?.addEventListener('click', openSisaSheet);
+  $('#hb-bills-line')?.addEventListener('click', () => showApp('recurring'));
+  $('#hb-dana')?.addEventListener('click', () => showApp('goals'));
+  $('#hb-all-wallets')?.addEventListener('click', () => showApp('wallets'));
+  $('#sisa-close')?.addEventListener('click', closeSisaSheet);
+  $('#sisa-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'sisa-overlay') closeSisaSheet(); });
+  $$('#rencana-bar [data-seg]').forEach(b => b.addEventListener('click', () => showApp(b.dataset.seg)));
+  $$('#wawasan-bar [data-seg]').forEach(b => b.addEventListener('click', () => showApp(b.dataset.seg)));
+  $('#tx-menu-btn')?.addEventListener('click', (e) => { e.stopPropagation(); $('#tx-menu')?.classList.toggle('hidden'); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#tx-menu-wrap')) $('#tx-menu')?.classList.add('hidden'); });
+  $('#tx-menu-csv')?.addEventListener('click', () => { $('#tx-menu')?.classList.add('hidden'); downloadTxExport('csv'); });
+  $('#tx-menu-pdf')?.addEventListener('click', () => { $('#tx-menu')?.classList.add('hidden'); downloadTxExport('pdf'); });
+  $('#tx-menu-trash')?.addEventListener('click', () => { $('#tx-menu')?.classList.add('hidden'); showApp('tx-trash'); });
+  $('#wallets-available')?.addEventListener('click', () => { if (menuBaru()) showApp('goals'); });
+  // Menu Profil ramping (struktur baru)
+  $('#pm2-export')?.addEventListener('click', () => $('#del-account-export')?.click());
+  $('#pm2-delete')?.addEventListener('click', () => $('#btn-delete-account')?.click());
+  $('#pm2-feedback')?.addEventListener('click', () => $('#profile-feedback')?.click());
+  $('#pm2-install')?.addEventListener('click', () => $('#profile-install')?.click());
+  const pi = $('#profile-install');
+  if (pi) {
+    const syncInstall = () => $('#pm2-install')?.classList.toggle('hidden', pi.classList.contains('hidden'));
+    syncInstall();
+    new MutationObserver(syncInstall).observe(pi, { attributes: true, attributeFilter: ['class'] });
+  }
+  $$('#theme-seg2 [data-theme2]').forEach(b => b.addEventListener('click', () => {
+    const mode = b.dataset.theme2;
+    try { localStorage.setItem('tabungly_theme', mode); } catch { /* abaikan */ }
+    if (state.prefs) state.prefs.theme = mode;
+    const pd = $('#pref-dark'); if (pd) pd.checked = resolvedDark();
+    applyTheme();
+    savePref({ theme: mode }, $('#pref-saved-theme'));
+    paintThemeSeg2();
+  }));
+  bindLockModeSeg();
+  bindOnboarding2();
+}
+
+/* ================= Fase 3: Beranda baru ================= */
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function advanceDate(iso, freq) {
+  const d = new Date(iso + 'T00:00:00');
+  if (freq === 'daily') d.setDate(d.getDate() + 1);
+  else if (freq === 'weekly') d.setDate(d.getDate() + 7);
+  else if (freq === 'yearly') d.setFullYear(d.getFullYear() + 1);
+  else d.setMonth(d.getMonth() + 1);
+  return d;
+}
+
+/* Tagihan Berulang (pengeluaran aktif) yang jatuh tempo 7 hari ke
+   depan — dihitung di klien dari next_run + frekuensi polanya. */
+async function billsNext7() {
+  if (!state.recCache) {
+    try { state.recCache = asArr(await api('/recurrings')); } catch { state.recCache = []; }
+  }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const until = new Date(today); until.setDate(until.getDate() + 7);
+  let n = 0, sum = 0;
+  (state.recCache || []).forEach(r => {
+    if (!r.is_active || r.type !== 'expense' || !r.next_run) return;
+    let d = new Date(String(r.next_run).slice(0, 10) + 'T00:00:00');
+    let guard = 0;
+    while (d < today && guard++ < 500) d = advanceDate(isoOf(d), r.frequency);
+    while (d <= until && guard++ < 500) { n++; sum += Number(r.amount) || 0; d = advanceDate(isoOf(d), r.frequency); }
+  });
+  return { n, sum };
+}
+
+function sisaNumbers(sum) {
+  const keluar = Number(sum.total_keluar) || 0;
+  const upcoming = Number(sum.berulang_mendatang) || 0;
+  const income = Number(state.prefs?.monthly_income) || 0;
+  let daysLeft = 1;
+  if (sum.periode && sum.periode.sampai) {
+    const end = new Date(sum.periode.sampai + 'T00:00:00');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    daysLeft = Math.max(1, Math.round((end - today) / 86400000) + 1);
+  }
+  const sisaPeriode = income > 0 ? income - keluar - upcoming : (Number(sum.sisa) || 0) - upcoming;
+  return { keluar, upcoming, income, daysLeft, sisaPeriode };
+}
+
+function paintHomeBaru(sum) {
+  if (!menuBaru() || !sum) return;
+  state.lastSummary = sum;
+  state.recCache = null; // pola Berulang disegarkan untuk garis tagihan
+  const { daysLeft, sisaPeriode } = sisaNumbers(sum);
+  const perDay = state.lastPerDay != null ? state.lastPerDay : Math.floor(sisaPeriode / daysLeft);
+  const pdEl = $('#hb-perday'); if (pdEl) pdEl.textContent = fmtRp(Math.max(0, perDay));
+  const lineEl = $('#hb-sisa-line');
+  if (lineEl) lineEl.textContent = `Sisa periode ${fmtRp(sisaPeriode)} · ${daysLeft} hari lagi`;
+  const total = state.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
+  const dana = Number(sum.dana_target != null ? sum.dana_target : state.danaTarget) || 0;
+  const tEl = $('#hb-total'); if (tEl) tEl.textContent = fmtRp(total);
+  const aEl = $('#hb-avail'); if (aEl) aEl.textContent = fmtRp(total - dana);
+  const danaEl = $('#hb-dana');
+  if (danaEl) {
+    danaEl.classList.toggle('hidden', dana <= 0);
+    if (dana > 0) danaEl.textContent = `dikurangi dana target ${fmtRp(dana)} untuk target aktif ›`;
+  }
+  billsNext7().then(({ n, sum: s }) => {
+    const el = $('#hb-bills-line');
+    if (el) el.textContent = n ? `Tagihan 7 hari ke depan: ${n} · ${fmtRp(s)} ›` : 'Tidak ada tagihan 7 hari ke depan ›';
+  }).catch(() => {});
+}
+
+/* Kartu catatan pertama: tampil hanya untuk akun tanpa transaksi. */
+function paintHbFirst(total) {
+  const el = $('#hb-first');
+  if (el) el.classList.toggle('hidden', !(menuBaru() && !isDesktop() && Number(total) === 0));
+}
+
+/* Kartu Perlu dicek Beranda baru: maks 3 baris + Lihat semua. */
+function paintHomeBaruCek(items) {
+  const card = $('#hb-cek');
+  if (!card) return;
+  const actionable = items.filter(i => i.type !== 'auto_logged');
+  card.classList.toggle('hidden', !actionable.length);
+  const rows = $('#hb-cek-rows');
+  if (rows) rows.innerHTML = actionable.slice(0, 3).map(i => inboxRowHtml(i, false)).join('');
+  const cnt = $('#hb-cek-count'); if (cnt) cnt.textContent = String(actionable.length);
+  const all = $('#hb-cek-all'); if (all) all.classList.toggle('hidden', actionable.length <= 3);
+}
+
+/* Carousel kecil Target aktif di Beranda baru. */
+function paintHbGoals(goals) {
+  const card = $('#hb-goals');
+  const wrap = $('#hb-goals-row');
+  if (!card || !wrap) return;
+  const aktif = (goals || []).filter(g => (g.status || 'aktif') === 'aktif');
+  card.classList.toggle('hidden', !aktif.length);
+  wrap.innerHTML = aktif.map(g => `<button type="button" class="hb-goal" data-hb-goal="${g.id}">
+      <span class="hb-goal-name">${esc(g.name)}</span>
+      <span class="hb-goal-bar"><span style="width:${Math.min(100, Number(g.percent) || 0)}%"></span></span>
+      <span class="hb-goal-amt">${fmtRp(g.saved)} dari ${fmtRp(g.target_amount)}</span>
+    </button>`).join('');
+  wrap.querySelectorAll('[data-hb-goal]').forEach(b =>
+    b.addEventListener('click', () => openGoalDetail(Number(b.dataset.hbGoal))));
+}
+
+/* Lembar penjelasan rumus Sisa aman per hari. */
+function openSisaSheet() {
+  const sum = state.lastSummary;
+  const box = $('#sisa-rows');
+  if (!sum || !box) return;
+  const { keluar, upcoming, income, daysLeft, sisaPeriode } = sisaNumbers(sum);
+  const perDay = state.lastPerDay != null ? state.lastPerDay : Math.floor(sisaPeriode / daysLeft);
+  const row = (k, v) => `<div class="sisa-row"><span>${k}</span><strong>${v}</strong></div>`;
+  box.innerHTML =
+    row(income > 0 ? 'Pemasukan bulanan' : 'Pemasukan periode ini', fmtRp(income > 0 ? income : (Number(sum.total_masuk) || 0)))
+    + row('Pengeluaran periode ini', '−' + fmtRp(keluar))
+    + row('Berulang mendatang (sudah dikurangkan)', '−' + fmtRp(upcoming))
+    + row('Sisa periode', fmtRp(sisaPeriode))
+    + row('Hari tersisa di periode', daysLeft + ' hari')
+    + row('Sisa aman per hari', fmtRp(Math.max(0, perDay)))
+    + '<p class="muted small" style="margin-top:.6rem">Sisa aman per hari = sisa periode ÷ hari tersisa. Tagihan Berulang yang pasti datang dikurangkan lebih dulu, supaya tidak terasa seperti uang bebas. Pinjaman keluar bersih periode ini sudah terhitung di angka server.</p>';
+  $('#sisa-overlay')?.classList.remove('hidden');
+}
+function closeSisaSheet() { $('#sisa-overlay')?.classList.add('hidden'); }
+
+/* ================= Fase 3: strip ringkas Rencana ================= */
+async function paintRencanaStrip() {
+  $$('#rencana-bar [data-seg]').forEach(b => b.classList.toggle('active', b.dataset.seg === state.view));
+  const strip = $('#rencana-strip');
+  if (!strip) return;
+  const dana = Number(state.danaTarget) || 0;
+  let bills = { n: 0, sum: 0 };
+  try { bills = await billsNext7(); } catch { /* abaikan */ }
+  let piutang = 0, utang = 0;
+  try {
+    asArr(await api('/debts')).forEach(d => {
+      const rem = Number(d.remaining) || 0;
+      if (rem <= 0 || d.status === 'lunas') return;
+      if (d.direction === 'piutang') piutang += rem; else utang += rem;
+    });
+  } catch { /* abaikan */ }
+  strip.innerHTML = `
+    <div class="rs-item"><span>Dana tersisih</span><strong>${fmtRp(dana)}</strong></div>
+    <div class="rs-item"><span>Tagihan 7 hari</span><strong>${bills.n ? bills.n + ' · ' + fmtRp(bills.sum) : '—'}</strong></div>
+    <div class="rs-item"><span>Piutang</span><strong>${fmtRp(piutang)}</strong></div>
+    <div class="rs-item"><span>Utang saya</span><strong>${fmtRp(utang)}</strong></div>`;
+}
+
+/* ================= Fase 3: Transaksi (FR-TX-12/13) ================= */
+function txFilterParams() {
+  const p = {};
+  const q = $('#tx-search')?.value.trim(); if (q) p.search = q;
+  const type = $('#tx-filter-type')?.value; if (type) p.type = type;
+  const wallet = $('#tx-filter-wallet')?.value; if (wallet) p.wallet_id = wallet;
+  if (state.txCategory) p.category_id = state.txCategory.id;
+  const from = $('#tx-from')?.value || '';
+  const to = $('#tx-to')?.value || '';
+  if (from) p.from = from;
+  if (to) p.to = to;
+  if (!from && !to) {
+    const m = $('#tx-filter-month')?.value;
+    if (m) { p.from = m + '-01'; p.to = m + '-31'; }
+  }
+  return p;
+}
+
+/* Chip filter aktif yang bisa dilepas satu-satu (struktur baru). */
+function paintTxChips2() {
+  const wrap = $('#tx-chips2');
+  if (!wrap) return;
+  const chips = [];
+  const wallet = $('#tx-filter-wallet')?.value;
+  const wObj = state.wallets.find(w => String(w.id) === String(wallet));
+  if (wObj) chips.push({ k: 'wallet', label: 'Dompet: ' + wObj.name });
+  if (state.txCategory) chips.push({ k: 'cat', label: 'Kategori: ' + state.txCategory.name });
+  const type = $('#tx-filter-type')?.value;
+  if (type) chips.push({ k: 'type', label: 'Jenis: ' + (type === 'income' ? 'Pemasukan' : 'Pengeluaran') });
+  const from = $('#tx-from')?.value || '';
+  const to = $('#tx-to')?.value || '';
+  const month = $('#tx-filter-month')?.value || '';
+  if (from || to) chips.push({ k: 'date', label: `Tanggal: ${from || '…'} – ${to || '…'}` });
+  else if (month) chips.push({ k: 'date', label: 'Bulan: ' + month });
+  const q = $('#tx-search')?.value.trim();
+  if (q) chips.push({ k: 'search', label: 'Cari: ' + q });
+  wrap.innerHTML = chips.map(c => `<span class="filter-chip">${esc(c.label)}<button type="button" data-chip2="${c.k}" aria-label="Lepas filter ${esc(c.k)}">✕</button></span>`).join('')
+    + (chips.length ? '<button type="button" class="link-btn" data-chip2="all">Hapus semua</button>' : '');
+  wrap.classList.toggle('hidden', !chips.length);
+  wrap.querySelectorAll('[data-chip2]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.chip2;
+    if (k === 'all') { $('#tx-clear-filters')?.click(); return; }
+    if (k === 'wallet') $('#tx-filter-wallet').value = '';
+    if (k === 'cat') { state.txCategory = null; const cs = $('#tx-filter-category'); if (cs) cs.value = ''; }
+    if (k === 'type') $('#tx-filter-type').value = '';
+    if (k === 'date') { $('#tx-from').value = ''; $('#tx-to').value = ''; $('#tx-filter-month').value = ''; }
+    if (k === 'search') $('#tx-search').value = '';
+    loadTx();
+  }));
+}
+
+function sortTxItems(items, sort) {
+  if (sort === 'oldest') return [...items].reverse();
+  if (sort === 'biggest') return [...items].sort((a, b) => Number(b.amount) - Number(a.amount));
+  if (sort === 'smallest') return [...items].sort((a, b) => Number(a.amount) - Number(b.amount));
+  return items;
+}
+
+async function fetchAllTxPages(params) {
+  const all = [];
+  let page = 1, last = 1;
+  do {
+    const p = new URLSearchParams(params);
+    p.set('page', String(page));
+    const res = await api('/transactions?' + p.toString());
+    all.push(...(res.data || []));
+    last = res.last_page || 1;
+    page++;
+  } while (page <= last && page <= 100);
+  return all;
+}
+
+function renderTxEmpty(container) {
+  const q = $('#tx-search')?.value.trim();
+  const anyFilter = !!(q || $('#tx-filter-type')?.value || $('#tx-filter-wallet')?.value
+    || $('#tx-filter-month')?.value || state.txCategory || $('#tx-from')?.value || $('#tx-to')?.value);
+  $('#tx-pager')?.classList.add('hidden');
+  if (q) {
+    container.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">search_off</span></div><p><strong>Tidak ada yang cocok dengan '${esc(q)}'</strong></p><button class="link-btn" type="button" id="tx-empty-clear">Hapus pencarian</button></div>`;
+    $('#tx-empty-clear')?.addEventListener('click', () => { $('#tx-search').value = ''; loadTx(); });
+  } else if (anyFilter) {
+    container.innerHTML = `<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">filter_alt_off</span></div><p><strong>Belum ada transaksi</strong></p><p class="muted">Tidak ada transaksi yang cocok dengan filter saat ini.</p><div class="row-btns" style="justify-content:center"><button class="btn ghost" type="button" id="tx-empty-reset">Reset Filter</button><button class="btn primary" type="button" data-nav="tx-form">＋ Catat Sekarang</button></div></div>`;
+    $('#tx-empty-reset')?.addEventListener('click', () => $('#tx-clear-filters')?.click());
+  } else {
+    container.innerHTML = '<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">receipt_long</span></div><p><strong>Belum ada transaksi</strong></p><p class="muted">Coba ketik transaksi pertamamu di kolom Catat pada Beranda.</p><button class="btn primary" data-nav="tx-form" style="max-width:260px;margin:0 auto">Catat sekarang</button></div>';
+  }
+}
+
+async function loadTxBaru() {
+  const catSel = $('#tx-filter-category');
+  if (catSel) catSel.value = state.txCategory ? String(state.txCategory.id) : '';
+  paintTxChips2();
+  const params = new URLSearchParams(txFilterParams());
+  const sort = $('#tx-sort')?.value || 'newest';
+  const container = $('#tx-list');
+  state.txSelected = new Set();
+  exitTxSelMode();
+  updateTxBulk();
+  if (state.txSentinel) { state.txSentinel.remove(); state.txSentinel = null; }
+  if (state.txObserver) { state.txObserver.disconnect(); state.txObserver = null; }
+  state.txFeed = null;
+  container.innerHTML = '<div class="card" aria-busy="true"><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><div class="skl-row"><span class="skl skl-ava"></span><span class="skl skl-line"></span><span class="skl skl-amt"></span></div><p class="muted small" style="margin:.4rem 0 0">Memuat transaksi…</p></div>';
+  // Strip hasil filter aktif (FR-TX-13).
+  api('/transactions/totals?' + params.toString()).then(t => {
+    const strip = $('#tx-strip2');
+    if (strip) {
+      strip.classList.remove('hidden');
+      strip.innerHTML = `<span><strong>${t.count}</strong> transaksi</span><span>Masuk <strong class="in">${fmtRp(t.total_in)}</strong></span><span>Keluar <strong class="out">${fmtRp(t.total_out)}</strong></span>`;
+    }
+    $('#tx-count').textContent = t.count ? `· ${t.count} transaksi` : '';
+  }).catch(() => {});
+  try {
+    if (isDesktop()) {
+      if (typeof txWebLoading === 'function') txWebLoading(true);
+      const items = await fetchAllTxPages(params);
+      const sorted = sortTxItems(items, sort);
+      state.txItems = sorted;
+      fillTxSummaryPanel(sorted);
+      if (!sorted.length) { renderTxEmpty(container); if (typeof renderTxWeb === 'function') renderTxWeb([]); return; }
+      renderTxTable(sorted, sort);
+      if (typeof renderTxWeb === 'function') renderTxWeb(sorted);
+      return;
+    }
+    await runTxFeed(params, sort);
+  } catch (err) {
+    container.innerHTML = `<div class="card"><p class="error">${esc(err.message)}</p></div>`;
+  }
+}
+
+/* Umpan HP: halaman dimuat progresif di latar, baris digambar
+   bertahap saat pengguna menggulir (gulir tanpa batas). */
+async function runTxFeed(params, sort) {
+  const container = $('#tx-list');
+  const feed = state.txFeed = {
+    items: [], rendered: 0, done: false, sort,
+    flat: sort === 'biggest' || sort === 'smallest',
+    groups: new Set(), lastDay: null, lastGroupEl: null, lastTotalEl: null, lastTotal: 0,
+  };
+  container.innerHTML = '';
+  const sentinel = document.createElement('div');
+  sentinel.className = 'tx-sentinel muted small';
+  sentinel.textContent = 'Memuat…';
+  container.after(sentinel);
+  state.txSentinel = sentinel;
+  state.txObserver = new IntersectionObserver((es) => {
+    if (es.some(e => e.isIntersecting)) renderTxChunk();
+  }, { rootMargin: '500px' });
+  state.txObserver.observe(sentinel);
+  if (sort !== 'newest') {
+    // Urutan lain butuh seluruh himpunan dulu (dibalik/disortir utuh).
+    feed.items = await fetchAllTxPages(params);
+    feed.done = true;
+    if (!feed.items.length) { sentinel.remove(); state.txSentinel = null; renderTxEmpty(container); return; }
+    renderTxChunk();
+    return;
+  }
+  let page = 1, last = 1;
+  do {
+    const p = new URLSearchParams(params);
+    p.set('page', String(page));
+    const res = await api('/transactions?' + p.toString());
+    feed.items.push(...(res.data || []));
+    last = res.last_page || 1;
+    page++;
+    renderTxChunk();
+  } while (page <= last && page <= 100);
+  feed.done = true;
+  renderTxChunk();
+  if (!feed.items.length) {
+    sentinel.remove(); state.txSentinel = null;
+    state.txObserver?.disconnect();
+    renderTxEmpty(container);
+  }
+}
+
+function feedDisplayItems(feed) {
+  if (feed.sort === 'newest') return feed.items;
+  if (!feed.done) return [];
+  return sortTxItems(feed.items, feed.sort);
+}
+
+function renderTxChunk() {
+  const feed = state.txFeed;
+  if (!feed) return;
+  const disp = feedDisplayItems(feed);
+  const CHUNK = 30;
+  let count = 0;
+  while (feed.rendered < disp.length && count < CHUNK) {
+    const t = disp[feed.rendered];
+    if (t.transfer_group) {
+      if (feed.groups.has(t.transfer_group)) { feed.rendered++; continue; }
+      const pair = disp.find(x => x.transfer_group === t.transfer_group && x.id !== t.id);
+      if (!pair && !feed.done) break; // pasangannya belum tiba: tunggu halaman berikut
+      feed.groups.add(t.transfer_group);
+      appendFeedRow(feed, txTransferRowHtml(t, pair), t, 0);
+      feed.rendered++;
+      count++;
+      continue;
+    }
+    appendFeedRow(feed, txRowBaruHtml(t), t, t.type === 'income' ? Number(t.amount) : -Number(t.amount));
+    feed.rendered++;
+    count++;
+  }
+  if (feed.done && feed.rendered >= disp.length && state.txSentinel) {
+    state.txSentinel.remove();
+    state.txSentinel = null;
+    state.txObserver?.disconnect();
+  }
+}
+
+function appendFeedRow(feed, html, t, dayDelta) {
+  const container = $('#tx-list');
+  if (!container) return;
+  if (feed.flat) {
+    if (!feed.lastGroupEl) {
+      feed.lastGroupEl = document.createElement('div');
+      feed.lastGroupEl.className = 'day-group';
+      container.appendChild(feed.lastGroupEl);
+    }
+    feed.lastGroupEl.insertAdjacentHTML('beforeend', html);
+    bindFeedRow(feed.lastGroupEl.lastElementChild);
+    return;
+  }
+  const day = String(t.date).slice(0, 10);
+  if (day !== feed.lastDay) {
+    feed.lastDay = day;
+    const head = document.createElement('div');
+    head.className = 'day-group-head';
+    head.innerHTML = `<strong>${fmtDayLabel(day)}</strong><span class="neg"></span>`;
+    container.appendChild(head);
+    feed.lastGroupEl = document.createElement('div');
+    feed.lastGroupEl.className = 'day-group';
+    container.appendChild(feed.lastGroupEl);
+    feed.lastTotalEl = head.querySelector('span');
+    feed.lastTotal = 0;
+  }
+  feed.lastGroupEl.insertAdjacentHTML('beforeend', html);
+  bindFeedRow(feed.lastGroupEl.lastElementChild);
+  feed.lastTotal += dayDelta;
+  const tot = feed.lastTotal;
+  if (feed.lastTotalEl) {
+    feed.lastTotalEl.textContent = (tot >= 0 ? '+' : '−') + fmtRp(Math.abs(tot));
+    feed.lastTotalEl.className = tot >= 0 ? 'pos' : 'neg';
+  }
+}
+
+function txRowBaruHtml(t) {
+  const sign = t.type === 'income' ? '+' : '−';
+  const note = t.note || (t.category ? t.category.name : 'Transaksi');
+  const jam = t.created_at ? new Date(t.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') : '';
+  const badges = `${t.debt_id ? '<span class="tx-badge">Utang</span>' : ''}${t.kind === 'adjustment' ? '<span class="tx-badge">Penyesuaian</span>' : ''}`;
+  const meta = `${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
+  return `<div class="tx-item" data-tx="${t.id}"${t.debt_id ? ` data-debt="${t.debt_id}"` : ''}>
+    <span class="tx-check" aria-hidden="true">✓</span>
+    <div class="tx-ava ${t.type === 'income' ? 't-in' : 't-out'}"><span class="material-symbols-outlined">${catIcon(t.category ? t.category.name : '')}</span></div>
+    <div class="tx-main"><div class="note">${esc(note)} ${badges}</div><div class="meta">${esc(meta)}</div></div>
+    <div class="tx-amount ${t.type}">${sign}${fmtRp(t.amount)}</div>
+  </div>`;
+}
+
+function txTransferRowHtml(t, pair) {
+  const out = t.type === 'expense' ? t : pair;
+  const into = t.type === 'income' ? t : pair;
+  const fromName = (out && out.wallet && out.wallet.name) || '?';
+  const toName = (into && into.wallet && into.wallet.name) || '?';
+  return `<div class="tx-item" data-tx="${(out || t).id}" data-transfer="1">
+    <span class="tx-check" aria-hidden="true">✓</span>
+    <div class="tx-ava"><span class="material-symbols-outlined">swap_horiz</span></div>
+    <div class="tx-main"><div class="note">${esc(fromName)} → ${esc(toName)}</div><div class="meta">Pindah saldo</div></div>
+    <div class="tx-amount">${fmtRp(t.amount)}</div>
+  </div>`;
+}
+
+function bindFeedRow(el) {
+  if (!el) return;
+  el.addEventListener('click', () => {
+    if (state.txSelMode) {
+      if (Date.now() - (state.txLongAt || 0) > 400) toggleTxSelection(el);
+      return;
+    }
+    if (el.dataset.debt) { openDebtDetail(Number(el.dataset.debt)); return; }
+    openTxForEdit(Number(el.dataset.tx));
+  });
+  let timer = null;
+  el.addEventListener('pointerdown', () => {
+    if (state.txSelMode) return;
+    timer = setTimeout(() => enterTxSelMode(el), 550);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev =>
+    el.addEventListener(ev, () => { if (timer) clearTimeout(timer); }));
+}
+
+/* Mode pilih massal HP via tekan lama (FR-TX-12) — memakai keranjang
+   pilihan & bilah massal yang sama dengan web. */
+function enterTxSelMode(el) {
+  state.txSelMode = true;
+  state.txLongAt = Date.now();
+  $('#tx-list')?.classList.add('sel-on');
+  toggleTxSelection(el, true);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+function exitTxSelMode() {
+  state.txSelMode = false;
+  $('#tx-list')?.classList.remove('sel-on');
+  $$('#tx-list .tx-item.selected').forEach(el => el.classList.remove('selected'));
+}
+function toggleTxSelection(el, force) {
+  const id = Number(el.dataset.tx);
+  const on = force === true ? true : !state.txSelected.has(id);
+  if (on) state.txSelected.add(id); else state.txSelected.delete(id);
+  el.classList.toggle('selected', on);
+  updateTxBulk();
+  if (!state.txSelected.size) exitTxSelMode();
+}
+
+/* Ekspor untuk hasil filter yang sedang aktif (menu ⋯ Transaksi). */
+async function downloadTxExport(kind) {
+  const qs = new URLSearchParams(txFilterParams()).toString();
+  const path = kind === 'pdf' ? '/transactions/export-pdf' : '/transactions/export';
+  try {
+    const res = await fetch('/api' + path + (qs ? '?' + qs : ''), {
+      headers: state.token ? { Authorization: 'Bearer ' + state.token } : {},
+    });
+    if (!res.ok) throw new Error('Ekspor gagal dibuat.');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = kind === 'pdf' ? 'tabungly-transaksi-terfilter.pdf' : 'tabungly-transaksi-terfilter.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (err) { toast(err.message); }
+}
+
+/* ================= Fase 3: Preferensi tambahan ================= */
+function paintPeriodPreview() {
+  const el = $('#pref-period-preview');
+  if (!el) return;
+  const cd = Math.min(28, Math.max(1, Number($('#pref-cycle')?.value || state.prefs?.cycle_day || 1)));
+  const now = new Date();
+  let start = new Date(now.getFullYear(), now.getMonth(), cd);
+  if (now.getDate() < cd) start = new Date(now.getFullYear(), now.getMonth() - 1, cd);
+  const end = new Date(start.getFullYear(), start.getMonth() + 1, cd - 1);
+  const f = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  el.textContent = `Periode berjalan: ${f(start)} – ${f(end)}`;
+}
+
+function paintThemeSeg2() {
+  const seg = $('#theme-seg2');
+  if (!seg) return;
+  const cur = (state.prefs && state.prefs.theme) || localStorage.getItem('tabungly_theme') || 'terang';
+  seg.querySelectorAll('[data-theme2]').forEach(b => b.classList.toggle('active', b.dataset.theme2 === cur));
+}
+
+/* Halaman Notifikasi lama dilebur ke Preferensi: kartu saklarnya
+   dipindah ke tampilan Preferensi (HP). Di web, panel Profil menata
+   ulang lewat initProfWeb. */
+function maybeMoveNotifCard() {
+  if (!menuBaru() || isDesktop() || state.notifMoved) return;
+  const card = document.querySelector('#view-settings-notifications .card');
+  const target = $('#view-settings-preferences');
+  if (card && target) { target.appendChild(card); state.notifMoved = true; }
+}
+
+/* ================= Fase 3: Kunci aplikasi gabungan ================= */
+const lockModeKey = () => 'tabungly_lockmode_' + (state.user ? state.user.id : 'anon');
+function lockMode() {
+  try { return localStorage.getItem(lockModeKey()) || 'keduanya'; } catch { return 'keduanya'; }
+}
+function paintLockModeSeg() {
+  const seg = $('#lock-mode-seg');
+  if (!seg) return;
+  seg.querySelectorAll('[data-lockmode]').forEach(b => b.classList.toggle('active', b.dataset.lockmode === lockMode()));
+}
+function bindLockModeSeg() {
+  $$('#lock-mode-seg [data-lockmode]').forEach(b => b.addEventListener('click', () => {
+    const mode = b.dataset.lockmode;
+    if (mode === 'fp' && !fpEnabled()) { toast('Aktifkan sidik jari dulu pada kartu di bawah.'); return; }
+    if (mode === 'pin' && !pinEnabled()) { toast('Buat PIN dulu pada kartu di bawah.'); return; }
+    if (mode === 'keduanya' && !pinEnabled() && !fpEnabled()) { toast('Aktifkan PIN atau sidik jari dulu.'); return; }
+    try { localStorage.setItem(lockModeKey(), mode); } catch { /* abaikan */ }
+    paintLockModeSeg();
+    toast('Mode kunci aplikasi: ' + b.textContent.trim() + '.');
+  }));
+}
+
+/* ================= Fase 3: Onboarding 2 langkah (FR-PROF-08) ================= */
+function maybeOnboarding2() {
+  if (!state.user) return;
+  if (state.prefs && state.prefs.onboarded_at) return;
+  if (Number(state.prefs?.onboarding_step || 0) >= 2) return;
+  try { if (localStorage.getItem('ml_onboarded_' + state.user.id)) return; } catch { /* abaikan */ }
+  state.ob2Cycle = Number(state.prefs?.cycle_day || 1);
+  renderOb2Wallets();
+  syncOb2Days();
+  const inc = $('#ob2-income');
+  if (inc) { inc.value = ''; moneyify(inc); }
+  state.ob2Step = Number(state.prefs?.onboarding_step || 0) >= 1 ? 2 : 1;
+  paintOb2();
+  $('#onboarding2')?.classList.remove('hidden');
+}
+function paintOb2() {
+  $$('#onboarding2 .ob2-step').forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== state.ob2Step));
+  $$('#ob2-dots span').forEach((d, i) => d.classList.toggle('active', i === state.ob2Step - 1));
+}
+function renderOb2Wallets() {
+  const wrap = $('#ob2-wallets');
+  if (!wrap) return;
+  wrap.innerHTML = state.wallets.map(w => `
+    <div class="ob-wallet-row">
+      <div class="obw-top">
+        <span class="obw-ic"><span class="material-symbols-outlined">${walletIcon(w.type)}</span></span>
+        <div class="obw-name"><strong>${esc(w.name)}</strong><p>${esc(OB_WALLET_SUBS[w.type] || walletTypeLabel(w.type))}</p></div>
+      </div>
+      <div class="obw-bal"><label>Saldo awal</label><span class="obw-rp">Rp<input type="text" inputmode="numeric" placeholder="0" value="${w.initial_balance ? fmtMoneyInput(w.initial_balance) : ''}" data-ob2-bal="${w.id}"></span></div>
+    </div>`).join('');
+  wrap.querySelectorAll('[data-ob2-bal]').forEach(inp => moneyify(inp));
+}
+function syncOb2Days() {
+  const grid = $('#ob2-days');
+  if (!grid) return;
+  const cur = state.ob2Cycle || 1;
+  grid.innerHTML = Array.from({ length: 28 }, (_, i) => `<button type="button" class="${i + 1 === cur ? 'active' : ''}" data-ob2day="${i + 1}">${i + 1}</button>`).join('');
+  grid.querySelectorAll('[data-ob2day]').forEach(b => b.addEventListener('click', () => {
+    state.ob2Cycle = Number(b.dataset.ob2day);
+    syncOb2Days();
+  }));
+}
+async function ob2SaveStep1(skip) {
+  if (!skip) {
+    for (const inp of $$('#ob2-wallets [data-ob2-bal]')) {
+      const w = state.wallets.find(x => x.id === Number(inp.dataset.ob2Bal));
+      const val = parseMoney(inp.value);
+      if (w && val !== Number(w.initial_balance || 0)) {
+        try { await api('/wallets/' + w.id, { method: 'PUT', body: { name: w.name, type: w.type, initial_balance: val } }); } catch { /* abaikan */ }
+      }
+    }
+    await loadWallets();
+  }
+  await savePref({ onboarding_step: 1 });
+  if (state.prefs) state.prefs.onboarding_step = 1;
+  state.ob2Step = 2;
+  paintOb2();
+}
+async function ob2Finish(skip) {
+  const patch = { onboarding_step: 2, onboarded: true };
+  if (!skip) {
+    const inc = parseMoney($('#ob2-income')?.value || '');
+    if (inc > 0) patch.monthly_income = inc;
+    if (state.ob2Cycle) patch.cycle_day = state.ob2Cycle;
+  }
+  await savePref(patch);
+  if (state.prefs) { state.prefs.onboarding_step = 2; state.prefs.onboarded_at = new Date().toISOString(); }
+  try { localStorage.setItem('ml_onboarded_' + state.user.id, '1'); } catch { /* abaikan */ }
+  $('#onboarding2')?.classList.add('hidden');
+  showApp('home');
+}
+function bindOnboarding2() {
+  $('#ob2-next1')?.addEventListener('click', () => ob2SaveStep1(false));
+  $('#ob2-skip1')?.addEventListener('click', () => ob2SaveStep1(true));
+  $('#ob2-done2')?.addEventListener('click', () => ob2Finish(false));
+  $('#ob2-skip2')?.addEventListener('click', () => ob2Finish(true));
+  $('#ob2-close')?.addEventListener('click', () => $('#onboarding2')?.classList.add('hidden'));
 }
 
 /* ================= Tema (terang / gelap / sistem) =================
@@ -966,6 +1671,7 @@ async function loadHome() {
     state.periode = sum.periode || null;
     state.danaTarget = Number(sum.dana_target) || 0;
     paintSisaHero(sum);
+    paintHomeBaru(sum);
     const cats = sum.pengeluaran_per_kategori || [];
     const catsCard = $('#home-cats-card');
     if (cats.length) {
@@ -981,6 +1687,7 @@ async function loadHome() {
   try {
     const page = await api('/transactions');
     recentCache = page.data;
+    paintHbFirst(page.total != null ? page.total : page.data.length);
     if (isDesktop()) renderRecentTable($('#home-recent'), page.data.slice(0, 5));
     else renderRecentStitch(page.data.slice(0, 5));
     bindTxClicks($('#home-recent'));
@@ -1162,11 +1869,12 @@ function renderRecentStitch(txs) {
 
 async function loadHomeGoalCard() {
   const card = $('#home-goal-card');
-  if (state.prefs && state.prefs.notify_goals === false) { card.classList.add('hidden'); return; }
+  if (state.prefs && state.prefs.notify_goals === false) { card.classList.add('hidden'); $('#hb-goals')?.classList.add('hidden'); return; }
   try {
     const goals = await api('/goals');
     state.goals = goals;
     const aktifGoals = goals.filter(g => (g.status || 'aktif') === 'aktif');
+    paintHbGoals(aktifGoals);
     if (!aktifGoals.length) { card.classList.add('hidden'); return; }
     const top = [...aktifGoals].sort((a, b) => (b.percent || 0) - (a.percent || 0))[0];
     $('#hgoal-name').textContent = top.name;
@@ -1340,6 +2048,8 @@ function txItemHtml(t) {
 
 /* ================= Daftar transaksi ================= */
 async function loadTx() {
+  // Struktur baru memakai pemuat umpan progresif + strip hasil.
+  if (menuBaru()) return loadTxBaru();
   const params = new URLSearchParams();
   const q = $('#tx-search').value.trim();
   const type = $('#tx-filter-type').value;
@@ -2247,8 +2957,14 @@ async function fillWalletDetail() {
     $('#wd-out').textContent = '−' + fmtRp(keluar);
   } catch { /* biarkan */ }
   try {
-    const page = await api(`/transactions?wallet_id=${w.id}&per_page=50`);
-    renderTxGrouped($('#wd-history'), page.data, 'Belum ada riwayat di dompet ini.');
+    if (menuBaru()) {
+      // Struktur baru: riwayat dompet tanpa batas halaman.
+      const all = await fetchAllTxPages(new URLSearchParams({ wallet_id: String(w.id) }));
+      renderTxGrouped($('#wd-history'), all, 'Belum ada riwayat di dompet ini.');
+    } else {
+      const page = await api(`/transactions?wallet_id=${w.id}&per_page=50`);
+      renderTxGrouped($('#wd-history'), page.data, 'Belum ada riwayat di dompet ini.');
+    }
   } catch { /* abaikan */ }
 }
 
@@ -2716,7 +3432,38 @@ function renderReportCats(container, rows) {
     }));
 }
 
+/* Strip "Minggu ini" di Laporan (struktur baru): kartu rekap minggu
+   yang dulu di Beranda kini tinggal di Wawasan > Laporan. */
+async function paintWeekStrip() {
+  const card = $('#week-strip');
+  if (!card || !menuBaru()) return;
+  if (state.prefs && state.prefs.notify_reports === false) { card.classList.add('hidden'); return; }
+  try {
+    const wk = weekRange(0);
+    const prev = weekRange(-1);
+    const [cur, prv] = await Promise.all([
+      api(`/transactions?from=${wk.from}&to=${wk.to}&per_page=200`),
+      api(`/transactions?from=${prev.from}&to=${prev.to}&per_page=200`),
+    ]);
+    const sumType = (rows, type) => rows.filter(t => t.type === type && (t.kind == null || t.kind === 'normal' || t.kind === 'fee')).reduce((a, t) => a + Number(t.amount), 0);
+    const curIn = sumType(cur.data, 'income');
+    const curOut = sumType(cur.data, 'expense');
+    const prevOut = sumType(prv.data, 'expense');
+    if (!curIn && !curOut) { card.classList.add('hidden'); return; }
+    $('#week-in').textContent = '+' + fmtRp(curIn);
+    $('#week-out').textContent = '−' + fmtRp(curOut);
+    const note = $('#week-note');
+    if (note) {
+      note.textContent = prevOut > 0
+        ? `Pengeluaran ${curOut >= prevOut ? 'naik' : 'turun'} ${Math.abs(Math.round((curOut - prevOut) / prevOut * 100))}% dibanding minggu lalu · ${cur.data.length} catatan minggu ini.`
+        : `${cur.data.length} catatan minggu ini.`;
+    }
+    card.classList.remove('hidden');
+  } catch { card.classList.add('hidden'); }
+}
+
 async function loadReport() {
+  paintWeekStrip();
   const input = $('#report-month');
   if (!input.value) input.value = monthNow();
   const month = input.value;
@@ -2859,6 +3606,10 @@ function inboxRowHtml(it, web) {
     inner = head('🎯 ' + esc(p.goal_name || 'Target'), `Tercapai — terkumpul ${fmtRp(p.saved)} dari ${fmtRp(p.target_amount)}`)
       + btns(`<button class="btn primary" type="button" data-inbox-use="${it.id}">Pakai dana</button>
           <button class="btn ghost" type="button" data-inbox-dismiss="${it.id}">Tetap simpan</button>`);
+  } else if (it.type === 'onboarding_offer') {
+    inner = head('Lengkapi profil keuanganmu', esc(p.message || 'Isi pemasukan bulanan & tanggal gajian agar Sisa aman per hari tampil akurat.'))
+      + btns(`<button class="btn primary" type="button" data-inbox-offer="${it.id}">Isi sekarang</button>
+          <button class="btn ghost" type="button" data-inbox-offer-dismiss="${it.id}">Nanti saja</button>`);
   } else if (it.type === 'offline_draft') {
     inner = head(esc(p.text || 'Draf offline'), `Draf offline${p.date ? ' · ' + fmtDate(p.date) : ''}${p.amount ? ' · terbaca ' + fmtRp(p.amount) : ''}`)
       + btns(`<button class="btn primary" type="button" data-inbox-dsave="${it.id}">Simpan</button>
@@ -2907,6 +3658,7 @@ async function loadInbox() {
       }
     }
     paintInboxWeb(items, actionable);
+    paintHomeBaruCek(items);
     const bellList = $('#bell-list');
     if (bellList) {
       bellList.innerHTML = items.length
@@ -2937,6 +3689,8 @@ async function onInboxClick(e) {
   const dismiss = e.target.closest('[data-inbox-dismiss]');
   const dsave = e.target.closest('[data-inbox-dsave]');
   const dedit = e.target.closest('[data-inbox-dedit]');
+  const offer = e.target.closest('[data-inbox-offer]');
+  const offerDismiss = e.target.closest('[data-inbox-offer-dismiss]');
   const ddiscard = e.target.closest('[data-inbox-ddiscard]');
   const itemOf = (id) => (state.inboxItems || []).find(i => i.id === Number(id));
   try {
@@ -3001,6 +3755,20 @@ async function onInboxClick(e) {
     if (dismiss) {
       await inboxResolve(Number(dismiss.dataset.inboxDismiss), 'dismiss');
       toast('Baik, target tetap disimpan.');
+      loadInbox();
+      return;
+    }
+    if (offer) {
+      // Tawaran onboarding pengguna lama: tutup entri lalu antar ke
+      // Preferensi tempat pemasukan & tanggal gajian diisi.
+      try { await inboxResolve(Number(offer.dataset.inboxOffer), 'dismiss'); } catch { /* abaikan */ }
+      loadInbox();
+      showApp('settings-preferences');
+      return;
+    }
+    if (offerDismiss) {
+      await inboxResolve(Number(offerDismiss.dataset.inboxOfferDismiss), 'dismiss');
+      toast('Baik, tawaran ditutup.');
       loadInbox();
       return;
     }
@@ -4762,9 +5530,16 @@ function loadPrefsView() {
   if (inc) inc.value = p.monthly_income ? fmtMoneyInput(p.monthly_income) : '';
   const pd = $('#pref-dark');
   if (pd) pd.checked = resolvedDark();
+  // Fase 3: pratinjau rentang periode, segmen tema, dan peleburan
+  // kartu Notifikasi ke Preferensi (struktur baru).
+  paintPeriodPreview();
+  paintThemeSeg2();
+  maybeMoveNotifCard();
 }
-$('#pref-cycle')?.addEventListener('change', (e) =>
-  savePref({ cycle_day: Number(e.target.value) }, $('#pref-saved')));
+$('#pref-cycle')?.addEventListener('change', (e) => {
+  paintPeriodPreview();
+  savePref({ cycle_day: Number(e.target.value) }, $('#pref-saved'));
+});
 $('#pref-dark')?.addEventListener('change', (e) => {
   const mode = e.target.checked ? 'gelap' : 'terang';
   try { localStorage.setItem('tabungly_theme', mode); } catch { /* abaikan */ }
@@ -5050,6 +5825,7 @@ async function loadSecurity() {
   loadTfStatus();
   paintPinStatus();
   paintFpStatus();
+  paintLockModeSeg();
   loadSessions();
 }
 
@@ -5187,7 +5963,11 @@ function openPinPad(mode) {
   $('#pin-overlay').classList.remove('hidden');
   const fpBtn = $('#pin-fp-btn');
   if (fpBtn) {
-    const useFp = mode === 'unlock' && fpEnabled();
+    let useFp = mode === 'unlock' && fpEnabled();
+    // Fase 3: mode kunci "PIN" menahan tawaran sidik jari otomatis
+    // selama PIN memang terpasang (sidik jari jadi jalan terakhir
+    // hanya bila PIN tidak ada, agar pengguna tidak terkunci).
+    if (useFp && menuBaru() && lockMode() === 'pin' && pinEnabled()) useFp = false;
     fpBtn.classList.toggle('hidden', !useFp);
     $('#pin-overlay').classList.toggle('fp-only', useFp && !pinEnabled());
     if (useFp && !pinEnabled()) $('#pin-title').textContent = 'Aplikasi terkunci';
@@ -5285,7 +6065,7 @@ $('#pin-pad')?.addEventListener('click', async (e) => {
   if (ctx.mode === 'unlock') {
     sessionStorage.setItem('ml_unlocked_' + state.user.id, '1');
     closePinPad();
-    if (state.justRegistered) { state.justRegistered = false; maybeOnboarding(); }
+    if (state.justRegistered) { state.justRegistered = false; if (menuBaru()) maybeOnboarding2(); else maybeOnboarding(); }
   } else if (ctx.mode === 'disable') {
     localStorage.removeItem(pinKey());
     closePinPad();
@@ -5801,6 +6581,9 @@ $('#tx-export')?.addEventListener('click', async () => {
 });
 $('#tx-bulk-clear')?.addEventListener('click', () => {
   state.txSelected.clear();
+  // Struktur baru di HP memakai umpan, bukan tabel: cukup segarkan
+  // bilah massal & pilihan visualnya.
+  if (menuBaru() && !isDesktop()) { exitTxSelMode(); updateTxBulk(); return; }
   renderTxTable(state.txItems, $('#tx-sort').value);
 });
 
@@ -8360,6 +9143,22 @@ function initProfWeb() {
       embed('notifikasi', 'Notifikasi', document.querySelector('#view-settings-notifications .card'));
       embed('ai', 'Pengaturan AI', document.querySelector('#view-settings-ai .card'));
       embed('bantuan', 'Bantuan', document.querySelector('#form-feedback'));
+      // Fase 3 (flag): Notifikasi dilebur ke Preferensi — isi panel
+      // notifikasi dipindah ke panel preferensi, panel & entri menu
+      // mandirinya disembunyikan.
+      if (menuBaru()) {
+        const np = col.querySelector('[data-prof-panel="notifikasi"]');
+        const pp = col.querySelector('[data-prof-panel="preferensi"]');
+        if (np && pp) {
+          const sec = np.querySelector('section');
+          if (sec) pp.appendChild(sec);
+          np.remove();
+        }
+        const mRoot = profMenuRoot();
+        if (mRoot) [...mRoot.querySelectorAll('button, a')].forEach(b => {
+          if (b.textContent.trim() === 'Notifikasi') b.style.display = 'none';
+        });
+      }
     }
     dataPanel.querySelector('#web-prof-save').addEventListener('click', async () => {
       const name = dataPanel.querySelector('#web-prof-name').value.trim();

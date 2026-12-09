@@ -31,6 +31,7 @@ class InboxController extends Controller
         // entri yang sumbernya sudah selesai dibersihkan.
         InboxService::generateDebtDue($user);
         InboxService::generateGoalReached($user);
+        InboxService::generateOnboardingOffer($user);
         InboxService::pruneResolved($user);
 
         $items = $user->inboxItems()
@@ -59,6 +60,7 @@ class InboxController extends Controller
         $user = $request->user();
         InboxService::generateDebtDue($user);
         InboxService::generateGoalReached($user);
+        InboxService::generateOnboardingOffer($user);
         InboxService::pruneResolved($user);
 
         $count = $user->inboxItems()
@@ -142,6 +144,7 @@ class InboxController extends Controller
             'offline_draft' => $this->resolveOfflineDraft($request, $item, $action, $overrides),
             'debt_due' => $this->resolveDebtDue($request, $item, $action),
             'goal_reached' => $this->resolveSimple($item, $action),
+            'onboarding_offer' => $this->resolveSimple($item, $action),
             'auto_logged' => $this->resolveSimple($item, $action),
             default => response()->json(['message' => 'Jenis entri tidak dikenal.'], 422),
         };

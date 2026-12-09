@@ -149,6 +149,51 @@ class InboxService
     }
 
     /**
+     * Tawaran melengkapi profil untuk pengguna LAMA (FR-PROF-08):
+     * onboarding 2 langkah hanya untuk pendaftar baru, jadi pengguna
+     * lama yang pemasukan bulanannya masih kosong ditawari sekali
+     * lewat Perlu dicek — bisa ditutup, tidak pernah dibuat dua kali
+     * (dedupe menatap SEMUA status, termasuk yang sudah ditutup).
+     *
+     * Syarat "pengguna lama" dijaga ketat: akun berumur > 1 hari
+     * (pendaftar baru diarahkan ke alur onboarding, bukan tawaran)
+     * dan belum pernah menuntaskan onboarding (onboarded_at kosong).
+     * Catatan interpretasi: cycle_day punya nilai bawaan basis data 1,
+     * jadi "tanggal gajian kosong" tidak bisa dibedakan dari pilihan
+     * tanggal 1 — pemicu praktisnya adalah pemasukan bulanan kosong.
+     */
+    public static function generateOnboardingOffer(User $user): void
+    {
+        if ($user->created_at === null || $user->created_at->gt(now()->subDay())) {
+            return;
+        }
+        $pref = $user->preference;
+        if ($pref && $pref->onboarded_at !== null) {
+            return;
+        }
+        if ($pref && (int) ($pref->monthly_income ?? 0) > 0) {
+            return;
+        }
+        $pernahDitawari = $user->inboxItems()
+            ->where('type', 'onboarding_offer')
+            ->exists();
+        if ($pernahDitawari) {
+            return;
+        }
+
+        $user->inboxItems()->create([
+            'type' => 'onboarding_offer',
+            'ref_type' => 'preference',
+            'ref_id' => null,
+            'payload' => [
+                'message' => 'Lengkapi pemasukan bulanan & tanggal gajian supaya Sisa aman per hari tampil akurat.',
+            ],
+            'status' => 'open',
+            'due_on' => now()->toDateString(),
+        ]);
+    }
+
+    /**
      * Bersihkan entri yang sumbernya sudah selesai: utang yang lunas /
      * terhapus dan target yang sudah ditutup tidak perlu dicek lagi.
      */

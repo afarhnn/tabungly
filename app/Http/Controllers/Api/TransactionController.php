@@ -19,6 +19,18 @@ class TransactionController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $query = $this->filteredQuery($request);
+
+        return response()->json($query->paginate(20));
+    }
+
+    /**
+     * Bangun query transaksi dari filter daftar (dompet, kategori,
+     * jenis, rentang tanggal, pencarian) — dipakai daftar, strip
+     * hasil, dan ekspor terfilter supaya ketiganya selalu sepakat.
+     */
+    private function filteredQuery(Request $request)
+    {
         $query = $request->user()->transactions()
             ->with(['wallet:id,name', 'category:id,name,type'])
             ->orderByDesc('date')
@@ -43,7 +55,34 @@ class TransactionController extends Controller
             $query->where('note', 'like', '%' . $request->query('search') . '%');
         }
 
-        return response()->json($query->paginate(20));
+        return $query;
+    }
+
+    /** Apakah permintaan membawa filter selain bulan (ekspor terfilter)? */
+    private function hasListFilters(Request $request): bool
+    {
+        return $request->filled('wallet_id') || $request->filled('category_id')
+            || $request->filled('type') || $request->filled('from')
+            || $request->filled('to') || $request->filled('search');
+    }
+
+    /**
+     * Strip hasil daftar Transaksi (FR-TX-13): jumlah baris pada
+     * filter aktif + total masuk/keluar mengikuti aturan hitung
+     * tunggal Fase 1 (scope counted: kind normal/fee saja — transfer,
+     * utang, dan penyesuaian tidak ikut total, sama seperti Ringkasan
+     * dan ekspor PDF).
+     */
+    public function totals(Request $request): JsonResponse
+    {
+        $base = $this->filteredQuery($request);
+        $counted = (clone $base)->counted();
+
+        return response()->json([
+            'count' => (clone $base)->count(),
+            'total_in' => (int) (clone $counted)->where('type', 'income')->sum('amount'),
+            'total_out' => (int) (clone $counted)->where('type', 'expense')->sum('amount'),
+        ]);
     }
 
     public function store(Request $request): JsonResponse
@@ -192,17 +231,29 @@ class TransactionController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $month = $request->query('month', now()->format('Y-m'));
-        [$year, $mon] = array_map('intval', explode('-', $month));
+        // Ekspor untuk hasil filter aktif (menu Transaksi struktur
+        // baru): bila ada filter daftar, ekspor persis baris-baris itu;
+        // tanpa filter, perilaku lama per bulan tetap berlaku.
+        if ($this->hasListFilters($request)) {
+            $transactions = $this->filteredQuery($request)
+                ->reorder()
+                ->orderBy('date')
+                ->orderBy('id')
+                ->get();
+            $filename = 'tabungly-transaksi-terfilter.csv';
+        } else {
+            $month = $request->query('month', now()->format('Y-m'));
+            [$year, $mon] = array_map('intval', explode('-', $month));
 
-        $transactions = $request->user()->transactions()
-            ->with(['wallet:id,name', 'category:id,name'])
-            ->whereYear('date', $year)
-            ->whereMonth('date', $mon)
-            ->orderBy('date')
-            ->get();
+            $transactions = $request->user()->transactions()
+                ->with(['wallet:id,name', 'category:id,name'])
+                ->whereYear('date', $year)
+                ->whereMonth('date', $mon)
+                ->orderBy('date')
+                ->get();
 
-        $filename = 'tabungly-' . $month . '.csv';
+            $filename = 'tabungly-' . $month . '.csv';
+        }
 
         return response()->streamDownload(function () use ($transactions) {
             $out = fopen('php://output', 'w');
@@ -224,19 +275,31 @@ class TransactionController extends Controller
     /** Laporan satu bulan sebagai PDF untuk dicetak/disimpan. */
     public function exportPdf(Request $request): Response
     {
+        // Sama seperti ekspor CSV: filter daftar aktif menang atas
+        // parameter bulan; total mengikuti aturan hitung tunggal.
+        $filtered = $this->hasListFilters($request);
         $month = $request->query('month', now()->format('Y-m'));
-        [$year, $mon] = array_map('intval', explode('-', $month));
 
-        $transactions = $request->user()->transactions()
-            ->with(['wallet:id,name', 'category:id,name'])
-            ->whereYear('date', $year)
-            ->whereMonth('date', $mon)
-            ->orderBy('date')
-            ->get();
+        if ($filtered) {
+            $transactions = $this->filteredQuery($request)
+                ->reorder()
+                ->orderBy('date')
+                ->orderBy('id')
+                ->get();
+        } else {
+            [$year, $mon] = array_map('intval', explode('-', $month));
+
+            $transactions = $request->user()->transactions()
+                ->with(['wallet:id,name', 'category:id,name'])
+                ->whereYear('date', $year)
+                ->whereMonth('date', $mon)
+                ->orderBy('date')
+                ->get();
+        }
 
         $pdf = Pdf::loadView('pdf.transactions', [
             'user' => $request->user(),
-            'month' => $month,
+            'month' => $filtered ? 'Hasil filter' : $month,
             'transactions' => $transactions,
             // Aturan hitung tunggal (K6): total laporan hanya dari
             // kind 'normal'/'fee' — transfer, utang, dan penyesuaian
@@ -245,7 +308,7 @@ class TransactionController extends Controller
             'totalOut' => (int) $transactions->filter(fn ($t) => $t->isCounted())->where('type', 'expense')->sum('amount'),
         ]);
 
-        return $pdf->download('tabungly-' . $month . '.pdf');
+        return $pdf->download($filtered ? 'tabungly-transaksi-terfilter.pdf' : 'tabungly-' . $month . '.pdf');
     }
 
     private function validatedTransaction(Request $request, bool $partial = false): array
