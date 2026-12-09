@@ -12,7 +12,7 @@ class Transaction extends Model
 
     protected $fillable = [
         'user_id', 'wallet_id', 'category_id', 'type',
-        'amount', 'date', 'note', 'raw_text', 'transfer_group', 'debt_id', 'client_ref',
+        'amount', 'date', 'note', 'raw_text', 'transfer_group', 'debt_id', 'client_ref', 'adjustment',
     ];
 
     protected function casts(): array
@@ -20,6 +20,7 @@ class Transaction extends Model
         return [
             'amount' => 'integer',
             'date' => 'date:Y-m-d',
+            'adjustment' => 'boolean',
         ];
     }
 

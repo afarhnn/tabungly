@@ -11,13 +11,22 @@ class Wallet extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['user_id', 'name', 'type', 'initial_balance'];
+    protected $fillable = ['user_id', 'name', 'type', 'initial_balance', 'archived_at'];
 
     protected $appends = ['balance'];
 
     protected function casts(): array
     {
-        return ['initial_balance' => 'integer'];
+        return [
+            'initial_balance' => 'integer',
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    /** Dompet terarsip: tersembunyi dari daftar utama & pemilih. */
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
     }
 
     public function user(): BelongsTo

@@ -8,7 +8,8 @@ use Tests\TestCase;
 
 /**
  * Perilaku keamanan sesi & masuk (revisi 8 Des 2026): ganti kata
- * sandi mencabut sesi lain, token kedaluwarsa 90 hari, dan batas
+ * sandi mencabut sesi lain, token sliding (v108: gugur hanya bila
+ * 90 hari tanpa pemakaian, bukan 90 hari sejak dibuat), dan batas
  * percobaan masuk per akun (bukan hanya per IP).
  */
 class SecurityFlowTest extends TestCase
@@ -39,14 +40,38 @@ class SecurityFlowTest extends TestCase
         $this->assertSame('perangkat-a', $user->tokens()->first()->name);
     }
 
-    public function test_token_lebih_dari_90_hari_kedaluwarsa(): void
+    public function test_token_tua_tapi_aktif_kemarin_tetap_sah(): void
+    {
+        // Token sliding (FR-AUTH-14): umur token dihitung dari
+        // pemakaian terakhir, bukan dari tanggal dibuat. Token
+        // berumur 100 hari yang dipakai kemarin tidak boleh gugur.
+        $user = User::factory()->create();
+        $access = $user->createToken('perangkat-setia');
+        $access->accessToken->forceFill([
+            'created_at' => now()->subDays(100),
+            'last_used_at' => now()->subDay(),
+            'last_active_at' => now()->subDay(),
+        ])->save();
+
+        $this->withHeader('Authorization', 'Bearer ' . $access->plainTextToken)
+            ->getJson('/api/me')->assertOk();
+    }
+
+    public function test_token_91_hari_tanpa_pemakaian_gugur(): void
     {
         $user = User::factory()->create();
         $access = $user->createToken('perangkat-lama');
-        $access->accessToken->forceFill(['created_at' => now()->subDays(91)])->save();
+        $access->accessToken->forceFill([
+            'created_at' => now()->subDays(120),
+            'last_used_at' => now()->subDays(91),
+            'last_active_at' => now()->subDays(91),
+        ])->save();
 
         $this->withHeader('Authorization', 'Bearer ' . $access->plainTextToken)
             ->getJson('/api/me')->assertUnauthorized();
+
+        // Tokennya benar-benar dihapus, bukan sekadar ditolak.
+        $this->assertSame(0, $user->tokens()->count());
     }
 
     public function test_login_dibatasi_per_akun_setelah_5_kegagalan(): void

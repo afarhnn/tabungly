@@ -107,9 +107,12 @@ class SummaryController extends Controller
 
         // Pindah saldo dan arus utang/piutang tidak dihitung sebagai
         // pemasukan/pengeluaran: keduanya hanya memindahkan uang.
+        // Transaksi penyesuaian saldo (FR-WALLET-05) juga dikecualikan:
+        // ia penanda koreksi hitungan, bukan pemasukan/pengeluaran.
         $base = $user->transactions()->whereBetween('date', [$from, $to])
             ->whereNull('transfer_group')
-            ->whereNull('debt_id');
+            ->whereNull('debt_id')
+            ->where('adjustment', false);
 
         $totalIn = (int) (clone $base)->where('type', 'income')->sum('amount');
         $totalOut = (int) (clone $base)->where('type', 'expense')->sum('amount');

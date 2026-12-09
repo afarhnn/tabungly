@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? abort(401, 'Unauthenticated.') : '/app'
         );
+        // Token sliding (FR-AUTH-14): tegakkan kedaluwarsa 90 hari
+        // tanpa pemakaian pada rute API yang sudah terautentikasi.
+        $middleware->alias([
+            'token.active' => \App\Http\Middleware\EnsureTokenActive::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

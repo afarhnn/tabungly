@@ -55,6 +55,7 @@ const state = {
   token: localStorage.getItem('moneylog_token') || null,
   user: null,
   wallets: [],
+  archivedWallets: [],
   categories: [],
   txType: 'expense',
   editingTx: null,
@@ -133,7 +134,9 @@ const offlineQueue = () => {
 const saveOfflineQueue = (q) => { try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q)); } catch { /* abaikan */ } };
 function queueOfflineText(text) {
   const q = offlineQueue();
-  q.push({ text, ref: newClientRef(), at: Date.now() });
+  // uid (S6, v108): antrean terikat pemiliknya. Item hanya boleh
+  // terkirim saat akun yang sama masuk di perangkat ini.
+  q.push({ text, ref: newClientRef(), at: Date.now(), uid: state.user ? state.user.id : null });
   saveOfflineQueue(q);
 }
 let flushingOffline = false;
@@ -146,8 +149,16 @@ async function flushOfflineQueue() {
     let saved = 0;
     const rest = [];
     for (const item of q) {
+      // Item milik akun lain DIBIARKAN di antrean: tidak dikirim ke
+      // akun yang sedang masuk, tidak pula dihapus (S6, v108).
+      if (item.uid != null && item.uid !== state.user.id) { rest.push(item); continue; }
       try {
-        const res = await api('/transactions/quick', { method: 'POST', body: { text: item.text, client_ref: item.ref } });
+        // Tanggal transaksi = tanggal ketik (dari `at`), bukan hari terkirim.
+        const typedDate = item.at ? new Date(item.at) : null;
+        const dateStr = typedDate && !isNaN(typedDate)
+          ? `${typedDate.getFullYear()}-${String(typedDate.getMonth() + 1).padStart(2, '0')}-${String(typedDate.getDate()).padStart(2, '0')}`
+          : undefined;
+        const res = await api('/transactions/quick', { method: 'POST', body: { text: item.text, client_ref: item.ref, date: dateStr } });
         if (res.saved) { saved++; continue; }
         if (res.draft && state.view === 'home') {
           // Perlu dicek pengguna: tampilkan sebagai draf catat cepat.
@@ -155,6 +166,7 @@ async function flushOfflineQueue() {
           if (input) input.value = item.text;
           renderQuickDraft(res.draft, $('#quick-draft'), input, {
             ref: item.ref,
+            date: dateStr,
             onSaved: () => saveOfflineQueue(offlineQueue().filter(x => x.ref !== item.ref)),
           });
           continue;
@@ -322,9 +334,9 @@ function formSuccess(form, msg) {
 
 /* ================= Navigasi ================= */
 const authViews = ['login', 'register', 'forgot', 'reset', 'verify'];
-const appViews = ['home', 'tx', 'tx-form', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'debts', 'debt-detail', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
+const appViews = ['home', 'tx', 'tx-form', 'tx-trash', 'wallets', 'wallet-detail', 'profile', 'categories', 'report', 'ai', 'goals', 'goal-detail', 'recurring', 'debts', 'debt-detail', 'rekap', 'feedback', 'settings-preferences', 'settings-notifications', 'settings-ai', 'settings-security'];
 
-const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', debts: 'Utang & Piutang', 'debt-detail': 'Detail Utang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
+const VIEW_TITLES = { home: 'Beranda', tx: 'Transaksi', 'tx-trash': 'Baru dihapus', 'tx-form': 'Catat Transaksi', wallets: 'Dompet', 'wallet-detail': 'Detail Dompet', profile: 'Profil', categories: 'Kategori', report: 'Laporan', ai: 'Analisis AI', goals: 'Target', 'goal-detail': 'Detail Target', recurring: 'Transaksi Berulang', debts: 'Utang & Piutang', 'debt-detail': 'Detail Utang', rekap: 'Rekap Minggu Ini', 'settings-preferences': 'Preferensi', 'settings-notifications': 'Notifikasi', 'settings-ai': 'Pengaturan AI', 'settings-security': 'Keamanan', feedback: 'Kirim Masukan' };
 function animateIn(el) {
   if (!el) return;
   el.classList.remove('enter');
@@ -447,6 +459,7 @@ function showApp(view) {
   closeSheet();
   if (view === 'home') { loadHome(); loadHomeExtras(); }
   if (view === 'tx') loadTx();
+  if (view === 'tx-trash') loadTxTrash();
   if (view === 'goals') loadGoals();
   if (view === 'recurring') loadRecurring();
   if (view === 'debts') loadDebts();
@@ -719,7 +732,12 @@ if (sideSearch) sideSearch.addEventListener('keydown', (e) => {
 
 /* ================= Data dasar ================= */
 async function loadWallets() {
-  state.wallets = asArr(await api('/wallets'));
+  const all = asArr(await api('/wallets'));
+  // Dompet terarsip (FR-WALLET-06) dipisah sejak dari sini: semua
+  // pemilih, carousel Beranda, dan total saldo yang memakai
+  // state.wallets otomatis hanya melihat dompet aktif.
+  state.archivedWallets = all.filter(w => w.archived_at);
+  state.wallets = all.filter(w => !w.archived_at);
   if (state.danaTarget == null) {
     try { const s = await api('/summary?month=' + monthNow()); state.danaTarget = Number(s.dana_target) || 0; } catch { state.danaTarget = 0; }
   }
@@ -1315,7 +1333,7 @@ function txItemHtml(t) {
   const sign = t.type === 'income' ? '+' : '−';
   const note = t.note || (t.category ? t.category.name : 'Transaksi');
   const jam = t.created_at ? new Date(t.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') : '';
-  const meta = `${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
+  const meta = `${t.adjustment ? 'Penyesuaian · ' : ''}${t.category ? t.category.name : ''} · ${t.wallet ? t.wallet.name : ''}${jam ? ' · ' + jam : ''}`;
   return `<div class="tx-item" data-tx="${t.id}">
     <div class="tx-ava ${t.type === 'income' ? 't-in' : 't-out'}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
     <div class="tx-main"><div class="note">${esc(note)}</div><div class="meta">${esc(meta)}</div></div>
@@ -1446,6 +1464,42 @@ function renderTxGrouped(container, items, emptyText) {
 }
 
 $('#tx-wallet-clear')?.addEventListener('click', () => { $('#tx-filter-wallet').value = ''; loadTx(); });
+
+/* ================= Baru dihapus (FR-TX-12) ================= */
+$('#tx-trash-open')?.addEventListener('click', () => showApp('tx-trash'));
+async function loadTxTrash() {
+  const box = $('#trash-list');
+  if (!box) return;
+  box.innerHTML = '<p class="muted">Memuat…</p>';
+  try {
+    const page = await api('/transactions/trash');
+    const items = page.data || [];
+    if (!items.length) {
+      box.innerHTML = '<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">delete_sweep</span></div><p><strong>Tidak ada yang baru dihapus</strong></p><p class="muted">Transaksi yang Anda hapus dalam 30 hari terakhir akan muncul di sini dan bisa dipulihkan.</p></div>';
+      return;
+    }
+    box.innerHTML = items.map(t => {
+      const deletedLabel = t.deleted_at ? new Date(t.deleted_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      return `<div class="tx-item trash-item">
+        <div class="tx-ava ${t.type === 'income' ? 't-in' : 't-out'}"><span class="material-symbols-outlined">${CAT_ICONS[t.category ? t.category.name : ''] || 'label'}</span></div>
+        <div class="tx-main"><div class="note">${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}</div><div class="meta">${esc(t.wallet ? t.wallet.name : '')} · dihapus ${esc(deletedLabel)}</div></div>
+        <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '−'}${fmtRp(t.amount)}</div>
+        <button class="btn ghost small-btn" type="button" data-restore-tx="${t.id}">Pulihkan</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-restore-tx]').forEach(btn => btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        await api('/transactions/' + btn.dataset.restoreTx + '/restore', { method: 'POST' });
+        toast('Transaksi dipulihkan.');
+        await loadWallets();
+        loadTxTrash();
+      } catch (err) { toast(err.message); btn.disabled = false; }
+    }));
+  } catch (err) {
+    box.innerHTML = '<p class="muted">Gagal memuat daftar. ' + esc(err.message) + '</p>';
+  }
+}
 $('#tx-clear-filters')?.addEventListener('click', () => {
   $('#tx-search').value = '';
   $('#tx-filter-type').value = '';
@@ -1858,13 +1912,34 @@ function renderWallets() {
   if (!state.wallets.length) {
     list.innerHTML = '<div class="card empty"><div class="empty-ic"><span class="material-symbols-outlined">account_balance_wallet</span></div><p><strong>Belum ada dompet</strong></p><p class="muted">Tambahkan dompet tunai, e-wallet, atau rekening bank supaya saldomu gampang dipantau.</p><button class="btn primary" type="button" id="wallets-first" style="max-width:280px;margin:0 auto">+ Buat dompet pertama</button></div>';
     $('#wallets-first').addEventListener('click', () => openWalletSheet(null));
+    renderArchivedWallets();
     return;
   }
   list.innerHTML = state.wallets.map(isDesktop() ? walletMiniHtml : walletCardHtml).join('');
   list.querySelectorAll('[data-wdetail]').forEach(el =>
     el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
   fillWalletMonths();
+  renderArchivedWallets();
   if (isDesktop()) renderWalletsWeb();
+}
+
+/* Bagian "Diarsipkan" (FR-WALLET-06): dompet terarsip dengan
+   saldonya sendiri, di luar total. Ketuk untuk membuka rincian dan
+   mengeluarkannya dari arsip. */
+function renderArchivedWallets() {
+  const box = $('#wallet-archived');
+  if (!box) return;
+  const items = state.archivedWallets || [];
+  if (!items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h3 class="archived-head">Diarsipkan</h3>` + items.map(w => `
+    <button class="wallet-mini archived" data-wdetail="${w.id}" type="button">
+      <span class="wm-ic material-symbols-outlined">archive</span>
+      <span class="wm-meta"><strong>${esc(w.name)}</strong><span>${esc(walletTypeLabel(w.type))} · terarsip</span></span>
+      <span class="wm-right"><strong>${fmtRp(w.balance)}</strong></span>
+      <span class="wm-chev">›</span>
+    </button>`).join('');
+  box.querySelectorAll('[data-wdetail]').forEach(el =>
+    el.addEventListener('click', () => openWalletDetail(Number(el.dataset.wdetail))));
 }
 
 /* Sheet tambah/ubah dompet */
@@ -1962,8 +2037,15 @@ function openWalletDetail(id) {
   fillWalletDetail();
 }
 
+/* Dompet yang sedang dibuka bisa aktif atau terarsip. */
+function detailWallet() {
+  return state.wallets.find(x => x.id === state.walletDetailId)
+    || (state.archivedWallets || []).find(x => x.id === state.walletDetailId)
+    || null;
+}
+
 async function fillWalletDetail() {
-  const w = state.wallets.find(x => x.id === state.walletDetailId);
+  const w = detailWallet();
   if (!w) { showApp('wallets'); return; }
   $('#wd-name').textContent = w.name;
   $('#wd-hero-name').textContent = w.name;
@@ -1971,6 +2053,10 @@ async function fillWalletDetail() {
   const wdIcon = $('#wd-hero-icon'); if (wdIcon) wdIcon.textContent = walletIcon(w.type);
   $('#wd-balance').textContent = fmtRp(w.balance);
   $('#wd-initial').textContent = fmtRp(w.initial_balance);
+  const archBtn = $('#wd-archive');
+  if (archBtn) archBtn.textContent = w.archived_at ? 'Keluarkan dari arsip' : 'Arsipkan dompet';
+  $('#wd-archived-note')?.classList.toggle('hidden', !w.archived_at);
+  $('#wd-transfer')?.classList.toggle('hidden', !!w.archived_at);
   const month = monthNow();
   try {
     const page = await api(`/transactions?wallet_id=${w.id}&from=${month}-01&to=${month}-31&per_page=200`);
@@ -1986,10 +2072,73 @@ async function fillWalletDetail() {
 }
 
 $('#wd-edit')?.addEventListener('click', () => {
-  const w = state.wallets.find(x => x.id === state.walletDetailId);
+  const w = detailWallet();
   if (w) openWalletSheet(w);
 });
 $('#wd-transfer')?.addEventListener('click', () => openTransfer(state.walletDetailId));
+
+/* Arsipkan / keluarkan dari arsip (FR-WALLET-06). */
+async function toggleArchiveWallet(w) {
+  if (w.archived_at) {
+    await api(`/wallets/${w.id}/unarchive`, { method: 'POST' });
+    toast('Dompet dikeluarkan dari arsip.');
+  } else {
+    if (!await confirmDialog('Arsipkan dompet?', `"${w.name}" akan hilang dari daftar utama dan pilihan dompet, dan saldonya tidak ikut total. Riwayat transaksinya tetap tersimpan dan dompet bisa dikeluarkan dari arsip kapan saja.`)) return false;
+    await api(`/wallets/${w.id}/archive`, { method: 'POST' });
+    toast('Dompet diarsipkan.');
+  }
+  await loadWallets();
+  return true;
+}
+$('#wd-archive')?.addEventListener('click', async () => {
+  const w = detailWallet();
+  if (!w) return;
+  try {
+    if (await toggleArchiveWallet(w)) { fillWalletDetail(); renderWallets(); }
+  } catch (err) { toast(err.message); }
+});
+
+/* Sesuaikan saldo (FR-WALLET-05): samakan saldo aplikasi dengan
+   saldo asli lewat transaksi penanda "Penyesuaian saldo". */
+function openAdjustSheet() {
+  const w = detailWallet();
+  if (!w) return;
+  $('#adjust-title').textContent = 'Sesuaikan saldo — ' + w.name;
+  $('#adjust-current').textContent = 'Saldo tercatat saat ini: ' + fmtRp(w.balance);
+  const form = $('#form-adjust');
+  form.reset();
+  formError(form, '');
+  const input = form.balance;
+  input.value = fmtMoneyInput(w.balance);
+  const paintDiff = () => {
+    const target = parseMoney(input.value || '0');
+    const diff = target - Number(w.balance || 0);
+    $('#adjust-diff').textContent = 'Selisih: ' + (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmtRp(Math.abs(diff))
+      + (diff === 0 ? ' (saldo sudah sesuai)' : '');
+  };
+  input.oninput = paintDiff;
+  paintDiff();
+  moneyify(input);
+  $('#adjust-overlay').classList.remove('hidden');
+}
+$('#wd-adjust')?.addEventListener('click', openAdjustSheet);
+$('#adjust-close')?.addEventListener('click', () => $('#adjust-overlay').classList.add('hidden'));
+$('#adjust-overlay')?.addEventListener('click', (e) => { if (e.target.id === 'adjust-overlay') e.target.classList.add('hidden'); });
+$('#form-adjust')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const w = detailWallet();
+  if (!w) return;
+  const form = e.target;
+  const target = parseMoney(form.balance.value || '0');
+  try {
+    const res = await api(`/wallets/${w.id}/adjust`, { method: 'POST', body: { balance: target } });
+    $('#adjust-overlay').classList.add('hidden');
+    await loadWallets();
+    fillWalletDetail();
+    renderWallets();
+    toast('Saldo disesuaikan: selisih ' + (res.selisih > 0 ? '+' : '−') + fmtRp(Math.abs(res.selisih)) + ' tercatat sebagai Penyesuaian saldo.');
+  } catch (err) { formError(form, err.message); }
+});
 /* ================= Pindah saldo ================= */
 function inPanelTransfer() { return !!document.querySelector('#view-tx-form #form-transfer'); }
 function fillTransferForm(fromId) {
@@ -2752,7 +2901,9 @@ function renderQuickDraft(draft, box = $('#quick-draft'), inputEl = $('#quick-te
           category_id: cur.category_id,
           type: cur.type,
           amount: cur.amount,
-          date: new Date().toISOString().slice(0, 10),
+          // Draf dari antrean offline memakai tanggal ketik (S6);
+          // draf biasa memakai tanggal hari ini.
+          date: opts.date || new Date().toISOString().slice(0, 10),
           note: cur.text,
           raw_text: cur.text,
           client_ref: clientRef,
@@ -3207,6 +3358,25 @@ $('#btn-delete-account').addEventListener('click', () => {
   $('#del-account-note')?.classList.remove('hidden');
   $('#del-account-box').classList.remove('hidden');
   $('#del-account-pw').focus();
+});
+/* Unduh salinan semua data akun (JSON) — ditawarkan sebelum hapus. */
+$('#del-account-export')?.addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/profile/export', {
+      headers: { 'Authorization': 'Bearer ' + state.token, 'Accept': 'application/json' },
+    });
+    if (!res.ok) throw new Error('Gagal menyiapkan ekspor (HTTP ' + res.status + ').');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tabungly-data-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Salinan data diunduh.');
+  } catch (err) { toast(err.message); }
 });
 $('#del-account-cancel').addEventListener('click', () => {
   $('#del-account-note')?.classList.add('hidden');
@@ -5350,7 +5520,7 @@ function renderRecentTable(container, items) {
   container.innerHTML = `<table class="recent-table"><thead><tr><th>Kategori</th><th>Catatan</th><th>Tanggal</th><th>Dompet</th><th style="text-align:right">Nominal</th></tr></thead><tbody>
     ${items.map(t => `<tr class="tx-item" data-tx="${t.id}">
       <td>${esc(t.category ? t.category.name : 'Lainnya')}</td>
-      <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}</td>
+      <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.adjustment ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
       <td>${new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</td>
       <td>${esc(t.wallet ? t.wallet.name : '')}</td>
       <td class="num ${t.type}" style="text-align:right">${t.type === 'income' ? '+' : '−'}${fmtRp(t.amount)}</td>
@@ -5364,7 +5534,7 @@ function txRowHtml(t) {
   return `<tr class="tx-row tx-item" data-tx="${t.id}">
     <td><input type="checkbox" class="tx-check" data-id="${t.id}" ${sel} aria-label="Pilih transaksi"></td>
     <td>${new Date(String(t.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</td>
-    <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}</td>
+    <td>${esc(t.note || (t.category ? t.category.name : 'Transaksi'))}${t.adjustment ? ' <span class="tx-adj-badge">Penyesuaian</span>' : ''}</td>
     <td>${esc(t.category ? t.category.name : 'Lainnya')}</td>
     <td>${esc(t.wallet ? t.wallet.name : '')}</td>
     <td class="num ${t.type}">${t.type === 'income' ? '+' : '−'}${fmtRp(t.amount)}</td>
@@ -6795,6 +6965,33 @@ async function openWalletWebPanel(w, flow) {
   const pindah = btns.find(b => /Pindah Saldo/.test(b.textContent));
   if (ubah) ubah.onclick = () => openWalletSheet(w);
   if (pindah) pindah.onclick = () => openTransfer(w.id);
+  // v108: tombol Sesuaikan saldo & Arsipkan disuntikkan ke panel web
+  // (templat Stitch tidak memilikinya) mengikuti gaya tombol yang ada.
+  const anchorBtn = ubah || pindah;
+  if (anchorBtn && !panel.querySelector('[data-v108-actions]')) {
+    const wrap = document.createElement('span');
+    wrap.dataset.v108Actions = '1';
+    wrap.style.display = 'contents';
+    const mk = (label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = anchorBtn.className;
+      b.textContent = label;
+      return b;
+    };
+    wrap.append(mk('Sesuaikan saldo'), mk(w.archived_at ? 'Keluarkan dari arsip' : 'Arsipkan'));
+    anchorBtn.parentElement.append(wrap);
+  }
+  const v108btns = [...panel.querySelectorAll('[data-v108-actions] button')];
+  if (v108btns[0]) v108btns[0].onclick = () => { state.walletDetailId = w.id; openAdjustSheet(); };
+  if (v108btns[1]) {
+    v108btns[1].textContent = w.archived_at ? 'Keluarkan dari arsip' : 'Arsipkan';
+    v108btns[1].onclick = async () => {
+      try {
+        if (await toggleArchiveWallet(w)) { closeWalletWebPanel(); renderWallets(); }
+      } catch (err) { toast(err.message); }
+    };
+  }
   const tutup = panel.querySelector('button[aria-label="Tutup panel"], button[aria-label="Tutup"]');
   if (tutup) tutup.onclick = closeWalletWebPanel;
 }

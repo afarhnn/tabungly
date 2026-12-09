@@ -38,6 +38,10 @@ class ParserController extends Controller
             'text' => ['required', 'string', 'max:255'],
             'wallet_id' => ['sometimes', 'integer'],
             'client_ref' => ['sometimes', 'nullable', 'string', 'max:64'],
+            // Tanggal eksplisit hanya untuk jalur antrean offline (S6):
+            // catatan yang diketik saat offline memakai tanggal ketik,
+            // bukan tanggal terkirim. Tidak boleh di masa depan.
+            'date' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
 
         // Idempotensi: client_ref yang sama = niat yang sama. Bila
@@ -67,11 +71,12 @@ class ParserController extends Controller
             return response()->json(['saved' => false, 'draft' => $draft]);
         }
 
-        // Dompet dari pengguna hanya dipakai bila benar-benar miliknya.
+        // Dompet dari pengguna hanya dipakai bila benar-benar miliknya
+        // dan tidak sedang diarsipkan (FR-WALLET-06).
         $walletId = $draft['wallet_id'];
         if (isset($data['wallet_id'])) {
             $wallet = Wallet::find($data['wallet_id']);
-            if ($wallet && $wallet->user_id === $request->user()->id) {
+            if ($wallet && $wallet->user_id === $request->user()->id && ! $wallet->isArchived()) {
                 $walletId = $wallet->id;
             }
         }
@@ -81,7 +86,7 @@ class ParserController extends Controller
             'category_id' => $draft['category_id'],
             'type' => $draft['type'],
             'amount' => $draft['amount'],
-            'date' => now()->toDateString(),
+            'date' => $data['date'] ?? now()->toDateString(),
             'note' => $draft['text'],
             'raw_text' => $draft['text'],
             'client_ref' => $data['client_ref'] ?? null,

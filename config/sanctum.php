@@ -50,10 +50,12 @@ return [
     |
     */
 
-    // Token kedaluwarsa 90 hari sejak dibuat (menit): perangkat yang
-    // hilang/ditinggalkan tidak memberi akses selamanya. Pengguna
-    // aktif cukup masuk ulang setelah 90 hari.
-    'expiration' => 60 * 24 * 90,
+    // Kedaluwarsa mutlak DIMATIKAN (v108, FR-AUTH-14): token kini
+    // sliding — gugur hanya bila tidak dipakai 90 hari, ditegakkan
+    // oleh middleware EnsureTokenActive berbasis last_active_at.
+    // Perangkat yang hilang/ditinggalkan tetap kehilangan akses
+    // setelah 90 hari tanpa pemakaian.
+    'expiration' => null,
 
     /*
     |--------------------------------------------------------------------------

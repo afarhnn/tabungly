@@ -126,9 +126,12 @@ class AiAnalyst
         $base = function ($from, $to) use ($user, $scopeCats, $scopeWallets) {
             // Pindah saldo & arus utang/piutang bukan pemasukan/
             // pengeluaran — keduanya dikecualikan dari agregat AI.
+            // Transaksi penyesuaian saldo (FR-WALLET-05) juga penanda
+            // koreksi hitungan, ikut dikecualikan.
             $q = $user->transactions()->whereBetween('date', [$from->toDateString(), $to->toDateString()])
                 ->whereNull('transfer_group')
-                ->whereNull('debt_id');
+                ->whereNull('debt_id')
+                ->where('adjustment', false);
             if ($scopeCats) {
                 $q->whereIn('category_id', $scopeCats);
             }

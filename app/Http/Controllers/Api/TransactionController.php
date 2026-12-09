@@ -85,6 +85,13 @@ class TransactionController extends Controller
     {
         $transaction = $this->ownedTransaction($request, $id);
 
+        // Transaksi penyesuaian saldo adalah penanda hitungan, bukan
+        // catatan biasa: mengubahnya akan mengacaukan penyesuaian.
+        if ($transaction->adjustment) {
+            return response()->json([
+                'message' => 'Transaksi penyesuaian saldo tidak dapat diubah.',
+            ], 422);
+        }
         // Baris yang merupakan bagian dari pasangan/struktural tidak
         // boleh diubah sepihak: mengubah satu kaki transfer membuat
         // kedua saldo miring, dan transaksi utang diatur dari
@@ -110,6 +117,12 @@ class TransactionController extends Controller
     public function destroy(Request $request, int $id): JsonResponse
     {
         $transaction = $this->ownedTransaction($request, $id);
+
+        if ($transaction->adjustment) {
+            return response()->json([
+                'message' => 'Transaksi penyesuaian saldo tidak dapat dihapus.',
+            ], 422);
+        }
 
         if ($transaction->debt_id) {
             return response()->json([
@@ -142,6 +155,12 @@ class TransactionController extends Controller
             ], 422);
         }
 
+        if ($transaction->adjustment) {
+            return response()->json([
+                'message' => 'Transaksi penyesuaian saldo tidak dapat dihapus.',
+            ], 422);
+        }
+
         if ($transaction->transfer_group) {
             Transaction::withTrashed()
                 ->where('user_id', $request->user()->id)
@@ -152,6 +171,23 @@ class TransactionController extends Controller
         }
 
         return response()->json(['message' => 'Transaksi dipulihkan.']);
+    }
+
+    /**
+     * Baru dihapus (FR-TX-12): transaksi yang dihapus lunak dalam
+     * 30 hari terakhir — jendela pemulihan sebelum pembersihan
+     * permanen terjadwal menghapusnya selamanya.
+     */
+    public function trash(Request $request): JsonResponse
+    {
+        $items = $request->user()->transactions()->onlyTrashed()
+            ->with(['wallet:id,name', 'category:id,name,type'])
+            ->where('deleted_at', '>=', now()->subDays(30))
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
+            ->paginate(20);
+
+        return response()->json($items);
     }
 
     public function export(Request $request): StreamedResponse
@@ -202,8 +238,8 @@ class TransactionController extends Controller
             'user' => $request->user(),
             'month' => $month,
             'transactions' => $transactions,
-            'totalIn' => (int) $transactions->where('type', 'income')->sum('amount'),
-            'totalOut' => (int) $transactions->where('type', 'expense')->sum('amount'),
+            'totalIn' => (int) $transactions->where('adjustment', false)->where('type', 'income')->sum('amount'),
+            'totalOut' => (int) $transactions->where('adjustment', false)->where('type', 'expense')->sum('amount'),
         ]);
 
         return $pdf->download('tabungly-' . $month . '.pdf');
@@ -229,6 +265,8 @@ class TransactionController extends Controller
         if (isset($data['wallet_id'])) {
             $wallet = Wallet::find($data['wallet_id']);
             abort_if(! $wallet || $wallet->user_id !== $user->id, 422, 'Dompet tidak valid.');
+            // Dompet terarsip tidak menerima catatan baru (FR-WALLET-06).
+            abort_if($wallet->isArchived(), 422, 'Dompet ini sudah diarsipkan. Keluarkan dari arsip dulu untuk mencatat di dompet ini.');
         }
 
         if (isset($data['category_id'])) {

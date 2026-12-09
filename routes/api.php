@@ -34,13 +34,15 @@ Route::post('/email/resend-public', [AuthController::class, 'resendVerificationP
 Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1');
 Route::post('/feedback-public', [FeedbackController::class, 'storePublic'])->middleware('throttle:3,1');
 
-// Perlu login (token Sanctum)
-Route::middleware('auth:sanctum')->group(function () {
+// Perlu login (token Sanctum). token.active menegakkan kedaluwarsa
+// sliding 90 hari tanpa pemakaian (FR-AUTH-14).
+Route::middleware(['auth:sanctum', 'token.active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1');
 
-    // Profil: ubah nama/email, kata sandi, foto, dan hapus akun.
+    // Profil: ubah nama/email, kata sandi, foto, ekspor data, dan hapus akun.
+    Route::get('/profile/export', [ProfileController::class, 'export']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/profile/email/resend', [ProfileController::class, 'resendPendingEmail'])->middleware('throttle:3,1');
     Route::post('/profile/email/cancel', [ProfileController::class, 'cancelPendingEmail']);
@@ -51,6 +53,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Urungkan penghapusan (soft delete) — pulihkan baris bertanda.
     Route::post('/wallets/{id}/restore', [WalletController::class, 'restore']);
+    // Arsip dompet (FR-WALLET-06) & sesuaikan saldo (FR-WALLET-05).
+    Route::post('/wallets/{id}/archive', [WalletController::class, 'archive']);
+    Route::post('/wallets/{id}/unarchive', [WalletController::class, 'unarchive']);
+    Route::post('/wallets/{id}/adjust', [WalletController::class, 'adjust']);
     Route::post('/transactions/{id}/restore', [TransactionController::class, 'restore']);
     Route::post('/recurrings/{id}/restore', [RecurringController::class, 'restore']);
     Route::post('/goals/{id}/restore', [GoalController::class, 'restore']);
@@ -62,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Catat cepat teks bebas — harus sebelum /transactions/{id}
     Route::post('/transactions/parse', [ParserController::class, 'parse']);
     Route::post('/transactions/quick', [ParserController::class, 'quick']);
+    Route::get('/transactions/trash', [TransactionController::class, 'trash']);
     Route::get('/transactions/export', [TransactionController::class, 'export']);
     Route::get('/transactions/export-pdf', [TransactionController::class, 'exportPdf']);
     Route::apiResource('transactions', TransactionController::class);

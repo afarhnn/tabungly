@@ -10,9 +10,9 @@
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icons/icon-192.png?v=4">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png?v=4">
-<link rel="stylesheet" href="/app/styles.css?v=107">
-<link rel="stylesheet" href="/app/tw.css?v=107">
-  <link rel="stylesheet" href="/app/tw-web.css?v=107">
+<link rel="stylesheet" href="/app/styles.css?v=108">
+<link rel="stylesheet" href="/app/tw.css?v=108">
+  <link rel="stylesheet" href="/app/tw-web.css?v=108">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
@@ -1763,6 +1763,7 @@
       <div class="view-head">
         <h2>Transaksi <span class="muted small" id="tx-count"></span></h2>
         <div class="row-btns">
+          <button class="btn ghost small-btn" type="button" id="tx-trash-open">Baru dihapus</button>
           <button class="btn ghost small-btn" type="button" id="tx-export">⤓ Ekspor CSV</button>
           <button class="btn primary small-btn" type="button" id="btn-catat-head" data-nav="tx-form">＋ Catat</button>
         </div>
@@ -1972,6 +1973,16 @@
     </section>
 
     <!-- Dompet -->
+    <!-- Baru dihapus (FR-TX-12) -->
+    <section id="view-tx-trash" class="view hidden">
+      <div class="view-head">
+        <button class="view-back" type="button" data-nav="tx" aria-label="Kembali ke Transaksi"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h2>Baru dihapus</h2>
+      </div>
+      <p class="muted">Transaksi yang dihapus dalam 30 hari terakhir masih bisa dipulihkan. Lewat 30 hari, transaksi dihapus permanen otomatis.</p>
+      <div id="trash-list"></div>
+    </section>
+
     <section id="view-wallets" class="view hidden">
       <div class="wallets-web">
         <div class="flex-1 flex flex-col xl:flex-row">
@@ -2231,6 +2242,7 @@
         <p class="muted small" id="wallet-compo-legend"></p>
       </div>
       <div id="wallet-list"></div>
+      <div id="wallet-archived"></div>
       <p class="muted small center-note">Saldo dihitung dari saldo awal + semua transaksi.</p>
       <button class="add-row-btn" type="button" id="btn-wallet-add-bottom">＋ Tambah dompet</button>
     </section>
@@ -2254,6 +2266,11 @@
         <div class="wd-awal-row"><strong>Saldo awal</strong><strong id="wd-initial">Rp0</strong></div>
         <p class="muted small">Saldo = saldo awal + masuk − keluar</p>
       </div>
+      <div class="row-btns wd-actions">
+        <button class="btn ghost" type="button" id="wd-adjust">Sesuaikan saldo</button>
+        <button class="btn ghost" type="button" id="wd-archive">Arsipkan dompet</button>
+      </div>
+      <p class="muted small hidden" id="wd-archived-note">Dompet ini sedang diarsipkan: tidak tampil di daftar utama dan tidak bisa dipilih untuk catatan baru. Riwayatnya tetap tersimpan.</p>
       <div class="wd-riwayat">
         <h3>Riwayat</h3>
         <div id="wd-history"><p class="muted">Belum ada riwayat.</p></div>
@@ -4528,7 +4545,7 @@
 
       <div class="stitch mx-4 flex flex-col gap-4 pt-1">
         <button class="min-h-[44px] w-full rounded-md bg-light-surface-card border border-light-expense text-light-expense inline-flex items-center justify-center gap-2 hover:bg-light-expense-container font-label text-label-lg" type="button" id="btn-logout"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
-        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v107</p>
+        <p class="muted" style="text-align:center;font-size:11px;margin-top:10px">Tabungly &middot; versi tampilan v108</p>
         <div class="card danger-zone span2 pt-3 border-t border-light-outline-variant">
           <button class="min-h-[44px] w-full rounded-xl bg-light-expense-container border border-light-expense/30 px-4 py-3 flex items-center justify-between gap-3 text-light-on-expense-container hover:brightness-95" type="button" id="btn-delete-account">
             <span class="flex items-center gap-2.5">
@@ -4539,6 +4556,10 @@
           </button>
           <p class="muted hidden" id="del-account-note">Menghapus akun akan menghapus seluruh dompet, kategori, dan transaksi Anda secara permanen. Tindakan ini tidak bisa dibatalkan.</p>
           <div id="del-account-box" class="hidden" style="margin-top:.8rem">
+          <p class="muted small">Sebelum menghapus, Anda bisa mengunduh salinan semua data akun (profil, dompet, transaksi, target, utang, berulang, kategori) sebagai berkas JSON.</p>
+          <div class="row-btns" style="margin-bottom:.8rem">
+            <button class="btn ghost" type="button" id="del-account-export">⤓ Unduh salinan data saya</button>
+          </div>
           <label>Kata sandi Anda (untuk memastikan ini benar Anda)
             <span class="pw-wrap"><input type="password" id="del-account-pw" autocomplete="current-password"><button type="button" class="pw-eye">Lihat</button></span>
           </label>
@@ -4771,6 +4792,24 @@
         <label>Catatan (opsional) <input type="text" name="note" maxlength="255" placeholder="Tunai, transfer, dll."></label>
         <p class="error hidden"></p>
         <button class="btn primary" type="submit">Simpan pembayaran</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panel Sesuaikan Saldo Dompet (FR-WALLET-05) -->
+  <div id="adjust-overlay" class="sheet-overlay hidden">
+    <div class="sheet" role="dialog" aria-label="Sesuaikan saldo dompet">
+      <div class="sheet-head">
+        <h3 id="adjust-title">Sesuaikan saldo</h3>
+        <button class="sheet-x" type="button" id="adjust-close" aria-label="Tutup">✕</button>
+      </div>
+      <form id="form-adjust">
+        <p class="muted small" id="adjust-current">Saldo tercatat saat ini: Rp0</p>
+        <label>Saldo asli dompet ini (Rp) <input type="text" name="balance" required inputmode="numeric" placeholder="500.000"></label>
+        <p class="muted" id="adjust-diff">Selisih: Rp0</p>
+        <p class="muted small">Selisih dicatat sebagai transaksi "Penyesuaian saldo" bertanggal hari ini. Saldo dompet menjadi persis saldo asli; penyesuaian tidak dihitung sebagai pemasukan/pengeluaran di laporan.</p>
+        <p class="error hidden"></p>
+        <button class="btn primary" type="submit">Konfirmasi penyesuaian</button>
       </form>
     </div>
   </div>
@@ -5197,6 +5236,6 @@
       </div>
     </div>
   </div>
-<script src="/app/app.js?v=107"></script>
+<script src="/app/app.js?v=108"></script>
 </body>
 </html>

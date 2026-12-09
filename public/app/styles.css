@@ -4106,3 +4106,12 @@ html[data-theme="dark"] .theme-seg { background: rgba(255, 255, 255, .06); }
   body.sb-open #app .sidebar #side-account .side-account-text { display: flex; }
   body.sb-open #app .sidebar #side-account .side-account-chev { display: block; }
 }
+
+/* ===== v108: Arsip dompet, Sesuaikan saldo, Baru dihapus ===== */
+.archived-head { margin: 1.4rem 0 .6rem; font-size: 1rem; }
+.wallet-mini.archived { opacity: .72; }
+.wd-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: .9rem 0; }
+.wd-actions .btn { flex: 1; min-width: 150px; }
+.tx-adj-badge { display: inline-block; padding: .05rem .45rem; border-radius: 999px; background: var(--sand, #E7EFEA); color: var(--forest, #0F5D4E); font-size: .68rem; font-weight: 700; vertical-align: middle; }
+.trash-item { align-items: center; }
+.trash-item .btn { flex: none; margin-left: .6rem; }

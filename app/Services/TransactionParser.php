@@ -88,7 +88,7 @@ class TransactionParser
         if ($unitFound) $confidence += 0.05;
         $confidence = max(0.3, min(0.95, $confidence));
 
-        $wallet = $user->wallets()->orderBy('id')->first();
+        $wallet = $user->wallets()->whereNull('archived_at')->orderBy('id')->first();
 
         return [
             'amount' => $amount,

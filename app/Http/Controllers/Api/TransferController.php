@@ -33,6 +33,10 @@ class TransferController extends Controller
         if (! $from || ! $to) {
             return response()->json(['message' => 'Dompet tidak ditemukan.'], 404);
         }
+        // Dompet terarsip tidak ikut pindah saldo (FR-WALLET-06).
+        if ($from->isArchived() || $to->isArchived()) {
+            return response()->json(['message' => 'Dompet terarsip tidak dapat dipakai untuk pindah saldo. Keluarkan dari arsip dulu.'], 422);
+        }
 
         $catOut = Category::whereNull('user_id')->where('type', 'expense')->where('name', 'Lainnya')->first();
         $catIn = Category::whereNull('user_id')->where('type', 'income')->where('name', 'Lainnya')->first();

@@ -98,6 +98,12 @@ class RecurringController extends Controller
             abort_unless($ok, 422, 'Kategori tidak ditemukan.');
         }
 
+        // Pola baru tidak boleh menunjuk dompet terarsip (FR-WALLET-06).
+        if (isset($data['wallet_id'])) {
+            $wallet = $user->wallets()->find($data['wallet_id']);
+            abort_if($wallet && $wallet->isArchived(), 422, 'Dompet ini sudah diarsipkan.');
+        }
+
         return $data;
     }
 

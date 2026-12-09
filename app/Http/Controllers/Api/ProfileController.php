@@ -139,8 +139,87 @@ class ProfileController extends Controller
         return response()->json(['user' => $user]);
     }
 
-    // Hapus akun beserta seluruh datanya. Wajib konfirmasi kata sandi
-    // dan mengetik "HAPUS" (sesuai desain zona bahaya).
+    /**
+     * Ekspor semua data akun sebagai JSON (FR-PROF-11): profil,
+     * dompet, transaksi, target + setoran, utang + pembayaran,
+     * berulang, dan kategori milik pengguna ini saja. Ditawarkan
+     * sebelum penghapusan akun dan berguna kapan pun sebagai salinan
+     * data pribadi.
+     */
+    public function export(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $user = $request->user();
+
+        $data = [
+            'diekspor_pada' => now()->toIso8601String(),
+            'profil' => [
+                'nama' => $user->name,
+                'email' => $user->email,
+                'terdaftar_sejak' => $user->created_at?->toIso8601String(),
+            ],
+            'dompet' => $user->wallets()->withTrashed()->get()
+                ->map(fn ($w) => [
+                    'nama' => $w->name, 'tipe' => $w->type,
+                    'saldo_awal' => (int) $w->initial_balance,
+                    'saldo' => $w->trashed() ? null : $w->balance,
+                    'diarsipkan_pada' => $w->archived_at?->toIso8601String(),
+                    'dihapus_pada' => $w->deleted_at?->toIso8601String(),
+                ])->all(),
+            'kategori' => $user->categories()->get(['id', 'name', 'type', 'icon'])
+                ->map(fn ($c) => ['nama' => $c->name, 'tipe' => $c->type, 'ikon' => $c->icon])->all(),
+            'transaksi' => $user->transactions()->withTrashed()
+                ->with(['wallet:id,name', 'category:id,name'])
+                ->orderBy('date')->orderBy('id')->get()
+                ->map(fn ($t) => [
+                    'tanggal' => $t->date->format('Y-m-d'),
+                    'tipe' => $t->type, 'nominal' => (int) $t->amount,
+                    'catatan' => $t->note,
+                    'dompet' => $t->wallet?->name, 'kategori' => $t->category?->name,
+                    'pindah_saldo' => $t->transfer_group !== null,
+                    'arus_utang' => $t->debt_id !== null,
+                    'penyesuaian_saldo' => (bool) $t->adjustment,
+                    'dihapus_pada' => $t->deleted_at?->toIso8601String(),
+                ])->all(),
+            'target' => $user->savingsGoals()->withTrashed()->with('deposits')->get()
+                ->map(fn ($g) => [
+                    'nama' => $g->name, 'target_nominal' => (int) $g->target_amount,
+                    'status' => $g->status,
+                    'setoran' => $g->deposits->map(fn ($d) => [
+                        'tanggal' => $d->date ? \Illuminate\Support\Carbon::parse($d->date)->format('Y-m-d') : null,
+                        'nominal' => (int) $d->amount, 'catatan' => $d->note,
+                    ])->all(),
+                ])->all(),
+            'utang_piutang' => $user->debts()->withTrashed()->with('payments')->get()
+                ->map(fn ($d) => [
+                    'nama' => $d->person_name, 'arah' => $d->direction,
+                    'nominal' => (int) $d->amount,
+                    'jatuh_tempo' => $d->due_date ? \Illuminate\Support\Carbon::parse($d->due_date)->format('Y-m-d') : null,
+                    'pembayaran' => $d->payments->map(fn ($p) => [
+                        'tanggal' => $p->date ? \Illuminate\Support\Carbon::parse($p->date)->format('Y-m-d') : null,
+                        'nominal' => (int) $p->amount,
+                    ])->all(),
+                ])->all(),
+            'berulang' => $user->recurringTransactions()->withTrashed()->get()
+                ->map(fn ($r) => [
+                    'catatan' => $r->note, 'tipe' => $r->type, 'nominal' => (int) $r->amount,
+                    'frekuensi' => $r->frequency, 'mode' => $r->mode ?? 'auto',
+                    'aktif' => (bool) $r->is_active,
+                    'jalan_berikutnya' => $r->next_run ? \Illuminate\Support\Carbon::parse($r->next_run)->format('Y-m-d') : null,
+                ])->all(),
+        ];
+
+        $filename = 'tabungly-data-' . now()->format('Ymd') . '.json';
+
+        return response()->json($data)->withHeaders([
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    // Hapus akun beserta seluruh datanya secara permanen (FR-PROF-11).
+    // Wajib kata sandi yang benar dan mengetik "HAPUS". Semua baris
+    // milik pengguna — termasuk yang terhapus lunak — dihapus
+    // permanen dalam satu transaksi basis data; token yang sedang
+    // dipakai ikut mati bersama akunnya.
     public function destroy(Request $request): JsonResponse
     {
         $request->validate([
@@ -150,18 +229,34 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
-        }
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
 
-        // Hapus data milik pengguna satu per satu, lalu akunnya.
-        $user->transactions()->delete();
-        $user->categories()->delete();
-        $user->keywords()->delete();
-        $user->aiInsights()->delete();
-        $user->wallets()->delete();
-        $user->tokens()->delete();
-        $user->delete();
+            $uid = $user->id;
+
+            \App\Models\Transaction::withTrashed()->where('user_id', $uid)->forceDelete();
+            \App\Models\GoalDeposit::withTrashed()
+                ->whereIn('savings_goal_id', \App\Models\SavingsGoal::withTrashed()->where('user_id', $uid)->pluck('id'))
+                ->forceDelete();
+            \App\Models\SavingsGoal::withTrashed()->where('user_id', $uid)->forceDelete();
+            \App\Models\DebtPayment::withTrashed()
+                ->whereIn('debt_id', \App\Models\Debt::withTrashed()->where('user_id', $uid)->pluck('id'))
+                ->forceDelete();
+            \App\Models\Debt::withTrashed()->where('user_id', $uid)->forceDelete();
+            \App\Models\RecurringPending::where('user_id', $uid)->delete();
+            \App\Models\RecurringTransaction::withTrashed()->where('user_id', $uid)->forceDelete();
+            \App\Models\Wallet::withTrashed()->where('user_id', $uid)->forceDelete();
+            \App\Models\Category::where('user_id', $uid)->delete();
+            $user->keywords()->delete();
+            $user->aiInsights()->delete();
+            $user->preference()->delete();
+            $user->passkeys()->delete();
+            $user->feedbacks()->delete();
+            $user->tokens()->delete();
+            $user->delete();
+        });
 
         return response()->json(['message' => 'Akun berhasil dihapus.']);
     }

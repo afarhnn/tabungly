@@ -79,6 +79,13 @@ class GoalController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
             'wallet_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)],
         ]);
+        // Setoran tidak boleh berlabel dompet terarsip (FR-WALLET-06).
+        if (! empty($data['wallet_id'])) {
+            $depositWallet = $request->user()->wallets()->find($data['wallet_id']);
+            if ($depositWallet && $depositWallet->isArchived()) {
+                return response()->json(['message' => 'Dompet ini sudah diarsipkan.'], 422);
+            }
+        }
         $data['date'] = $data['date'] ?? now()->toDateString();
 
         $goal->deposits()->create($data);

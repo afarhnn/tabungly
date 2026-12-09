@@ -76,6 +76,80 @@ class WalletController extends Controller
         return response()->json(['message' => 'Dompet dipulihkan.']);
     }
 
+    /**
+     * Arsipkan dompet (FR-WALLET-06): jalan keluar untuk dompet yang
+     * sudah punya transaksi sehingga tidak bisa dihapus. Dompet
+     * terarsip hilang dari daftar utama & semua pemilih dan saldonya
+     * keluar dari total — riwayat transaksinya tidak berubah.
+     */
+    public function archive(Request $request, int $id): JsonResponse
+    {
+        $wallet = $this->ownedWallet($request, $id);
+        $wallet->update(['archived_at' => now()]);
+
+        return response()->json($wallet->fresh());
+    }
+
+    /** Keluarkan dompet dari arsip; kembali tampil seperti semula. */
+    public function unarchive(Request $request, int $id): JsonResponse
+    {
+        $wallet = $this->ownedWallet($request, $id);
+        $wallet->update(['archived_at' => null]);
+
+        return response()->json($wallet->fresh());
+    }
+
+    /**
+     * Sesuaikan saldo (FR-WALLET-05): samakan saldo hitungan aplikasi
+     * dengan saldo asli lewat satu transaksi "Penyesuaian saldo".
+     * Transaksi penanda ini menggerakkan saldo (saldo memang dihitung
+     * dari transaksi) tetapi dikecualikan dari agregat
+     * pemasukan/pengeluaran — ia bukan pemasukan/pengeluaran sungguhan.
+     */
+    public function adjust(Request $request, int $id): JsonResponse
+    {
+        $wallet = $this->ownedWallet($request, $id);
+
+        $data = $request->validate([
+            'balance' => ['required', 'integer'],
+        ]);
+
+        $current = $wallet->balance;
+        $diff = (int) $data['balance'] - $current;
+
+        if ($diff === 0) {
+            return response()->json([
+                'message' => 'Saldo dompet sudah sesuai — tidak ada yang perlu disesuaikan.',
+            ], 422);
+        }
+
+        $type = $diff > 0 ? 'income' : 'expense';
+        $category = $request->user()->categories()
+            ->where('type', $type)->where('name', 'Lainnya')->first()
+            ?? \App\Models\Category::whereNull('user_id')->where('type', $type)->where('name', 'Lainnya')->first()
+            ?? $request->user()->categories()->where('type', $type)->first();
+
+        if (! $category) {
+            return response()->json(['message' => 'Kategori penyesuaian tidak ditemukan.'], 422);
+        }
+
+        $transaction = $request->user()->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'category_id' => $category->id,
+            'type' => $type,
+            'amount' => abs($diff),
+            'date' => now()->toDateString(),
+            'note' => 'Penyesuaian saldo',
+            'adjustment' => true,
+        ]);
+
+        return response()->json([
+            'wallet' => $wallet->fresh(),
+            'transaction' => $transaction->load(['wallet:id,name', 'category:id,name,type']),
+            'selisih' => $diff,
+        ], 201);
+    }
+
     private function ownedWallet(Request $request, int $id): Wallet
     {
         $wallet = Wallet::find($id);
