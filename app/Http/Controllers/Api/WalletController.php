@@ -85,6 +85,12 @@ class WalletController extends Controller
     public function archive(Request $request, int $id): JsonResponse
     {
         $wallet = $this->ownedWallet($request, $id);
+        $balance = (int) $wallet->balance;
+        if ($balance !== 0) {
+            $label = ($balance < 0 ? '−Rp' : 'Rp') . number_format(abs($balance), 0, ',', '.');
+
+            return response()->json(['message' => "Dompet hanya bisa diarsipkan bila saldonya Rp0 — saat ini {$label}. Pindahkan saldonya ke dompet lain lewat Pindah saldo, atau nolkan lewat Sesuaikan saldo, lalu arsipkan."], 422);
+        }
         $wallet->update(['archived_at' => now()]);
 
         return response()->json($wallet->fresh());

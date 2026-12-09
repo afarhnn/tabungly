@@ -2083,6 +2083,11 @@ async function toggleArchiveWallet(w) {
     await api(`/wallets/${w.id}/unarchive`, { method: 'POST' });
     toast('Dompet dikeluarkan dari arsip.');
   } else {
+    if (Number(w.balance) !== 0) {
+      const goAdjust = await confirmDialog('Saldo dompet belum nol', `"${w.name}" masih berisi ${fmtRp(w.balance)}. Dompet hanya bisa diarsipkan bila saldonya Rp0 — pindahkan saldonya lewat Pindah Saldo, atau nolkan lewat Sesuaikan saldo.`, 'Sesuaikan saldo', false);
+      if (goAdjust) openAdjustSheet();
+      return false;
+    }
     if (!await confirmDialog('Arsipkan dompet?', `"${w.name}" akan hilang dari daftar utama dan pilihan dompet, dan saldonya tidak ikut total. Riwayat transaksinya tetap tersimpan dan dompet bisa dikeluarkan dari arsip kapan saja.`)) return false;
     await api(`/wallets/${w.id}/archive`, { method: 'POST' });
     toast('Dompet diarsipkan.');

@@ -45,6 +45,14 @@ class WalletArchiveAdjustTest extends TestCase
 
     public function test_arsip_dan_keluarkan_dari_arsip(): void
     {
+        // Keputusan pemilik: arsip hanya bila saldo Rp0 — saldo 100.000 ditolak.
+        $this->postJson("/api/wallets/{$this->wallet->id}/archive")
+            ->assertStatus(422);
+        $this->assertNull($this->wallet->fresh()->archived_at);
+
+        // Nolkan lewat Sesuaikan saldo, lalu arsip berhasil.
+        $this->postJson("/api/wallets/{$this->wallet->id}/adjust", ['balance' => 0])
+            ->assertCreated();
         $this->postJson("/api/wallets/{$this->wallet->id}/archive")
             ->assertOk()
             ->assertJsonPath('archived_at', fn ($v) => $v !== null);
