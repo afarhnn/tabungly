@@ -11,11 +11,13 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * Fase 3 Cetak Biru Rombak: penanda fitur menu_baru (K2; sejak
- * 9 Des 2026 diluncurkan umum atas perintah pemilik — bawaan aktif
- * untuk semua, perintah artisan menjadi pengecualian per akun),
- * tawaran onboarding pengguna lama (FR-PROF-08), strip hasil
- * Transaksi (FR-TX-13), dan ekspor mengikuti filter aktif.
+ * Fase 3 Cetak Biru Rombak: penanda fitur menu_baru (K2; diluncurkan
+ * umum 9 Des 2026, lalu DITARIK KEMBALI 10 Des 2026 atas keputusan
+ * pemilik — UI struktur baru dinilai masih berantakan, logika
+ * dipertahankan: bawaan kembali NONAKTIF untuk semua, perintah
+ * artisan berperan menyalakan per akun), tawaran onboarding
+ * pengguna lama (FR-PROF-08), strip hasil Transaksi (FR-TX-13),
+ * dan ekspor mengikuti filter aktif.
  */
 class Fase3Test extends TestCase
 {
@@ -42,48 +44,50 @@ class Fase3Test extends TestCase
         return \App\Models\Category::whereNull('user_id')->where('type', $type)->firstOrFail();
     }
 
-    public function test_penanda_menu_baru_bawaan_aktif_dan_bisa_diubah(): void
+    public function test_penanda_menu_baru_bawaan_nonaktif_dan_bisa_diubah(): void
     {
-        // Sejak peluncuran umum 9 Des 2026, bawaan kolom = aktif.
+        // Sejak penarikan tampilan 10 Des 2026, bawaan kolom = nonaktif
+        // (struktur lama); penanda tetap bisa diubah per akun.
         $this->getJson('/api/preferences')
             ->assertOk()
-            ->assertJsonPath('menu_baru', true)
+            ->assertJsonPath('menu_baru', false)
             ->assertJsonPath('onboarding_step', 0);
 
-        $this->putJson('/api/preferences', ['menu_baru' => false, 'onboarding_step' => 1])
+        $this->putJson('/api/preferences', ['menu_baru' => true, 'onboarding_step' => 1])
             ->assertOk()
-            ->assertJsonPath('menu_baru', false)
+            ->assertJsonPath('menu_baru', true)
             ->assertJsonPath('onboarding_step', 1);
 
         // Langkah di luar rentang ditolak.
         $this->putJson('/api/preferences', ['onboarding_step' => 3])->assertUnprocessable();
     }
 
-    public function test_pendaftar_baru_langsung_menu_baru_aktif(): void
+    public function test_pendaftar_baru_langsung_struktur_lama(): void
     {
         // Pengguna baru tanpa baris preferensi sama sekali: baris yang
-        // dibuat malas oleh forUser() mewarisi bawaan kolom = aktif.
+        // dibuat malas oleh forUser() mewarisi bawaan kolom = nonaktif
+        // (struktur lama, sejak penarikan 10 Des 2026).
         $baru = User::factory()->create();
         $this->assertSame(0, $baru->preference()->count());
 
         Sanctum::actingAs($baru);
         $this->getJson('/api/preferences')
             ->assertOk()
-            ->assertJsonPath('menu_baru', true);
-        $this->assertTrue(UserPreference::forUser($baru)->menu_baru);
+            ->assertJsonPath('menu_baru', false);
+        $this->assertFalse(UserPreference::forUser($baru)->menu_baru);
     }
 
     public function test_perintah_artisan_menu_baru(): void
     {
-        // Bawaan sejak peluncuran umum = aktif; perintah kini berperan
-        // sebagai pengecualian per akun (matikan / nyalakan kembali).
-        $this->assertTrue(UserPreference::forUser($this->user)->menu_baru);
-
-        $this->assertSame(0, Artisan::call('tabungly:menu-baru', ['akun' => $this->user->email, '--off' => true]));
-        $this->assertFalse(UserPreference::forUser($this->user)->fresh()->menu_baru);
+        // Bawaan sejak penarikan 10 Des 2026 = nonaktif; perintah
+        // berperan menyalakan per akun (dan mematikannya lagi).
+        $this->assertFalse(UserPreference::forUser($this->user)->menu_baru);
 
         $this->assertSame(0, Artisan::call('tabungly:menu-baru', ['akun' => (string) $this->user->id]));
         $this->assertTrue(UserPreference::forUser($this->user)->fresh()->menu_baru);
+
+        $this->assertSame(0, Artisan::call('tabungly:menu-baru', ['akun' => $this->user->email, '--off' => true]));
+        $this->assertFalse(UserPreference::forUser($this->user)->fresh()->menu_baru);
 
         $this->assertSame(1, Artisan::call('tabungly:menu-baru', ['akun' => 'tidakada@mail.id']));
     }

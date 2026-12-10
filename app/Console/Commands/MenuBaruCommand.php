@@ -8,21 +8,23 @@ use Illuminate\Console\Command;
 
 /**
  * Penanda fitur struktur baru (Fase 3, keputusan pemilik K2).
- * Sejak peluncuran umum 9 Des 2026 penanda ini AKTIF untuk semua
- * pengguna (bawaan kolom basis data) dan menjadi standar pendaftar
- * baru; perintah ini tinggal berperan sebagai pengecualian per akun
- * dan alat periksa.
+ * Diluncurkan umum 9 Des 2026, lalu DITARIK KEMBALI 10 Des 2026
+ * atas keputusan pemilik (UI struktur baru dinilai masih
+ * berantakan; logika dipertahankan): bawaan kolom basis data
+ * kembali NONAKTIF untuk semua pengguna, dan perintah ini
+ * berperan menyalakan struktur baru per akun bila suatu saat
+ * dibutuhkan lagi, sekaligus alat periksa.
  *
  *   php artisan tabungly:menu-baru 15            → aktif untuk user 15
  *   php artisan tabungly:menu-baru user@mail.id  → aktif via email
- *   php artisan tabungly:menu-baru 15 --off      → matikan (pengecualian)
+ *   php artisan tabungly:menu-baru 15 --off      → matikan (kembali ke bawaan)
  *   php artisan tabungly:menu-baru --list        → daftar akun ber-flag
  */
 class MenuBaruCommand extends Command
 {
     protected $signature = 'tabungly:menu-baru {akun? : ID pengguna atau email} {--off : Matikan penanda} {--list : Tampilkan akun yang penandanya aktif}';
 
-    protected $description = 'Periksa/nyalakan/matikan penanda menu baru per akun (sejak peluncuran umum 9 Des 2026 bawaan aktif untuk semua)';
+    protected $description = 'Periksa/nyalakan/matikan penanda menu baru per akun (sejak penarikan 10 Des 2026 bawaan nonaktif untuk semua)';
 
     public function handle(): int
     {
